@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,7 +15,7 @@ import { DatabaseManagementSection } from "@/components/settings/DatabaseManagem
 import { RoleManagementSection } from "@/components/settings/RoleManagementSection";
 import { useAuth } from "@/components/AuthProvider";
 import { useUserProfile } from "@/hooks/useUserProfile";
-import { isSuperAdminUser, isAdminUser } from "@/utils/roles";
+import { useUserRole } from "@/hooks/useUserRole";
 import { cn } from "@/lib/utils";
 import {
   User,
@@ -36,8 +35,16 @@ import { Badge } from "@/components/ui/badge";
 const Settings = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const { displayName } = useUserProfile();
+  const { isSuperAdmin, isAdmin, isLoading: roleLoading } = useUserRole();
+  const isLoading = authLoading || roleLoading;
+
+  useEffect(() => {
+    if (!authLoading && !session?.user) {
+      navigate("/");
+    }
+  }, [authLoading, session?.user, navigate]);
 
   const [resetType, setResetType] = useState("");
   const [password, setPassword] = useState("");
@@ -58,33 +65,6 @@ const Settings = () => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
-
-  const { data: userProfile, isLoading } = useQuery({
-    queryKey: ["userProfile", session?.user?.id],
-    queryFn: async () => {
-      if (!session?.user?.id) {
-        navigate("/");
-        return null;
-      }
-
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (profileError) {
-        console.error("Error fetching profile:", profileError);
-        return null;
-      }
-
-      return profile;
-    },
-    enabled: !!session?.user?.id,
-  });
-
-  const isSuperAdmin = isSuperAdminUser(session?.user?.email, userProfile?.role);
-  const isAdmin = isAdminUser(session?.user?.email, userProfile?.role);
 
   const handleReset = async () => {
     if (!session?.user?.email) {
@@ -176,7 +156,6 @@ const Settings = () => {
   }
 
   if (!session?.user) {
-    navigate("/");
     return null;
   }
 

@@ -1,10 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "./AuthProvider";
-import { supabase } from "@/lib/supabase";
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import { isAdminUser, isSuperAdminUser } from "@/utils/roles";
 import { PageLoader } from "./PageLoader";
+import { useUserRole } from "@/hooks/useUserRole";
 
 interface RoleProtectedRouteProps {
   children: React.ReactNode;
@@ -12,43 +10,22 @@ interface RoleProtectedRouteProps {
   redirectTo?: string;
 }
 
-export function RoleProtectedRoute({ 
-  children, 
-  allowedRoles, 
-  redirectTo = "/" 
+export function RoleProtectedRoute({
+  children,
+  allowedRoles,
+  redirectTo = "/",
 }: RoleProtectedRouteProps) {
-  const { session, loading: authLoading } = useAuth();
+  const { loading: authLoading } = useAuth();
+  const { userRole, isSuperAdmin, isAdmin, isLoading } = useUserRole();
   const navigate = useNavigate();
-
-  const isEmailSuperAdmin = isSuperAdminUser(session?.user?.email);
-
-  const { data: userRole, isLoading } = useQuery({
-    queryKey: ['user-role', session?.user?.id],
-    queryFn: async () => {
-      if (!session?.user?.id) return null;
-      
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
-        .maybeSingle();
-      
-      return profile?.role;
-    },
-    enabled: !!session?.user?.id && !isEmailSuperAdmin,
-    staleTime: 1000 * 60 * 30,
-  });
-
-  const isSuperAdmin = isEmailSuperAdmin || isSuperAdminUser(session?.user?.email, userRole);
-  const isAdmin = isAdminUser(session?.user?.email, userRole);
 
   const isAuthorized = Boolean(
     isSuperAdmin ||
-    (isAdmin && allowedRoles.includes('admin')) ||
-    (userRole && allowedRoles.includes(userRole))
+      (isAdmin && allowedRoles.includes("admin")) ||
+      (userRole && allowedRoles.includes(userRole))
   );
 
-  const checking = authLoading || (!isSuperAdmin && isLoading);
+  const checking = authLoading || isLoading;
 
   useEffect(() => {
     if (!checking && !isAuthorized) {

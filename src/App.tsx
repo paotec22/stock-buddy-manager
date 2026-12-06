@@ -2,9 +2,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { useUserRole } from "@/hooks/useUserRole";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { ConnectionBanner } from "@/components/ConnectionBanner";
 import { AppLayout } from "@/components/AppLayout";
@@ -46,6 +47,9 @@ const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const MarketingAgent = lazy(() => import("./pages/MarketingAgent"));
 
 function DeferredGlobalUtilities() {
+  const { session } = useAuth();
+  const navigate = useNavigate();
+  const { isInventoryManager } = useUserRole();
   const [commandLoaded, setCommandLoaded] = useState(false);
   const [shortcutsLoaded, setShortcutsLoaded] = useState(false);
   const [speedHealthLoaded, setSpeedHealthLoaded] = useState(false);
@@ -58,6 +62,8 @@ function DeferredGlobalUtilities() {
   });
 
   useEffect(() => {
+    let gPressedAt = 0;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -72,17 +78,69 @@ function DeferredGlobalUtilities() {
       if (
         activeTag === "INPUT" ||
         activeTag === "TEXTAREA" ||
+        activeTag === "SELECT" ||
         (document.activeElement as HTMLElement)?.isContentEditable
       ) {
         return;
       }
 
       if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
         setShortcutsLoaded(true);
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new CustomEvent("open-shortcuts-modal"));
+        });
+        return;
+      }
+
+      if (!session?.user || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      const now = Date.now();
+      if (key === "g") {
+        gPressedAt = now;
+        return;
+      }
+
+      if (gPressedAt && now - gPressedAt <= 900) {
+        gPressedAt = 0;
+        const routeMap: Record<string, string> = {
+          d: "/",
+          i: "/inventory",
+          a: "/inventory/accessories",
+          c: "/catalogue",
+          m: "/marketing",
+          ",": "/settings",
+          ...(!isInventoryManager
+            ? {
+                s: "/sales",
+                n: "/create-invoice",
+                r: "/reports",
+                p: "/profit-analysis",
+                e: "/expenses",
+                u: "/customers",
+                q: "/request",
+              }
+            : {}),
+        };
+
+        const target = routeMap[key];
+        if (target) {
+          e.preventDefault();
+          navigate(target);
+        }
       }
     };
 
     const handleOpenCmd = () => setCommandLoaded(true);
+    const handleOpenShortcuts = () => {
+      if (!shortcutsLoaded) {
+        setShortcutsLoaded(true);
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new CustomEvent("open-shortcuts-modal"));
+        });
+      }
+    };
     const handleOpenSpeed = () => {
       if (!speedHealthLoaded) {
         setSpeedHealthLoaded(true);
@@ -94,13 +152,15 @@ function DeferredGlobalUtilities() {
 
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("open-command-palette", handleOpenCmd);
+    window.addEventListener("open-shortcuts-modal", handleOpenShortcuts);
     window.addEventListener("open-speed-health-modal", handleOpenSpeed);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("open-command-palette", handleOpenCmd);
+      window.removeEventListener("open-shortcuts-modal", handleOpenShortcuts);
       window.removeEventListener("open-speed-health-modal", handleOpenSpeed);
     };
-  }, [speedHealthLoaded]);
+  }, [session?.user, navigate, isInventoryManager, shortcutsLoaded, speedHealthLoaded]);
 
   return (
     <Suspense fallback={null}>

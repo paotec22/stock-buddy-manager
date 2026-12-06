@@ -10,6 +10,7 @@ import { ImportPdfInvoiceModal } from "@/components/invoice/ImportPdfInvoiceModa
 import { InvoiceFooter } from "@/components/invoice/InvoiceFooter";
 import { CurrencyChanger, currencies, type Currency } from "@/components/invoice/CurrencyChanger";
 import { useAuth } from "@/components/AuthProvider";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { useInvoiceOperations, type NewInvoiceItem } from "@/hooks/useInvoiceOperations";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -220,6 +221,7 @@ const CreateInvoice = () => {
   }
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="max-w-6xl mx-auto px-2.5 sm:px-4 md:px-6 print:px-0 space-y-3 sm:space-y-3.5 pb-16 sm:pb-10 print:space-y-2 print:pb-0 invoice-print-container">
       {/* Top Invoice Main Content */}
       <div className="space-y-3 sm:space-y-3.5 print:space-y-2 print:flex-1">
@@ -378,6 +380,7 @@ const CreateInvoice = () => {
         </div>
       </div>
     </div>
+    </RoleProtectedRoute>
   );
 };
 

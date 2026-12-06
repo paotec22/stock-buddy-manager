@@ -20,6 +20,7 @@ import {
   History
 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
+import { downloadCsvFile } from "@/utils/csvExport";
 import { safeParseDate } from "@/utils/dateParsing";
 import { Sale } from "./types";
 
@@ -307,24 +308,11 @@ export function SalesSummaryTable({
       ]);
     }
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [
-        headers.join(","),
-        ...rows.map((r) =>
-          r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")
-        ),
-      ].join("\n");
-
-    const link = document.createElement("a");
-    link.setAttribute("href", encodeURI(csvContent));
-    link.setAttribute(
-      "download",
-      `Monthly_Branch_Sales_Summary_${format(new Date(), "yyyy-MM-dd")}.csv`
+    downloadCsvFile(
+      `Monthly_Branch_Sales_Summary_${format(new Date(), "yyyy-MM-dd")}.csv`,
+      rows,
+      headers
     );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   };
 
   const minYear =

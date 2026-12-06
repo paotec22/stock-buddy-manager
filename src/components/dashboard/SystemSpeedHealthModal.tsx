@@ -373,9 +373,8 @@ export function SystemSpeedHealthModal({
                 <Gauge className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold text-foreground flex items-center gap-1.5">
-                  <span>System Speed & Operational Pulse</span>
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <DialogTitle className="text-base font-bold text-foreground">
+                  System Speed &amp; Operational Pulse
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
                   Real-time database latency, memory diagnostics & speed tuning
@@ -560,7 +559,7 @@ export function SystemSpeedHealthModal({
 
         <div className="p-3 px-5 border-t border-border/70 bg-muted/20 flex items-center justify-between text-xs">
           <span className="text-[11px] text-muted-foreground">
-            Automated background query sync: every 30s
+            Cache fresh window: 5m · Offline sync active on reconnect
           </span>
           <Button
             type="button"

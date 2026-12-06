@@ -1,31 +1,84 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.7.1';
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const MAX_MESSAGES = 50;
+const MAX_CONTENT_LENGTH = 8000;
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
+  if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed" }, 405);
+  }
+
   try {
-    const { messages } = await req.json();
-    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    
-    if (!LOVABLE_API_KEY) {
-      throw new Error("LOVABLE_API_KEY is not configured");
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+
+    if (!token) {
+      return jsonResponse({ error: "Authentication required" }, 401);
     }
 
-    // Initialize Supabase client with service role for full access
-    const supabase = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    );
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!supabaseUrl || !serviceRoleKey) {
+      return jsonResponse({ error: "Server configuration missing" }, 500);
+    }
 
-    // Enhanced system prompt with database access capabilities
+    const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser(token);
+
+    if (authError || !user) {
+      return jsonResponse({ error: "Invalid or expired session" }, 401);
+    }
+
+    const body = await req.json().catch(() => null);
+    const rawMessages = body?.messages;
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0 || rawMessages.length > MAX_MESSAGES) {
+      return jsonResponse({ error: "Invalid messages payload" }, 400);
+    }
+
+    const sanitizedMessages = rawMessages
+      .filter(
+        (m: unknown): m is { role: string; content: string } =>
+          Boolean(m) &&
+          typeof m === "object" &&
+          (m as { role?: unknown }).role !== "system" &&
+          ((m as { role?: unknown }).role === "user" || (m as { role?: unknown }).role === "assistant") &&
+          typeof (m as { content?: unknown }).content === "string"
+      )
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, MAX_CONTENT_LENGTH),
+      }));
+
+    if (sanitizedMessages.length === 0) {
+      return jsonResponse({ error: "At least one user or assistant message is required" }, 400);
+    }
+
+    const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
+    if (!LOVABLE_API_KEY) {
+      return jsonResponse({ error: "AI gateway is not configured" }, 500);
+    }
+
     const systemPrompt = `You are an AI assistant for the SI Manager application with full database access. This is an inventory, sales, and business management system.
 
 You have access to these database tables and can query/modify them:
@@ -59,11 +112,11 @@ Always be helpful, accurate, and use real data from the database.`;
             properties: {
               table: { type: "string", description: "Table name to query" },
               filters: { type: "object", description: "Filters to apply" },
-              limit: { type: "number", description: "Limit results" }
+              limit: { type: "number", description: "Limit results" },
             },
-            required: ["table"]
-          }
-        }
+            required: ["table"],
+          },
+        },
       },
       {
         type: "function",
@@ -83,15 +136,15 @@ Always be helpful, accurate, and use real data from the database.`;
                   properties: {
                     description: { type: "string" },
                     quantity: { type: "number" },
-                    unit_price: { type: "number" }
-                  }
-                }
-              }
+                    unit_price: { type: "number" },
+                  },
+                },
+              },
             },
-            required: ["customer_name", "items"]
-          }
-        }
-      }
+            required: ["customer_name", "items"],
+          },
+        },
+      },
     ];
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -104,32 +157,23 @@ Always be helpful, accurate, and use real data from the database.`;
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...sanitizedMessages,
         ],
-        tools: tools,
+        tools,
         stream: true,
       }),
     });
 
     if (!response.ok) {
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Rate limits exceeded, please try again later." }), {
-          status: 429,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: "Rate limits exceeded, please try again later." }, 429);
       }
       if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Payment required, please add funds to your Lovable AI workspace." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return jsonResponse({ error: "Payment required, please add funds to your AI workspace." }, 402);
       }
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
-      return new Response(JSON.stringify({ error: "AI gateway error" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return jsonResponse({ error: "AI gateway error" }, 500);
     }
 
     return new Response(response.body, {
@@ -137,9 +181,6 @@ Always be helpful, accurate, and use real data from the database.`;
     });
   } catch (e) {
     console.error("chat-agent error:", e);
-    return new Response(JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return jsonResponse({ error: "Internal server error" }, 500);
   }
 });

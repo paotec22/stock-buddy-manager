@@ -1,4 +1,5 @@
 import { AccessoryItem } from "@/types/accessories";
+import { sanitizeCsvCell } from "./csvExport";
 
 export function exportAccessoriesToCSV(items: AccessoryItem[], location: string = "All Locations") {
   const headers = [
@@ -17,10 +18,7 @@ export function exportAccessoriesToCSV(items: AccessoryItem[], location: string 
     "Date Added",
   ];
 
-  const escape = (v: any) => {
-    const s = v === null || v === undefined ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
+  const escape = (v: any) => sanitizeCsvCell(v);
 
   const rows = items.map((item) => {
     const hasPrice = item.price !== null && item.price !== undefined && Number(item.price) > 0;

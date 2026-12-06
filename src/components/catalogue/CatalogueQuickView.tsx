@@ -115,7 +115,7 @@ export function CatalogueQuickView({
     text += `Hello, I'd like to share this verified product with you.`;
 
     const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleCopySku = () => {

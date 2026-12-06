@@ -4,7 +4,55 @@ import path from "path";
 import { GoogleGenAI } from "@google/genai";
 
 const app = express();
-app.use(express.json({ limit: "5mb" }));
+app.disable("x-powered-by");
+app.use(express.json({ limit: "2mb" }));
+
+// Baseline HTTP security headers (preserve framing inside AI Studio preview iframe)
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader(
+    "Content-Security-Policy",
+    "frame-ancestors 'self' https://aistudio.google.com https://*.google.com https://*.googleusercontent.com"
+  );
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(self), microphone=(), geolocation=(), interest-cohort=()"
+  );
+  next();
+});
+
+const SUPABASE_URL =
+  process.env.VITE_SUPABASE_URL || "https://itycbazttpidqlgmmrot.supabase.co";
+const SUPABASE_ANON_KEY =
+  process.env.VITE_SUPABASE_ANON_KEY ||
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0eWNiYXp0dHBpZHFsZ21tcm90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzUwNTU3MDEsImV4cCI6MjA1MDYzMTcwMX0.S5Pa5PcYBQiOdJbDvTR_cAHKIfM8uGq-OVONyhpws9o";
+
+const ALLOWED_PLATFORMS = new Set(["WhatsApp", "Instagram", "Twitter", "LinkedIn", "TikTok"]);
+const MAX_MARKETING_ITEMS = 30;
+const MAX_CUSTOM_PROMPT_LENGTH = 500;
+
+async function verifySupabaseBearerToken(authHeader?: string): Promise<boolean> {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return false;
+  }
+  const token = authHeader.slice(7).trim();
+  if (!token) return false;
+
+  try {
+    const resp = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: SUPABASE_ANON_KEY,
+      },
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
+}
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
@@ -15,16 +63,24 @@ const ai = new GoogleGenAI({
   },
 });
 
+interface MarketingItemInput {
+  description: string;
+  price: number;
+  quantity: number | string;
+  location: string;
+  features: string[];
+}
+
 // Helper to generate template marketing copy if all AI models are temporarily unavailable
 function generateFallbackMarketingPosts(
-  items: any[],
+  items: MarketingItemInput[],
   targetPlatforms: string[],
-  campaignTone: string,
+  _campaignTone: string,
   customPrompt?: string
 ): Record<string, string> {
   const itemsList = items
     .map(
-      (it, idx) =>
+      (it) =>
         `• ${it.description} - ₦${(it.price || 0).toLocaleString()} ${it.location ? `(${it.location} Store)` : ""}`
     )
     .join("\n");
@@ -51,22 +107,56 @@ function generateFallbackMarketingPosts(
   return result;
 }
 
-// API endpoint for AI Marketing Agent
+// API endpoint for AI Marketing Agent (protected by verified Supabase session token)
 app.post("/api/marketing/generate-posts", async (req, res) => {
   try {
-    const { items, platforms, tone, customPrompt } = req.body;
+    const isAuthenticated = await verifySupabaseBearerToken(req.headers.authorization);
+    if (!isAuthenticated) {
+      return res.status(401).json({ error: "Authentication required to generate marketing campaigns." });
+    }
 
-    if (!items || !Array.isArray(items) || items.length === 0) {
+    const { items, platforms, tone, customPrompt } = req.body ?? {};
+
+    if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ error: "Please select at least one inventory item for marketing." });
     }
 
-    const targetPlatforms = platforms && platforms.length > 0 ? platforms : ["WhatsApp", "Instagram", "Twitter"];
-    const campaignTone = tone || "High-Urgency Sales & Professional";
+    if (items.length > MAX_MARKETING_ITEMS) {
+      return res.status(400).json({ error: `Please select at most ${MAX_MARKETING_ITEMS} items per campaign.` });
+    }
 
-    const inventorySummary = items
+    const sanitizedItems: MarketingItemInput[] = items
+      .filter((it: unknown): it is Record<string, unknown> => Boolean(it) && typeof it === "object")
+      .map((it) => ({
+        description: String(it.description ?? "").trim().slice(0, 200),
+        price: Number.isFinite(Number(it.price)) ? Number(it.price) : 0,
+        quantity: typeof it.quantity === "number" || typeof it.quantity === "string" ? it.quantity : "In Stock",
+        location: String(it.location ?? "Showroom").trim().slice(0, 60),
+        features: Array.isArray(it.features)
+          ? it.features.slice(0, 10).map((f) => String(f).trim().slice(0, 100))
+          : [],
+      }))
+      .filter((it) => it.description.length > 0);
+
+    if (sanitizedItems.length === 0) {
+      return res.status(400).json({ error: "Selected items must include valid product descriptions." });
+    }
+
+    const requestedPlatforms = Array.isArray(platforms)
+      ? platforms.filter((p): p is string => typeof p === "string" && ALLOWED_PLATFORMS.has(p))
+      : [];
+    const targetPlatforms = requestedPlatforms.length > 0 ? requestedPlatforms : ["WhatsApp", "Instagram", "Twitter"];
+    const campaignTone = typeof tone === "string" && tone.trim()
+      ? tone.trim().slice(0, 120)
+      : "High-Urgency Sales & Professional";
+    const safeCustomPrompt = typeof customPrompt === "string"
+      ? customPrompt.trim().slice(0, MAX_CUSTOM_PROMPT_LENGTH)
+      : "";
+
+    const inventorySummary = sanitizedItems
       .map(
-        (it: any, idx: number) =>
-          `${idx + 1}. ${it.description} | Price: ₦${(it.price || 0).toLocaleString()} | Stock: ${it.quantity ?? 'In Stock'} | Location: ${it.location || 'Showroom'} ${it.features ? `| Features: ${it.features.join(', ')}` : ''}`
+        (it, idx) =>
+          `${idx + 1}. ${it.description} | Price: ₦${it.price.toLocaleString()} | Stock: ${it.quantity} | Location: ${it.location || "Showroom"} ${it.features.length > 0 ? `| Features: ${it.features.join(", ")}` : ""}`
       )
       .join("\n");
 
@@ -78,7 +168,7 @@ ${inventorySummary}
 
 Target Platforms to generate content for: ${targetPlatforms.join(", ")}
 Campaign Tone & Style: ${campaignTone}
-${customPrompt ? `Additional User Instructions / Promo: ${customPrompt}` : ""}
+${safeCustomPrompt ? `Additional User Instructions / Promo: ${safeCustomPrompt}` : ""}
 
 For EACH requested platform (${targetPlatforms.join(", ")}), provide:
 1. A catchy hook / headline with relevant emojis.
@@ -88,42 +178,42 @@ For EACH requested platform (${targetPlatforms.join(", ")}), provide:
 
 Format your response as valid JSON object mapping each platform name (e.g. "WhatsApp", "Instagram", "Twitter", "LinkedIn", "TikTok") to its generated post content (string). Make the copy sound professional, human, persuasive, and tailored specifically to each platform's best practices.`;
 
-    // Try primary and fallback models in order of speed and stability
     const candidateModels = [
       "gemini-3.5-flash",
       "gemini-3.1-flash-lite",
       "gemini-flash-latest",
-      "gemini-3.8-flash"
+      "gemini-3.8-flash",
     ];
 
     let generatedText: string | null = null;
-    let lastError: any = null;
 
-    for (const model of candidateModels) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: {
-            responseMimeType: "application/json",
-            temperature: 0.7,
-          },
-        });
+    if (process.env.GEMINI_API_KEY) {
+      for (const model of candidateModels) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              temperature: 0.7,
+            },
+          });
 
-        // Safely extract text (getter in @google/genai)
-        const rawText = typeof (response as any).text === "function" ? (response as any).text() : response.text;
-        if (rawText && typeof rawText === "string" && rawText.trim().length > 0) {
-          generatedText = rawText.trim();
-          break;
+          const rawText = typeof (response as { text?: unknown }).text === "function"
+            ? (response as unknown as { text: () => string }).text()
+            : response.text;
+          if (rawText && typeof rawText === "string" && rawText.trim().length > 0) {
+            generatedText = rawText.trim();
+            break;
+          }
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : String(err);
+          console.warn(`Model ${model} failed or high-demand, trying next fallback...`, msg);
         }
-      } catch (err: any) {
-        lastError = err;
-        console.warn(`Model ${model} failed or high-demand, trying next fallback...`, err.message || err);
       }
     }
 
     if (generatedText) {
-      // Clean possible markdown code fences
       const cleaned = generatedText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
       try {
         const posts = JSON.parse(cleaned);
@@ -133,19 +223,17 @@ Format your response as valid JSON object mapping each platform name (e.g. "What
       }
     }
 
-    // Graceful fallback to guaranteed high-converting campaign
-    console.log("Using guaranteed template campaign fallback due to AI model unavailability.");
-    const fallbackPosts = generateFallbackMarketingPosts(items, targetPlatforms, campaignTone, customPrompt);
+    const fallbackPosts = generateFallbackMarketingPosts(sanitizedItems, targetPlatforms, campaignTone, safeCustomPrompt);
     return res.json({ posts: fallbackPosts, note: "Generated via template copywriter" });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Marketing generation error:", error);
-    return res.status(500).json({ error: error.message || "Failed to generate marketing campaign" });
+    return res.status(500).json({ error: "Failed to generate marketing campaign" });
   }
 });
 
 async function startServer() {
   const isDev = process.env.NODE_ENV !== "production";
-  const port = process.env.PORT || 3000;
+  const port = Number(process.env.PORT) || 3000;
 
   if (isDev) {
     const vite = await createViteServer({
@@ -155,7 +243,7 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve(__dirname, "dist")));
-    app.get("*", (req, res) => {
+    app.get("*", (_req, res) => {
       res.sendFile(path.resolve(__dirname, "dist", "index.html"));
     });
   }

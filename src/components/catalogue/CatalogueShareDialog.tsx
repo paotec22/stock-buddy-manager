@@ -213,7 +213,7 @@ export function CatalogueShareDialog({
     const msg = `*PUIDO SMART SOLUTIONS — PRODUCT SHOWROOM*\n${titleText}Hello! Here is the official interactive product catalogue ${itemsCountText}:\n\n🔗 ${shareLink}\n\n✨ Browse specifications, high-resolution imagery, and place orders directly with our sales team.`;
 
     const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const handleDownloadQr = () => {

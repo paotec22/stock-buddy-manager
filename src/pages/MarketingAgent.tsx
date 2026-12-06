@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/components/AuthProvider";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { InventoryItem } from "@/utils/inventoryUtils";
 import { isSystemSentinelInventoryItem } from "@/utils/salesItemResolver";
 import { Button } from "@/components/ui/button";
@@ -18,15 +20,13 @@ import {
   Search,
   Package,
   Layers,
-  Wrench,
   Loader2,
   Send,
-  CheckSquare,
   Globe,
   Flame,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
-import { CompanyLogo } from "@/components/CompanyLogo";
 
 const PLATFORMS = [
   { id: "WhatsApp", label: "WhatsApp Broadcast / Status", icon: MessageCircle, color: "text-emerald-600 bg-emerald-500/10 border-emerald-500/20" },
@@ -44,17 +44,23 @@ const TONES = [
 ];
 
 export default function MarketingAgent() {
-  const location = "Ikeja";
+  const { session } = useAuth();
+  const [location, setLocation] = useState<"All" | "Ikeja" | "Cement">("Ikeja");
 
   // Fetch inventory items
   const { data: inventoryData, isLoading: loadingInventory } = useQuery({
     queryKey: ["marketing-inventory", location],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from("inventory list")
         .select('id, "Item Description", Price, Quantity, location, image_url, features')
-        .eq("location", location)
         .order("Item Description", { ascending: true });
+
+      if (location !== "All") {
+        query = query.eq("location", location);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return ((data as InventoryItem[]) || []).filter(
         (item) => !isSystemSentinelInventoryItem(item["Item Description"])
@@ -147,9 +153,17 @@ export default function MarketingAgent() {
       }));
 
     try {
+      if (!session?.access_token) {
+        toast.error("Please sign in again before generating a campaign.");
+        return;
+      }
+
       const res = await fetch("/api/marketing/generate-posts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({
           items: targetItems,
           platforms: selectedPlatforms,
@@ -184,34 +198,35 @@ export default function MarketingAgent() {
 
   const handleWhatsAppShare = (text: string) => {
     const url = `https://wa.me/2348131927116?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <div className="space-y-6 pb-20 max-w-7xl mx-auto px-3 sm:px-4 md:px-8 pt-4">
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "inventory_manager", "user"]}>
+    <div className="space-y-5 pb-20 max-w-7xl mx-auto px-3 sm:px-4 md:px-6 pt-3 sm:pt-4">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-border/70 bg-card p-5 sm:p-7 shadow-xs backdrop-blur-md flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
-            <Sparkles className="h-7 w-7 text-primary" />
+      <div className="rounded-xl sm:rounded-2xl border border-border/70 bg-card p-4 sm:p-5 shadow-xs backdrop-blur-md flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-3.5">
+          <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0">
+            <Sparkles className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight text-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-foreground">
                 AI Social Marketing Agent
               </h1>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                Powered by Gemini
-              </span>
+              <Badge variant="outline" className="text-[11px] font-semibold bg-primary/10 text-primary border-primary/20">
+                Gemini Powered
+              </Badge>
             </div>
             <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 font-medium">
-              Pick specific items from your inventory and let AI craft high-converting promotional campaigns for WhatsApp, Instagram, Twitter, and more.
+              Pick products from your showroom inventory and craft ready-to-publish promotional campaigns.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Badge variant="outline" className="text-xs font-semibold py-1.5 px-3 rounded-xl border-border/70 bg-muted/30">
+          <Badge variant="outline" className="text-xs font-semibold py-1.5 px-3 rounded-xl border-border/70 bg-muted/30 tabular-nums">
             {selectedIds.size} Item{selectedIds.size === 1 ? "" : "s"} Selected
           </Badge>
         </div>
@@ -244,7 +259,7 @@ export default function MarketingAgent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {/* Search & Category filter */}
+              {/* Search & Branch filter */}
               <div className="flex flex-col sm:flex-row gap-2">
                 <div className="relative flex-1">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -254,6 +269,19 @@ export default function MarketingAgent() {
                     onChange={(e) => setSearch(e.target.value)}
                     className="pl-8 h-9 text-xs rounded-xl bg-background/80"
                   />
+                </div>
+                <div className="relative sm:w-44">
+                  <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                  <select
+                    aria-label="Filter by branch location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value as "All" | "Ikeja" | "Cement")}
+                    className="h-9 w-full pl-8 pr-3 text-xs rounded-xl bg-background/80 border border-border/70 font-semibold text-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
+                  >
+                    <option value="Ikeja">Ikeja Branch</option>
+                    <option value="Cement">Cement Branch</option>
+                    <option value="All">All Branches</option>
+                  </select>
                 </div>
               </div>
 
@@ -309,7 +337,7 @@ export default function MarketingAgent() {
                         key={it.id}
                         onClick={() => toggleItemSelection(it.id)}
                         className={`flex items-center gap-3 px-3.5 py-2.5 text-xs cursor-pointer transition-colors ${
-                          isChecked ? "bg-primary/10 border-l-4 border-l-primary" : "hover:bg-muted/40"
+                          isChecked ? "bg-primary/10 ring-1 ring-inset ring-primary/30" : "hover:bg-muted/40"
                         }`}
                       >
                         <input
@@ -322,11 +350,11 @@ export default function MarketingAgent() {
                           <span className="font-semibold text-foreground block truncate">
                             {it["Item Description"]}
                           </span>
-                          <span className="text-[10px] text-muted-foreground font-mono">
-                            SKU #{it.id} · Stock: {it.Quantity ?? 0}
+                          <span className="text-[10px] text-muted-foreground font-mono tabular-nums">
+                            SKU #{it.id} · {it.location || "Showroom"} · Stock: {it.Quantity ?? 0}
                           </span>
                         </div>
-                        <span className="font-mono font-bold text-primary text-xs shrink-0">
+                        <span className="font-mono font-bold text-primary text-xs shrink-0 tabular-nums">
                           {formatCurrency(it.Price || 0)}
                         </span>
                       </div>
@@ -465,8 +493,7 @@ export default function MarketingAgent() {
                     className="rounded-2xl border border-border/70 bg-background p-4 space-y-3 shadow-2xs"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-foreground flex items-center gap-1.5 uppercase tracking-wider">
-                        <span className="h-2 w-2 rounded-full bg-primary" />
+                      <span className="text-xs font-bold text-primary uppercase tracking-wider">
                         {platform}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -507,5 +534,6 @@ export default function MarketingAgent() {
         </div>
       </div>
     </div>
+    </RoleProtectedRoute>
   );
 }

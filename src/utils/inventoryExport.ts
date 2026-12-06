@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { InventoryItem } from "./inventoryUtils";
+import { sanitizeCsvCell } from "./csvExport";
 
 export type InventoryExportMode = "snapshot" | "added";
 
@@ -14,7 +15,6 @@ async function fetchAllInventoryLogs(toCutoffIso: string) {
   const pageSize = 1000;
   let from = 0;
   const all: any[] = [];
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     const { data, error } = await supabase
       .from("activity_logs")
@@ -55,10 +55,7 @@ export async function exportInventoryReport(
 
   const logs = await fetchAllInventoryLogs(toCutoff.toISOString());
 
-  const escape = (v: any) => {
-    const s = v === null || v === undefined ? "" : String(v);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
+  const escape = (v: any) => sanitizeCsvCell(v);
   const fmt = (d?: Date) => (d ? d.toLocaleDateString() : "—");
   const generated = new Date().toLocaleString();
 

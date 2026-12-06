@@ -454,7 +454,7 @@ export default function PublicCatalogue() {
     msg += `Please confirm stock availability, delivery lead time, and installation terms. Thank you!`;
 
     const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const clearFilters = () => {

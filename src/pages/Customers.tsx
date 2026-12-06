@@ -29,7 +29,9 @@ import {
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
+import { downloadCsvFile } from "@/utils/csvExport";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -481,25 +483,22 @@ export default function Customers() {
     const rows = customers.map((c) => {
       const s = customerStatsMap[c.id];
       return [
-        `"${c.name.replace(/"/g, '""')}"`,
-        `"${(c.phone || "").replace(/"/g, '""')}"`,
-        `"${(c.email || "").replace(/"/g, '""')}"`,
-        `"${(c.address || "").replace(/"/g, '""')}"`,
+        c.name,
+        c.phone || "",
+        c.email || "",
+        c.address || "",
         s?.total_spent || 0,
         s?.outstanding || 0,
-        `"${(c.notes || "").replace(/"/g, '""')}"`,
+        c.notes || "",
         new Date(c.created_at).toLocaleDateString(),
       ];
     });
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Puido_Customers_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsvFile(
+      `Puido_Customers_${new Date().toISOString().slice(0, 10)}.csv`,
+      rows,
+      headers
+    );
     toast.success("Exported customer directory to CSV");
   };
 
@@ -511,6 +510,7 @@ export default function Customers() {
   };
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-5 fade-in pb-12">
       {/* ── Executive Screen Header ── */}
       <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-6 shadow-xs flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -1512,5 +1512,6 @@ export default function Customers() {
         }}
       />
     </div>
+    </RoleProtectedRoute>
   );
 }

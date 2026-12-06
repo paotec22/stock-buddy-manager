@@ -44,11 +44,11 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "./ThemeProvider";
 import { CompanyLogo } from "./CompanyLogo";
-import { isSuperAdminUser, isAdminUser, getRoleLabel } from "@/utils/roles";
+import { getRoleLabel } from "@/utils/roles";
 import { useUserProfile } from "@/hooks/useUserProfile";
+import { useUserRole } from "@/hooks/useUserRole";
 import { NotificationCenter } from "./notifications/NotificationCenter";
 
 const BarcodeScannerModal = lazy(() =>
@@ -172,29 +172,9 @@ export function TopNavbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const isEmailSuperAdmin = isSuperAdminUser(session?.user?.email);
-
-  const { data: userRole } = useQuery({
-    queryKey: ["user-role", session?.user?.id],
-    queryFn: async () => {
-      if (!session?.user?.id) return null;
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", session.user.id)
-        .maybeSingle();
-      return profile?.role;
-    },
-    enabled: !!session?.user?.id && !isEmailSuperAdmin,
-    staleTime: 1000 * 60 * 30,
-  });
+  const { userRole, isSuperAdmin, isAdmin, isInventoryManager, isUploader } = useUserRole();
 
   if (!session) return null;
-
-  const isSuperAdmin = isSuperAdminUser(session.user.email, userRole);
-  const isAdmin = isAdminUser(session.user.email, userRole);
-  const isInventoryManager = userRole === "inventory_manager";
-  const isUploader = userRole === "uploader";
 
   // Check active module groups
   const isStockActive =

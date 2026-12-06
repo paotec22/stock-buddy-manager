@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { InventoryItem } from "@/utils/inventoryUtils";
 import { isSystemSentinelInventoryItem } from "@/utils/salesItemResolver";
 import {
@@ -139,7 +140,7 @@ export default function Catalogue() {
     msg += `🔗 *View Interactive Collection:* ${window.location.origin}/share/catalogue?ids=${Array.from(selectedItemIds).join(",")}${includePricesInShare ? "" : "&hidePrice=1"}\n\n`;
     msg += `Please let us know if you would like to confirm this order or schedule delivery.`;
 
-    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
   // View mode
@@ -553,6 +554,7 @@ export default function Catalogue() {
   }, [items, refetch]);
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "inventory_manager", "user"]}>
     <div className="space-y-5 fade-in pb-12 print:space-y-0 print:pb-0 catalogue-bg">
       {/* ── PRINT-ONLY VIEW ──────────────────────────────────────────────── */}
       <CataloguePrintView
@@ -974,5 +976,6 @@ export default function Catalogue() {
         tourId="fab"
       />
     </div>
+    </RoleProtectedRoute>
   );
 }

@@ -1,6 +1,7 @@
 import { InventoryContentContainer } from "@/components/inventory/InventoryContentContainer";
 import { useInventoryData } from "@/hooks/useInventoryData";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { InventoryErrorState } from "@/components/inventory/InventoryErrorState";
 import { InventoryLoadingState } from "@/components/inventory/InventoryLoadingState";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
@@ -9,6 +10,8 @@ import { MobileFAB } from "@/components/MobileFAB";
 import { AddInventoryForm } from "@/components/inventory/AddInventoryForm";
 import { BulkUploadModal } from "@/components/inventory/BulkUploadModal";
 import { InventoryExportModal } from "@/components/inventory/InventoryExportModal";
+import { exportInventoryReport } from "@/utils/inventoryExport";
+import { toast } from "sonner";
 import { Upload, Download, Plus } from "lucide-react";
 
 const Inventory = () => {
@@ -17,15 +20,27 @@ const Inventory = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
-  
+  const [searchParams, setSearchParams] = useSearchParams();
+
   useInventoryRealtime(refetch);
+
+  useEffect(() => {
+    const action = searchParams.get("action");
+    if (action === "add") {
+      setShowAddForm(true);
+      setSearchParams({}, { replace: true });
+    } else if (action === "upload") {
+      setShowBulkUpload(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   if (isLoading) return <InventoryLoadingState />;
   if (error) return <InventoryErrorState />;
 
   return (
-    <RoleProtectedRoute allowedRoles={['admin', 'uploader', 'inventory_manager', 'user']}>
-      <InventoryContentContainer 
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "inventory_manager", "user"]}>
+      <InventoryContentContainer
         inventoryItems={inventoryItems}
         selectedLocation={selectedLocation}
         setSelectedLocation={setSelectedLocation}
@@ -45,20 +60,26 @@ const Inventory = () => {
         ]}
         tourId="fab"
       />
-      <AddInventoryForm 
-        open={showAddForm} 
-        onOpenChange={setShowAddForm} 
+      <AddInventoryForm
+        open={showAddForm}
+        onOpenChange={setShowAddForm}
       />
-      <BulkUploadModal 
-        open={showBulkUpload} 
+      <BulkUploadModal
+        open={showBulkUpload}
         onOpenChange={setShowBulkUpload}
         onDataUpload={() => refetch()}
       />
-      <InventoryExportModal 
-        open={showExportModal} 
+      <InventoryExportModal
+        open={showExportModal}
         onOpenChange={setShowExportModal}
         onExport={async (range) => {
-          // Export handled by container
+          try {
+            const count = await exportInventoryReport(inventoryItems, selectedLocation, range);
+            toast.success(`Exported ${count} item${count === 1 ? "" : "s"}`);
+          } catch (e) {
+            console.error(e);
+            toast.error("Failed to export inventory");
+          }
         }}
       />
     </RoleProtectedRoute>

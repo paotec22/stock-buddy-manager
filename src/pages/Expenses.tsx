@@ -42,6 +42,7 @@ import {
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { toast } from "sonner";
 import { formatCurrency } from "@/utils/formatters";
 
@@ -270,6 +271,7 @@ export default function Expenses() {
   });
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-6 pb-12">
       {/* Header Ribbon */}
       <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -910,5 +912,6 @@ export default function Expenses() {
         </TabsContent>
       </Tabs>
     </div>
+    </RoleProtectedRoute>
   );
 }

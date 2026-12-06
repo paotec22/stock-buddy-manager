@@ -1,8 +1,18 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { LayoutDashboard, Boxes, ShoppingCart, Receipt, BarChart3 } from "lucide-react";
+import {
+  LayoutDashboard,
+  Boxes,
+  ShoppingCart,
+  Receipt,
+  BarChart3,
+  Wrench,
+  ImageIcon,
+  Settings,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUserRole } from "@/hooks/useUserRole";
 
-const NAV_ITEMS = [
+const STANDARD_NAV_ITEMS = [
   { to: "/", label: "Home", icon: LayoutDashboard, end: true },
   { to: "/inventory", label: "Stock", icon: Boxes, end: true },
   { to: "/sales", label: "Sales", icon: ShoppingCart, end: false },
@@ -10,8 +20,18 @@ const NAV_ITEMS = [
   { to: "/reports", label: "Reports", icon: BarChart3, end: false },
 ];
 
+const INVENTORY_MANAGER_NAV_ITEMS = [
+  { to: "/", label: "Home", icon: LayoutDashboard, end: true },
+  { to: "/inventory", label: "Stock", icon: Boxes, end: true },
+  { to: "/inventory/accessories", label: "Spares", icon: Wrench, end: false },
+  { to: "/catalogue", label: "Catalogue", icon: ImageIcon, end: false },
+  { to: "/settings", label: "Settings", icon: Settings, end: false },
+];
+
 export function MobileBottomNav() {
   const location = useLocation();
+  const { isInventoryManager } = useUserRole();
+  const navItems = isInventoryManager ? INVENTORY_MANAGER_NAV_ITEMS : STANDARD_NAV_ITEMS;
 
   return (
     <nav
@@ -19,7 +39,7 @@ export function MobileBottomNav() {
       className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/85 pb-[env(safe-area-inset-bottom,0px)]"
     >
       <ul className="grid grid-cols-5 h-15 items-center px-1">
-        {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => {
+        {navItems.map(({ to, label, icon: Icon, end }) => {
           const isDashboard = to === "/";
           const isItemActive = isDashboard
             ? location.pathname === "/" || location.pathname === "/dashboard"

@@ -19,7 +19,7 @@
 
 .table-enhanced th {
   @apply font-semibold text-muted-foreground text-xs uppercase tracking-wider border-b border-border;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 /* Enhanced card wrapper for tables */

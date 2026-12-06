@@ -24,7 +24,7 @@ export function UserAssignmentModal({ open, onOpenChange }: UserAssignmentModalP
     queryFn: async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select('id, email, role')
         .eq('role', 'user');
       if (error) throw error;
       return data as Profile[];

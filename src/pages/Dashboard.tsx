@@ -19,8 +19,7 @@ import { formatCurrency } from "@/utils/formatters";
 import { currencies } from "@/components/invoice/CurrencyChanger";
 import { useAuth } from "@/components/AuthProvider";
 import { useUserProfile } from "@/hooks/useUserProfile";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useUserRole } from "@/hooks/useUserRole";
 import { getRoleLabel } from "@/utils/roles";
 import {
   DollarSign,
@@ -77,23 +76,7 @@ const Dashboard = () => {
     }
   }, [searchParams, setSearchParams]);
 
-  // Fetch user role
-  const { data: userRole } = useQuery({
-    queryKey: ['user-role', session?.user?.id],
-    queryFn: async () => {
-      if (!session?.user?.id) return null;
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
-        .maybeSingle();
-      return profile?.role;
-    },
-    enabled: !!session?.user?.id,
-    staleTime: 1000 * 60 * 30,
-  });
-
-  const isInventoryManager = userRole === 'inventory_manager';
+  const { userRole, isInventoryManager } = useUserRole();
 
   const { data, isLoading, isFetching, error, refetch } = useDashboardData({
     timeRange,

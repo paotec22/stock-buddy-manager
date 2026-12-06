@@ -14,6 +14,7 @@ import { ReportsFilterSheet } from "@/components/reports/ReportsFilterSheet";
 import { RefreshCw, BarChart3, Receipt, Wrench, MapPin, Activity, ArrowRight, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { toast } from "sonner";
 
 const Reports = () => {
@@ -60,6 +61,7 @@ const Reports = () => {
   };
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-4 sm:space-y-6 pb-20 sm:pb-12 max-w-7xl mx-auto">
       {/* Top Header Card */}
       <div className="rounded-xl border border-border/80 bg-card p-3.5 sm:p-5 shadow-xs">
@@ -283,6 +285,7 @@ const Reports = () => {
         </TabsContent>
       </Tabs>
     </div>
+    </RoleProtectedRoute>
   );
 };
 

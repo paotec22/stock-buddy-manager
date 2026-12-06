@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
+import { downloadCsvFile } from "@/utils/csvExport";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -295,8 +297,8 @@ export default function Purchases() {
     const headers = ["Date", "Vendor / Supplier", "Item Description", "Unit Cost", "Qty", "Total Spend", "Retail Price", "Account", "Invoice Ref", "Location"];
     const rows = filteredPurchases.map((p) => [
       p.purchase_date,
-      `"${p.vendor_name.replace(/"/g, '""')}"`,
-      `"${p.item_name.replace(/"/g, '""')}"`,
+      p.vendor_name,
+      p.item_name,
       p.unit_cost_price,
       p.quantity,
       p.total_cost,
@@ -306,18 +308,16 @@ export default function Purchases() {
       p.location,
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Stock_Purchases_Report_${format(new Date(), "yyyy-MM-dd")}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    downloadCsvFile(
+      `Stock_Purchases_Report_${format(new Date(), "yyyy-MM-dd")}.csv`,
+      rows,
+      headers
+    );
     toast.success("Purchase report exported to CSV!");
   };
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-6 pb-20">
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 rounded-xl border shadow-sm">
@@ -727,5 +727,6 @@ export default function Purchases() {
         </DialogContent>
       </Dialog>
     </div>
+    </RoleProtectedRoute>
   );
 }

@@ -74,25 +74,18 @@ export function useUserProfile() {
 
       // 2. Also check public.profiles table
       let dbRole = "user";
-      let dbFullName = "";
-      let dbPhone = "";
-      let dbJobTitle = "";
       let createdAt = session?.user?.created_at;
 
       try {
         const { data: profileRow } = await supabase
           .from("profiles")
-          .select("*")
+          .select("id, email, role, created_at")
           .eq("id", userId)
           .maybeSingle();
 
         if (profileRow) {
-          const row = profileRow as Record<string, unknown>;
-          dbRole = (row.role as string) || "user";
-          dbFullName = String(row.full_name || row.display_name || row.name || "").trim();
-          dbPhone = String(row.phone || "").trim();
-          dbJobTitle = String(row.job_title || "").trim();
-          if (row.created_at) createdAt = String(row.created_at);
+          dbRole = profileRow.role || "user";
+          if (profileRow.created_at) createdAt = String(profileRow.created_at);
         }
       } catch (err) {
         console.warn("Could not query profiles table, using auth metadata:", err);
@@ -101,7 +94,7 @@ export function useUserProfile() {
       // Local storage fallback
       const cached = getCachedName();
 
-      const resolvedFullName = dbFullName || metaFullName || cached || "";
+      const resolvedFullName = metaFullName || cached || "";
 
       // Sync local storage if we found a name
       if (resolvedFullName && localNameKey) {
@@ -116,8 +109,8 @@ export function useUserProfile() {
         id: userId,
         email: userEmail,
         fullName: resolvedFullName,
-        phone: dbPhone || metaPhone,
-        jobTitle: dbJobTitle || metaJobTitle,
+        phone: metaPhone,
+        jobTitle: metaJobTitle,
         role: dbRole,
         createdAt,
       };

@@ -2,9 +2,11 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
+import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
+import { downloadCsvFile } from "@/utils/csvExport";
 import { currencies } from "@/components/invoice/CurrencyChanger";
 import { ProfitLoadingState } from "@/components/profit/ProfitLoadingState";
 import { ProfitFilterToolbar } from "@/components/profit/ProfitFilterToolbar";
@@ -44,7 +46,7 @@ const ProfitAnalysis = () => {
   // Cost Cache state
   const [costCache, setCostCache] = useState<Record<string, number>>(() => getItemCostCache());
 
-  // 1. Fetch Sales Data with Inventory Relations
+  // 1. Fetch Sales Data with Inventory Relations (paginated to avoid 1000-row cap)
   const {
     data: rawSales = [],
     isLoading: salesLoading,
@@ -53,39 +55,51 @@ const ProfitAnalysis = () => {
   } = useQuery({
     queryKey: ["salesForProfit"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sales")
-        .select(`
-          id,
-          quantity,
-          sale_price,
-          total_amount,
-          sale_date,
-          actual_purchase_price,
-          item_id,
-          payment_status,
-          amount_paid,
-          customer_id,
-          notes,
-          "inventory list" (
-            id,
-            "Item Description",
-            Price,
-            location
-          )
-        `)
-        .order("sale_date", { ascending: false });
+      const pageSize = 1000;
+      let from = 0;
+      const all: SaleItemData[] = [];
 
-      if (error) {
-        console.error("Error fetching sales for profit:", error);
-        throw error;
+      while (true) {
+        const { data, error } = await supabase
+          .from("sales")
+          .select(`
+            id,
+            quantity,
+            sale_price,
+            total_amount,
+            sale_date,
+            actual_purchase_price,
+            item_id,
+            payment_status,
+            amount_paid,
+            customer_id,
+            notes,
+            "inventory list" (
+              id,
+              "Item Description",
+              Price,
+              location
+            )
+          `)
+          .order("sale_date", { ascending: false })
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          console.error("Error fetching sales for profit:", error);
+          throw error;
+        }
+        if (!data || data.length === 0) break;
+        all.push(...(data as SaleItemData[]));
+        if (data.length < pageSize) break;
+        from += pageSize;
       }
-      return (data || []) as SaleItemData[];
+
+      return all;
     },
     enabled: !!session,
   });
 
-  // 2. Fetch Operating Expenses
+  // 2. Fetch Operating Expenses (explicit columns)
   const {
     data: rawExpenses = [],
     isLoading: expensesLoading,
@@ -96,7 +110,7 @@ const ProfitAnalysis = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("expenses")
-        .select("*")
+        .select("id, amount, category, description, expense_date, location")
         .order("expense_date", { ascending: false });
 
       if (error) {
@@ -210,9 +224,9 @@ const ProfitAnalysis = () => {
         "Cost Status",
       ];
 
-      const rows = productRows.map((p) => [
-        `"${p.itemName.replace(/"/g, '""')}"`,
-        `"${p.location}"`,
+      const rows: unknown[][] = productRows.map((p) => [
+        p.itemName,
+        p.location,
         p.totalQuantity,
         p.avgSalePrice.toFixed(2),
         p.unitCost.toFixed(2),
@@ -227,7 +241,7 @@ const ProfitAnalysis = () => {
       ]);
 
       // Summary Header block
-      const summaryHeader = [
+      const summaryHeader: unknown[][] = [
         ["PROFIT & LOSS ANALYSIS REPORT"],
         ["Generated At", format(new Date(), "yyyy-MM-dd HH:mm:ss")],
         ["Period Preset", preset],
@@ -242,23 +256,13 @@ const ProfitAnalysis = () => {
         ["Net Operating Profit (NGN)", metrics.netProfit.toFixed(2)],
         ["Net Margin %", `${metrics.netMarginPct.toFixed(1)}%`],
         [],
+        headers,
       ];
 
-      const csvContent =
-        "data:text/csv;charset=utf-8," +
-        summaryHeader.map((e) => e.join(",")).join("\n") +
-        [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement("a");
-      link.setAttribute("href", encodedUri);
-      link.setAttribute(
-        "download",
-        `profit-analysis-${preset}-${format(new Date(), "yyyy-MM-dd")}.csv`
+      downloadCsvFile(
+        `profit-analysis-${preset}-${format(new Date(), "yyyy-MM-dd")}.csv`,
+        [...summaryHeader, ...rows]
       );
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
       toast.success("Profit analysis CSV downloaded");
     } catch (err) {
       console.error("Export CSV failed:", err);
@@ -273,6 +277,7 @@ const ProfitAnalysis = () => {
   const isRefreshing = salesFetching || expensesFetching;
 
   return (
+    <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-6 pb-12 animate-in fade-in-50 duration-300">
       {/* ── HEADER ────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -351,6 +356,7 @@ const ProfitAnalysis = () => {
         isSaving={updateCostMutation.isPending}
       />
     </div>
+    </RoleProtectedRoute>
   );
 };
 

@@ -50,60 +50,44 @@ export function NotificationCenter() {
     }
   });
 
-  // 1. Query low stock & out-of-stock items
-  const { data: lowStockItems = [] } = useQuery({
-    queryKey: ["notifications-low-stock"],
+  const { data: notificationFeed } = useQuery({
+    queryKey: ["notifications-feed", session?.user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("inventory list")
-        .select('id, "Item Description", Quantity, location')
-        .neq("Item Description", CUSTOM_SALE_SENTINEL_ITEM_NAME)
-        .lte("Quantity", 5)
-        .order("Quantity", { ascending: true })
-        .limit(10);
+      const [stockRes, invRes, reqRes] = await Promise.all([
+        supabase
+          .from("inventory list")
+          .select('id, "Item Description", Quantity, location')
+          .neq("Item Description", CUSTOM_SALE_SENTINEL_ITEM_NAME)
+          .lte("Quantity", 5)
+          .order("Quantity", { ascending: true })
+          .limit(10),
+        supabase
+          .from("invoices")
+          .select("id, invoice_number, customer_name, total_amount, due_date, invoice_date")
+          .not("due_date", "is", null)
+          .order("due_date", { ascending: false })
+          .limit(8),
+        supabase
+          .from("installation_requests")
+          .select("id, product_name, status, created_at, location, notes")
+          .eq("status", "Not installed")
+          .order("created_at", { ascending: false })
+          .limit(8),
+      ]);
 
-      if (error) return [];
-      return data || [];
+      return {
+        lowStockItems: stockRes.error ? [] : stockRes.data || [],
+        dueInvoices: invRes.error ? [] : invRes.data || [],
+        pendingRequests: reqRes.error ? [] : reqRes.data || [],
+      };
     },
     enabled: !!session,
     staleTime: 1000 * 60 * 5,
   });
 
-  // 2. Query invoices with upcoming or past due dates
-  const { data: dueInvoices = [] } = useQuery({
-    queryKey: ["notifications-invoices"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("invoices")
-        .select("id, invoice_number, customer_name, total_amount, due_date, invoice_date")
-        .not("due_date", "is", null)
-        .order("due_date", { ascending: false })
-        .limit(8);
-
-      if (error) return [];
-      return data || [];
-    },
-    enabled: !!session,
-    staleTime: 1000 * 60 * 5,
-  });
-
-  // 3. Query pending installation/service requests
-  const { data: pendingRequests = [] } = useQuery({
-    queryKey: ["notifications-requests"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("installation_requests")
-        .select("id, product_name, status, created_at, location, notes")
-        .eq("status", "Not installed")
-        .order("created_at", { ascending: false })
-        .limit(8);
-
-      if (error) return [];
-      return data || [];
-    },
-    enabled: !!session,
-    staleTime: 1000 * 60 * 5,
-  });
+  const lowStockItems = useMemo(() => notificationFeed?.lowStockItems ?? [], [notificationFeed]);
+  const dueInvoices = useMemo(() => notificationFeed?.dueInvoices ?? [], [notificationFeed]);
+  const pendingRequests = useMemo(() => notificationFeed?.pendingRequests ?? [], [notificationFeed]);
 
   // Assemble notifications
   const notifications: NotificationItem[] = useMemo(() => {

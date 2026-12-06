@@ -29,8 +29,14 @@ export function KeyboardShortcutsModal() {
       }
     };
 
+    const handleCustomOpen = () => setOpen(true);
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-shortcuts-modal", handleCustomOpen);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-shortcuts-modal", handleCustomOpen);
+    };
   }, []);
 
   const shortcutGroups = [

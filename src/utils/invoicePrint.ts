@@ -1,5 +1,3 @@
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import { format } from "date-fns";
 import { formatCurrency } from "./formatters";
 import type { Currency } from "@/components/invoice/CurrencyChanger";
@@ -386,7 +384,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
           </div>
         </div>
         <div class="meta-box">
-          <p class="meta-number">${docTitle} #${escapeHtml(String(invoiceNumber ?? ""))}</p>
+          <p class="meta-number">${escapeHtml(docTitle)} #${escapeHtml(String(invoiceNumber ?? ""))}</p>
           <p class="meta-date">Date: <strong>${escapeHtml(formattedDate)}</strong></p>
           ${formattedDueDate ? `<p class="meta-date">Due: <strong>${escapeHtml(formattedDueDate)}</strong></p>` : ""}
         </div>
@@ -451,31 +449,31 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
         <div class="summary-table">
           <div class="summary-row">
             <span>Subtotal</span>
-            <span style="font-family: monospace; font-weight: 600;">${formatCurrency(subtotal, currency)}</span>
+            <span style="font-family: monospace; font-weight: 600;">${escapeHtml(formatCurrency(subtotal, currency))}</span>
           </div>
           ${(discountAmount > 0 || discountPercent > 0) ? `
             <div class="summary-row" style="color: #059669;">
               <span>Discount${discountPercent > 0 ? ` (${discountPercent % 1 === 0 ? discountPercent : discountPercent.toFixed(1)}%)` : ""}</span>
-              <span style="font-family: monospace;">-${formatCurrency(discountAmount, currency)}</span>
+              <span style="font-family: monospace;">-${escapeHtml(formatCurrency(discountAmount, currency))}</span>
             </div>
           ` : ""}
           ${vatRate > 0 ? `
             <div class="summary-row">
-              <span>VAT (${vatRate}%)</span>
-              <span style="font-family: monospace;">${formatCurrency(vatAmount, currency)}</span>
+              <span>VAT (${escapeHtml(String(vatRate))}%)</span>
+              <span style="font-family: monospace;">${escapeHtml(formatCurrency(vatAmount, currency))}</span>
             </div>
           ` : ""}
           <div class="summary-row grand">
             <span>Grand Total</span>
-            <span style="font-family: monospace;">${formatCurrency(grandTotal, currency)}</span>
+            <span style="font-family: monospace;">${escapeHtml(formatCurrency(grandTotal, currency))}</span>
           </div>
           <div class="summary-row" style="font-weight: 600; color: #0f172a; padding-top: 6px;">
             <span>Amount Paid</span>
-            <span style="font-family: monospace;">${formatCurrency(amountPaid, currency)}</span>
+            <span style="font-family: monospace;">${escapeHtml(formatCurrency(amountPaid, currency))}</span>
           </div>
           <div class="summary-row balance">
             <span>${isPaidInFull ? "Balance Settled" : "Outstanding Balance"}</span>
-            <span style="font-family: monospace;">${formatCurrency(balance, currency)}</span>
+            <span style="font-family: monospace;">${escapeHtml(formatCurrency(balance, currency))}</span>
           </div>
         </div>
       </div>
@@ -611,8 +609,13 @@ export const printInvoiceDocument = (data: InvoicePrintData): void => {
 /**
  * Generate and download a PDF document using jsPDF & autoTable
  */
-export const exportInvoiceToPdf = (data: InvoicePrintData): void => {
+export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> => {
   try {
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
+
     const {
       invoiceNumber,
       invoiceDate,

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
-import { isSuperAdminUser } from "@/utils/roles";
+import { useUserRole } from "@/hooks/useUserRole";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,34 +10,47 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Download, Upload, Lock, Crown, Loader2 } from "lucide-react";
 
+const SUPABASE_URL =
+  import.meta.env.VITE_SUPABASE_URL ?? "https://itycbazttpidqlgmmrot.supabase.co";
+const SUPABASE_ANON_KEY =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ??
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0eWNiYXp0dHBpZHFsZ21tcm90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzUwNTU3MDEsImV4cCI6MjA1MDYzMTcwMX0.S5Pa5PcYBQiOdJbDvTR_cAHKIfM8uGq-OVONyhpws9o";
+
 export const DatabaseManagementSection = () => {
   const { session } = useAuth();
+  const { isSuperAdmin } = useUserRole();
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
 
-  const isSuperAdmin = isSuperAdminUser(session?.user?.email);
-
   const handleExport = async () => {
+    if (!session?.access_token) {
+      toast.error("Please sign in to export a database backup");
+      return;
+    }
+
     setIsExporting(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/database-operations`, {
-        method: 'POST',
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/database-operations`, {
+        method: "POST",
         headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ action: 'export' }),
+        body: JSON.stringify({ action: "export" }),
       });
 
-      if (!response.ok) throw new Error('Export failed');
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Export failed");
+      }
 
-      const data = await response.json();
-      
-      const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(payload.data, null, 2)], { type: "application/json" });
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = `database-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.download = `database-backup-${new Date().toISOString().split("T")[0]}.json`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -46,7 +59,7 @@ export const DatabaseManagementSection = () => {
       toast.success("Database backup exported successfully!");
     } catch (error) {
       console.error("Export error:", error);
-      toast.error("Failed to export database");
+      toast.error(error instanceof Error ? error.message : "Failed to export database");
     } finally {
       setIsExporting(false);
     }
@@ -56,9 +69,9 @@ export const DatabaseManagementSection = () => {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!isSuperAdmin) {
+    if (!isSuperAdmin || !session?.access_token) {
       toast.error("Permission denied: Only the Super Admin (paotec22) can replace database data");
-      event.target.value = '';
+      event.target.value = "";
       return;
     }
 
@@ -67,27 +80,31 @@ export const DatabaseManagementSection = () => {
       const fileContent = await file.text();
       const importData = JSON.parse(fileContent);
 
-      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/database-operations`, {
-        method: 'POST',
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/database-operations`, {
+        method: "POST",
         headers: {
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ 
-          action: 'import',
-          data: importData
+        body: JSON.stringify({
+          action: "import",
+          data: importData,
         }),
       });
 
-      if (!response.ok) throw new Error('Import failed');
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Import failed");
+      }
 
       toast.success("Database restored and imported successfully!");
     } catch (error) {
       console.error("Import error:", error);
-      toast.error("Failed to import database");
+      toast.error(error instanceof Error ? error.message : "Failed to import database");
     } finally {
       setIsImporting(false);
-      event.target.value = '';
+      event.target.value = "";
     }
   };
 
@@ -131,7 +148,7 @@ export const DatabaseManagementSection = () => {
           <div className="flex items-center justify-between">
             <CardTitle className="text-base flex items-center gap-2">
               <Upload className="h-4 w-4 text-primary" />
-              <span>Import & Replace Database</span>
+              <span>Import &amp; Replace Database</span>
             </CardTitle>
             {isSuperAdmin ? (
               <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 gap-1 text-[10px]">

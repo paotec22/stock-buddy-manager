@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/components/AuthProvider";
-import { isSuperAdminUser, getRoleLabel } from "@/utils/roles";
+import { useUserRole } from "@/hooks/useUserRole";
+import { isSuperAdminUser } from "@/utils/roles";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,12 +29,10 @@ interface Profile {
 
 export const RoleManagementSection = () => {
   const queryClient = useQueryClient();
-  const { session } = useAuth();
+  const { isSuperAdmin: isCurrentUserSuperAdmin } = useUserRole();
   const [updatingRoles, setUpdatingRoles] = useState<Record<string, boolean>>({});
   const [userToDelete, setUserToDelete] = useState<Profile | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const isCurrentUserSuperAdmin = isSuperAdminUser(session?.user?.email);
 
   const { data: profiles, isLoading } = useQuery({
     queryKey: ['all-profiles'],
