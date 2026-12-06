@@ -66,20 +66,20 @@ export function CatalogueStats({
         onClick={() => onSetStockFilter(stockFilter === "in_stock" ? "all" : "in_stock")}
         className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
           stockFilter === "in_stock"
-            ? "border-emerald-500/50 bg-emerald-500/5 shadow-xs ring-1 ring-emerald-500/30"
-            : "border-border/70 bg-card/80 hover:border-emerald-500/30 hover:bg-card hover:shadow-xs"
+            ? "border-[#14B08A] bg-[#BFEBDD]/45 shadow-xs ring-1 ring-[#14B08A]/40 dark:bg-[#14B08A]/15"
+            : "border-border/70 bg-card/80 hover:border-[#14B08A]/50 hover:bg-card hover:shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
             Available Stock
           </span>
-          <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-8 w-8 rounded-xl bg-[#BFEBDD]/70 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] flex items-center justify-center group-hover:scale-110 transition-transform">
             <CheckCircle2 className="h-4 w-4" />
           </div>
         </div>
         <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-600 dark:text-emerald-400">
+          <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-success">
             {inStockCount}
           </span>
           <span className="text-[11px] font-medium text-muted-foreground">
@@ -102,7 +102,7 @@ export function CatalogueStats({
           <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
             Photo Coverage
           </span>
-          <div className="h-8 w-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-8 w-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
             <Camera className="h-4 w-4" />
           </div>
         </div>
@@ -122,8 +122,8 @@ export function CatalogueStats({
         onClick={() => onSetStockFilter(stockFilter === "low_stock" ? "all" : "low_stock")}
         className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
           stockFilter === "low_stock"
-            ? "border-amber-500/50 bg-amber-500/5 shadow-xs ring-1 ring-amber-500/30"
-            : "border-border/70 bg-card/80 hover:border-amber-500/30 hover:bg-card hover:shadow-xs"
+            ? "border-[#F5A623] bg-[#F5A623]/20 shadow-xs ring-1 ring-[#F5A623]"
+            : "border-border/70 bg-card/80 hover:border-[#F5A623]/60 hover:bg-card hover:shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between">
@@ -133,8 +133,8 @@ export function CatalogueStats({
           <div
             className={`h-8 w-8 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${
               lowStockCount > 0
-                ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                ? "bg-[#F5A623] text-[#10231E]"
+                : "bg-primary/10 text-primary"
             }`}
           >
             {lowStockCount > 0 ? (
@@ -147,7 +147,7 @@ export function CatalogueStats({
         <div className="mt-2 flex items-baseline gap-2">
           {lowStockCount > 0 ? (
             <>
-              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-600 dark:text-amber-400">
+              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-foreground">
                 {lowStockCount}
               </span>
               <span className="text-[11px] font-medium text-muted-foreground">needs restock</span>

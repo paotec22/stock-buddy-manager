@@ -381,12 +381,12 @@ export default function Purchases() {
         <Card className="shadow-sm">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium">Units Procured & Restocked</CardDescription>
-            <CardTitle className="text-2xl font-bold text-blue-600">
+            <CardTitle className="text-2xl font-bold text-primary">
               {totalItemsProcured} units
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <Boxes className="h-3.5 w-3.5 text-blue-600" />
+            <Boxes className="h-3.5 w-3.5 text-primary" />
             <span>Total physical stock acquired</span>
           </CardContent>
         </Card>
@@ -394,12 +394,12 @@ export default function Purchases() {
         <Card className="shadow-sm">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium">Average Retail Markup Margin</CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600">
+            <CardTitle className="text-2xl font-bold text-success">
               {averageGrossMarginPct}% Margin
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
+            <TrendingUp className="h-3.5 w-3.5 text-success" />
             <span>Cost vs Retail Selling Price</span>
           </CardContent>
         </Card>
@@ -407,12 +407,12 @@ export default function Purchases() {
         <Card className="shadow-sm">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium">Active Suppliers & Vendors</CardDescription>
-            <CardTitle className="text-2xl font-bold text-purple-600">
+            <CardTitle className="text-2xl font-bold text-primary">
               {vendorsList.length} Vendors
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <Truck className="h-3.5 w-3.5 text-purple-600" />
+            <Truck className="h-3.5 w-3.5 text-primary" />
             <span>Key inventory partners</span>
           </CardContent>
         </Card>

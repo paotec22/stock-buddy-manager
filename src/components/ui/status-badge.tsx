@@ -22,17 +22,17 @@ export function StatusBadge({ status, quantity, showIcon = true, size = "md", va
     "in-stock": {
       label: "In Stock",
       icon: CheckCircle2,
-      className: "bg-emerald-500/10 text-emerald-800 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
+      className: "bg-[#BFEBDD]/60 text-[#10231E] border-[#14B08A]/45 dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] dark:border-[#14B08A]/40"
     },
     "low-stock": {
       label: "Low Stock",
       icon: AlertTriangle,
-      className: "bg-amber-500/10 text-amber-800 border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25"
+      className: "bg-[#F5A623] text-[#10231E] border-[#F5A623] font-semibold"
     },
     "out-of-stock": {
       label: "Out of Stock",
       icon: XCircle,
-      className: "bg-rose-500/10 text-rose-800 border-rose-500/20 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/25"
+      className: "bg-destructive/10 text-destructive border-destructive/25 dark:bg-destructive/20 dark:text-rose-200 dark:border-destructive/35"
     },
     "normal": {
       label: "Normal",
@@ -49,9 +49,9 @@ export function StatusBadge({ status, quantity, showIcon = true, size = "md", va
       <span
         className={cn(
           "inline-block h-2 w-2 rounded-full",
-          status === "in-stock" && "bg-emerald-600 dark:bg-emerald-400",
-          status === "low-stock" && "bg-amber-500 dark:bg-amber-400",
-          status === "out-of-stock" && "bg-rose-600 dark:bg-rose-400",
+          status === "in-stock" && "bg-[#14B08A]",
+          status === "low-stock" && "bg-[#F5A623]",
+          status === "out-of-stock" && "bg-destructive",
           status === "normal" && "bg-muted-foreground"
         )}
         title={config.label}

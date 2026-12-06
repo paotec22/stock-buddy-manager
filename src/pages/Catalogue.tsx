@@ -566,9 +566,7 @@ export default function Catalogue() {
       {/* ── EXECUTIVE SCREEN HEADER ───────────────────────────────────────── */}
       <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 sm:p-6 shadow-xs print:hidden flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 min-w-0">
-          <div className="h-11 w-11 sm:h-13 sm:w-13 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 shrink-0 p-2">
-            <CompanyLogo alt="Puido Smart Solutions" className="h-8 w-auto object-contain" />
-          </div>
+          <CompanyLogo variant="auto" compact className="shrink-0" />
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground">

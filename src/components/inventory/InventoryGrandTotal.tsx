@@ -130,12 +130,12 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
               onClick={() => onStatusClick?.("in-stock")}
               className={`flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation ${
                 selectedStatus === "in-stock"
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-foreground ring-1 ring-emerald-500/40"
+                  ? "border-[#14B08A] bg-[#BFEBDD]/60 text-[#10231E] ring-1 ring-[#14B08A] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD]"
                   : "border-border/80 bg-muted/30 hover:bg-muted/60"
               }`}
             >
               <span className="text-[11px] font-medium text-muted-foreground mb-0.5 sm:mb-1">In Stock</span>
-              <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+              <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-success">
                 {statusCounts.inStock}
               </span>
             </button>
@@ -143,12 +143,12 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
               onClick={() => onStatusClick?.("low-stock")}
               className={`flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation ${
                 selectedStatus === "low-stock"
-                  ? "border-amber-500/40 bg-amber-500/10 text-foreground ring-1 ring-amber-500/40"
+                  ? "border-[#F5A623] bg-[#F5A623] text-[#10231E] ring-1 ring-[#F5A623]"
                   : "border-border/80 bg-muted/30 hover:bg-muted/60"
               }`}
             >
-              <span className="text-[11px] font-medium text-muted-foreground mb-0.5 sm:mb-1">Low Stock</span>
-              <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-amber-700 dark:text-amber-400">
+              <span className={`text-[11px] font-medium mb-0.5 sm:mb-1 ${selectedStatus === "low-stock" ? "text-[#10231E]" : "text-muted-foreground"}`}>Low Stock</span>
+              <span className={`text-lg sm:text-xl font-bold font-mono tabular-nums ${selectedStatus === "low-stock" ? "text-[#10231E]" : "text-foreground"}`}>
                 {statusCounts.lowStock}
               </span>
             </button>
@@ -156,21 +156,21 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
               onClick={() => onStatusClick?.("out-of-stock")}
               className={`flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation ${
                 selectedStatus === "out-of-stock"
-                  ? "border-rose-500/40 bg-rose-500/10 text-foreground ring-1 ring-rose-500/40"
+                  ? "border-destructive/50 bg-destructive/10 text-foreground ring-1 ring-destructive/40"
                   : "border-border/80 bg-muted/30 hover:bg-muted/60"
               }`}
             >
               <span className="text-[11px] font-medium text-muted-foreground mb-0.5 sm:mb-1">Out</span>
-              <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-rose-700 dark:text-rose-400">
+              <span className="text-lg sm:text-xl font-bold font-mono tabular-nums text-destructive">
                 {statusCounts.outOfStock}
               </span>
             </button>
           </div>
 
           {statusCounts.lowStock > 0 ? (
-            <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/20 rounded-lg dark:bg-amber-500/15">
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-              <p className="text-xs text-amber-800 dark:text-amber-300 font-medium">
+            <div className="flex items-center gap-2 px-3 py-2 bg-[#F5A623] border border-[#F5A623] rounded-lg text-[#10231E]">
+              <AlertTriangle className="h-3.5 w-3.5 text-[#10231E] shrink-0" />
+              <p className="text-xs text-[#10231E] font-semibold">
                 {statusCounts.lowStock} item{statusCounts.lowStock > 1 ? 's' : ''} below threshold
               </p>
             </div>

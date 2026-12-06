@@ -1,72 +1,50 @@
 import React from "react";
-import { useTheme } from "./ThemeProvider";
-import { 
-  COMPANY_LOGO_PATH, 
-  INVOICE_LOGO_PATH, 
-  INVOICE_LOGO_DARK_PATH 
-} from "@/utils/companyLogo";
+import { SIManagerLogo, SIManagerMark } from "./BrandMark";
 
-export interface CompanyLogoProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+export interface CompanyLogoProps {
   /**
    * Theme variant:
    * - "auto" (default): automatically matches system/app theme.
-   * - "light": forces light variant (ideal for white paper print).
-   * - "dark": forces dark variant.
-   * - "invoice": explicitly forces the official primary invoice logo.
+   * - "light": forces primary logo for light/paper surfaces.
+   * - "dark": forces reversed logo for dark surfaces.
+   * - "invoice": formats logo lockup for commercial invoices and reports.
    */
   variant?: "auto" | "light" | "dark" | "invoice";
-  /**
-   * Set to true to use the official Puido Smart Solutions Primary Logo on invoice pages.
-   */
+  /** Set to true on invoice/report headers to show the full wordmark lockup. */
   isInvoice?: boolean;
+  /** Compact mark-only mode when space is constrained. */
+  compact?: boolean;
+  showSubtitle?: boolean;
+  className?: string;
+  alt?: string;
 }
 
 /**
- * CompanyLogo displays the authentic brand marks for Puido Smart Solutions Ltd.
- * When rendered on the invoice page (or with isInvoice / variant="invoice"), it renders
- * the official Puido Smart Solutions_Primary Logo.svg.
+ * Displays the official SI Manager brand mark and wordmark across headers,
+ * reports, catalogues, and invoices per SI Manager Brand Design v1.0.
  */
 export function CompanyLogo({
   variant = "auto",
   isInvoice = false,
-  className = "h-8 w-auto object-contain",
-  alt = "Puido Smart Solutions",
-  src,
-  ...props
+  compact = false,
+  showSubtitle,
+  className,
 }: CompanyLogoProps) {
-  let isDark = false;
+  const markVariant =
+    variant === "dark" ? "reversed" : variant === "light" ? "primary" : "auto";
 
-  try {
-    const themeContext = useTheme();
-    isDark = themeContext.theme === "dark";
-  } catch {
-    if (typeof document !== "undefined") {
-      isDark = document.documentElement.classList.contains("dark");
-    }
-  }
-
-  const effectiveTheme =
-    variant === "dark" ? "dark" : variant === "light" ? "light" : isDark ? "dark" : "light";
-
-  let finalSrc = src;
-  if (!finalSrc) {
-    if (isInvoice || variant === "invoice") {
-      finalSrc = effectiveTheme === "dark" ? INVOICE_LOGO_DARK_PATH : INVOICE_LOGO_PATH;
-    } else {
-      finalSrc = COMPANY_LOGO_PATH;
-    }
+  if (compact) {
+    return <SIManagerMark size={32} variant={markVariant} className={className} />;
   }
 
   return (
-    <img
-      src={finalSrc}
-      alt={alt}
+    <SIManagerLogo
+      variant={markVariant}
+      size={isInvoice ? "md" : "sm"}
+      showSubtitle={showSubtitle ?? isInvoice}
       className={className}
-      referrerPolicy="no-referrer"
-      {...props}
     />
   );
 }
 
 export default CompanyLogo;
-

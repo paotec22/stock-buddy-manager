@@ -247,7 +247,7 @@ const Dashboard = () => {
                 className="h-8 px-2.5 text-xs font-medium gap-1.5 bg-background hover:bg-muted whitespace-nowrap shrink-0"
               >
                 <Link to="/sales">
-                  <ShoppingCart className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <ShoppingCart className="h-3.5 w-3.5 text-success" />
                   <span>Record Sale</span>
                 </Link>
               </Button>
@@ -260,7 +260,7 @@ const Dashboard = () => {
               className="h-8 px-2.5 text-xs font-medium gap-1.5 bg-background hover:bg-muted whitespace-nowrap shrink-0"
             >
               <Link to="/inventory">
-                <Boxes className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+                <Boxes className="h-3.5 w-3.5 text-primary" />
                 <span>Manage Stock</span>
               </Link>
             </Button>
@@ -273,7 +273,7 @@ const Dashboard = () => {
                 className="h-8 px-2.5 text-xs font-medium gap-1.5 bg-background hover:bg-muted whitespace-nowrap shrink-0"
               >
                 <Link to="/expenses">
-                  <Wallet className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <Wallet className="h-3.5 w-3.5 text-primary" />
                   <span>Log Expense</span>
                 </Link>
               </Button>
@@ -287,7 +287,7 @@ const Dashboard = () => {
                 className="h-8 px-2.5 text-xs font-medium gap-1.5 bg-background hover:bg-muted whitespace-nowrap shrink-0"
               >
                 <Link to="/profit-analysis">
-                  <PieChart className="h-3.5 w-3.5 text-purple-600 dark:text-purple-400" />
+                  <PieChart className="h-3.5 w-3.5 text-success" />
                   <span>Profit Analysis</span>
                 </Link>
               </Button>
@@ -300,7 +300,7 @@ const Dashboard = () => {
               className="h-8 px-2.5 text-xs font-medium gap-1.5 bg-background hover:bg-muted whitespace-nowrap shrink-0"
             >
               <Link to="/catalogue">
-                <Eye className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                <Eye className="h-3.5 w-3.5 text-primary" />
                 <span>Catalogue</span>
               </Link>
             </Button>
@@ -329,7 +329,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Total Sales Revenue
               </span>
-              <div className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="p-1.5 rounded-md bg-[#BFEBDD]/65 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] shrink-0">
                 <DollarSign className="h-3.5 w-3.5" />
               </div>
             </CardHeader>
@@ -348,7 +348,7 @@ const Dashboard = () => {
                     {data?.revenueGrowthPct !== null && data?.revenueGrowthPct !== undefined && (
                       <span className={`inline-flex items-center font-semibold font-mono tabular-nums ${
                         data.revenueGrowthPct >= 0 
-                          ? 'text-emerald-600 dark:text-emerald-400' 
+                          ? 'text-success' 
                           : 'text-destructive'
                       }`}>
                         {data.revenueGrowthPct >= 0 ? (
@@ -375,7 +375,7 @@ const Dashboard = () => {
                 <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                   Net Estimated Profit
                 </span>
-                <div className="p-1.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                   <Activity className="h-3.5 w-3.5" />
                 </div>
               </CardHeader>
@@ -389,7 +389,7 @@ const Dashboard = () => {
                   <>
                     <div className={`text-lg sm:text-xl font-bold font-mono tracking-tight tabular-nums ${
                       (data?.netProfit || 0) >= 0 
-                        ? 'text-emerald-600 dark:text-emerald-400' 
+                        ? 'text-success' 
                         : 'text-destructive'
                     }`}>
                       {formatCurrency(data?.netProfit || 0, currencies[0])}
@@ -411,7 +411,7 @@ const Dashboard = () => {
                 <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                   Total Units in Stock
                 </span>
-                <div className="p-1.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 shrink-0">
+                <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                   <Boxes className="h-3.5 w-3.5" />
                 </div>
               </CardHeader>
@@ -441,7 +441,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Inventory Asset Value
               </span>
-              <div className="p-1.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-400 shrink-0">
+              <div className="p-1.5 rounded-md bg-[#BFEBDD]/65 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] shrink-0">
                 <Package className="h-3.5 w-3.5" />
               </div>
             </CardHeader>
@@ -474,7 +474,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 {!isInventoryManager ? "Operating Expenses" : "Active Invoices"}
               </span>
-              <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                 {!isInventoryManager ? <Wallet className="h-3.5 w-3.5" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
               </div>
             </CardHeader>
@@ -542,8 +542,8 @@ const Dashboard = () => {
                           <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.0} />
                         </linearGradient>
                         <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.25} />
-                          <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
+                          <stop offset="5%" stopColor="#F5A623" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="#F5A623" stopOpacity={0.0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
@@ -594,7 +594,7 @@ const Dashboard = () => {
                           type="monotone"
                           dataKey="expenses"
                           name="expenses"
-                          stroke="#f59e0b"
+                          stroke="#F5A623"
                           strokeWidth={1.5}
                           strokeDasharray="4 4"
                           fillOpacity={1}
@@ -627,7 +627,7 @@ const Dashboard = () => {
                 </div>
               ) : (data?.paymentBreakdown || []).length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-muted-foreground text-xs">
-                  <CheckCircle2 className="h-6 w-6 mb-1.5 text-emerald-500 opacity-70" />
+                  <CheckCircle2 className="h-6 w-6 mb-1.5 text-success opacity-80" />
                   No payment records in selected period
                 </div>
               ) : (
@@ -643,7 +643,7 @@ const Dashboard = () => {
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-foreground flex items-center gap-1.5">
                             <span className={`h-2 w-2 rounded-full ${
-                              isPaid ? 'bg-emerald-500' : isPartial ? 'bg-amber-500' : 'bg-red-500'
+                              isPaid ? 'bg-[#14B08A]' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
                             }`} />
                             {item.status}
                           </span>
@@ -654,7 +654,7 @@ const Dashboard = () => {
                         <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              isPaid ? 'bg-emerald-500' : isPartial ? 'bg-amber-500' : 'bg-red-500'
+                              isPaid ? 'bg-[#14B08A]' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -668,22 +668,22 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Service Installation Alert Banner if pending */}
+              {/* Service Installation Alert Banner if pending — Amber fill + dark Ink text per Brand Guide */}
               {(data?.pendingInstallationsCount || 0) > 0 && (
-                <div className="mt-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5">
-                  <div className="p-1.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-400 shrink-0">
+                <div className="mt-2.5 p-2.5 rounded-lg bg-[#F5A623] border border-[#F5A623] text-[#10231E] flex items-start gap-2.5">
+                  <div className="p-1.5 rounded-md bg-[#10231E]/10 text-[#10231E] shrink-0">
                     <Wrench className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex-1 text-xs">
-                    <div className="font-bold text-amber-900 dark:text-amber-200">
+                    <div className="font-bold text-[#10231E]">
                       {data?.pendingInstallationsCount} Pending Installation{data?.pendingInstallationsCount === 1 ? '' : 's'}
                     </div>
-                    <div className="text-amber-700 dark:text-amber-300/80 mt-0.5 leading-snug">
+                    <div className="text-[#10231E]/85 mt-0.5 leading-snug">
                       Technician appointments requiring scheduling or sign-off.
                     </div>
                     <Link
                       to="/expenses"
-                      className="inline-flex items-center gap-1 font-semibold text-amber-800 dark:text-amber-200 hover:underline mt-1"
+                      className="inline-flex items-center gap-1 font-bold text-[#10231E] underline-offset-2 hover:underline mt-1"
                     >
                       View queue <ArrowRight className="h-3 w-3" />
                     </Link>
@@ -703,7 +703,7 @@ const Dashboard = () => {
             <CardHeader className="p-3.5 sm:p-4 pb-2 flex flex-row items-start justify-between gap-2 space-y-0">
               <div className="min-w-0">
                 <CardTitle className="text-sm sm:text-base font-bold tracking-tight flex items-center gap-1.5">
-                  <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
+                  <AlertTriangle className="h-4 w-4 text-[#F5A623] shrink-0" />
                   <span className="truncate">Stock Runway &amp; Reorder</span>
                 </CardTitle>
                 <CardDescription className="text-xs mt-0.5">
@@ -730,7 +730,7 @@ const Dashboard = () => {
                 </div>
               ) : (data?.lowStockItems || []).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-6 text-center text-muted-foreground">
-                  <CheckCircle2 className="h-7 w-7 text-emerald-500 mb-1.5 opacity-80" />
+                  <CheckCircle2 className="h-7 w-7 text-success mb-1.5 opacity-85" />
                   <p className="text-xs font-semibold text-foreground">Stock Runway Healthy</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5 max-w-xs">
                     All products have sufficient coverage. No immediate restock required.
@@ -753,10 +753,10 @@ const Dashboard = () => {
                           </p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <span className={`inline-block font-semibold text-xs font-mono tabular-nums ${
+                          <span className={`inline-block font-semibold text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
                             item.quantity <= 0
-                              ? 'text-destructive'
-                              : 'text-amber-600 dark:text-amber-400'
+                              ? 'bg-destructive/15 text-destructive'
+                              : 'bg-[#F5A623] text-[#10231E]'
                           }`}>
                             {item.quantity <= 0 ? 'Out of stock' : `${item.quantity} left`}
                           </span>
@@ -767,7 +767,7 @@ const Dashboard = () => {
                       <div className="flex items-center justify-between text-[11px] text-muted-foreground">
                         <span className="font-mono tabular-nums">
                           {item.runwayDays !== null && item.runwayDays !== undefined ? (
-                            <span className={item.runwayDays <= 7 ? "text-rose-600 dark:text-rose-400 font-semibold" : "text-amber-600 dark:text-amber-400"}>
+                            <span className={item.runwayDays <= 7 ? "text-destructive font-semibold" : "text-foreground font-medium"}>
                               {item.runwayDays === 0 ? "Depleted" : `~${item.runwayDays}d runway`}
                             </span>
                           ) : (
@@ -882,7 +882,7 @@ const Dashboard = () => {
             <CardHeader className="p-3.5 sm:p-4 pb-2 flex flex-row items-start justify-between gap-2 space-y-0">
               <div className="min-w-0">
                 <CardTitle className="text-sm sm:text-base font-bold tracking-tight flex items-center gap-1.5">
-                  <ShoppingCart className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <ShoppingCart className="h-4 w-4 text-success shrink-0" />
                   <span className="truncate">Recent Sales Log</span>
                 </CardTitle>
                 <CardDescription className="text-xs mt-0.5">
@@ -934,7 +934,7 @@ const Dashboard = () => {
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-bold font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        <p className="font-bold font-mono text-success tabular-nums">
                           +{formatCurrency(sale.totalAmount, currencies[0])}
                         </p>
                       </div>

@@ -45,7 +45,7 @@ import { useAuth } from "./AuthProvider";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useTheme } from "./ThemeProvider";
-import { CompanyLogo } from "./CompanyLogo";
+import { SIManagerLogo, SIManagerMark } from "./BrandMark";
 import { getRoleLabel } from "@/utils/roles";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -227,14 +227,9 @@ export function TopNavbar() {
         <div className="flex items-center gap-3 shrink-0">
           <NavLink
             to="/"
-            className="flex items-center gap-2.5 group select-none"
+            className="flex items-center group select-none"
           >
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-xs group-hover:scale-105 transition-transform">
-              <Package className="h-4 w-4" />
-            </div>
-            <span className="font-bold text-sm sm:text-base tracking-tight text-foreground">
-              SI Manager
-            </span>
+            <SIManagerLogo variant="auto" size="sm" />
           </NavLink>
         </div>
 
@@ -454,7 +449,7 @@ export function TopNavbar() {
             onClick={() => window.dispatchEvent(new CustomEvent("open-speed-health-modal"))}
             aria-label="System Speed & Health"
             title="System Speed & Operational Pulse"
-            className="hidden sm:inline-flex h-8 w-8 rounded-lg text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 hover:bg-emerald-500/10"
+            className="hidden sm:inline-flex h-8 w-8 rounded-lg text-success hover:text-success hover:bg-success/10"
           >
             <Zap className="h-4 w-4" />
           </Button>
@@ -471,7 +466,7 @@ export function TopNavbar() {
             className="hidden sm:inline-flex h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
           >
             {theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-400" />
+              <Sun className="h-4 w-4 text-[#F5A623]" />
             ) : (
               <Moon className="h-4 w-4" />
             )}
@@ -512,7 +507,7 @@ export function TopNavbar() {
                       variant={isSuperAdmin ? "default" : isAdmin ? "destructive" : "secondary"}
                       className={cn(
                         "text-[10px] px-1.5 py-0 h-4 uppercase font-bold",
-                        isSuperAdmin && "bg-amber-600 hover:bg-amber-600 text-white border-0"
+                        isSuperAdmin && "bg-primary text-primary-foreground border-0"
                       )}
                     >
                       {roleLabel}
@@ -579,9 +574,7 @@ export function TopNavbar() {
                 {/* Mobile Drawer Header */}
                 <div className="flex items-center justify-between px-4 py-3.5 border-b border-border/80">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-7 w-7 rounded-md bg-primary flex items-center justify-center text-primary-foreground shadow-2xs">
-                      <Package className="h-3.5 w-3.5" />
-                    </div>
+                    <SIManagerMark size={28} variant="auto" />
                     <div>
                       <span className="font-bold text-sm block leading-none">
                         SI Manager
@@ -758,7 +751,7 @@ export function TopNavbar() {
                         closeMobile();
                         window.dispatchEvent(new CustomEvent("open-speed-health-modal"));
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer text-left"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-success hover:bg-success/10 transition-colors cursor-pointer text-left"
                     >
                       <Zap className="h-4 w-4 shrink-0" />
                       <span>Speed &amp; System Pulse</span>

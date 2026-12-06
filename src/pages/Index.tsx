@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
+import { SIManagerLogo } from "@/components/BrandMark";
 import {
   Package,
   Shield,
@@ -82,14 +83,7 @@ const Index = () => {
         <div className="w-full max-w-5xl space-y-6 lg:space-y-0">
           {/* Compact Mobile & Tablet Brand Intro */}
           <div className="lg:hidden text-center space-y-2 max-w-md mx-auto">
-            <div className="inline-flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
-                <Package className="h-4.5 w-4.5" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-foreground">
-                SI Manager
-              </span>
-            </div>
+            <SIManagerLogo variant="auto" size="md" showSubtitle className="mx-auto text-left" />
             <p className="text-xs sm:text-sm text-muted-foreground">
               Inventory tracking, branch sales operations, and invoicing workspace.
             </p>
@@ -97,43 +91,40 @@ const Index = () => {
 
           {/* Desktop: Split layout | Mobile: Stacked */}
           <div className="lg:grid lg:grid-cols-12 gap-8 items-center">
-            {/* Brand Hero Panel - desktop only */}
-            <div className="hidden lg:block lg:col-span-7 relative p-10 md:p-12 bg-slate-900 dark:bg-slate-950 rounded-2xl text-slate-100 overflow-hidden border border-slate-800 shadow-sm">
+            {/* Brand Hero Panel - desktop only (Deep green #0B5D4B + Reversed Logo) */}
+            <div className="hidden lg:block lg:col-span-7 relative p-10 md:p-12 bg-[#0B5D4B] rounded-2xl text-white overflow-hidden border border-[#14B08A]/30 shadow-sm">
               <div className="relative z-10 max-w-lg">
-                <div className="flex items-center gap-3 mb-8">
-                  <div className="h-10 w-10 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold shadow-xs">
-                    <Package className="h-5 w-5" />
-                  </div>
-                  <span className="text-xl font-bold tracking-tight text-white">SI Manager</span>
+                <div className="mb-8">
+                  <SIManagerLogo variant="reversed" size="lg" showSubtitle />
                 </div>
 
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-white leading-tight">
                   Intelligent Inventory &amp; Sales Management
                 </h1>
-                <p className="text-slate-300 text-base mb-8 max-w-md leading-relaxed">
+                <p className="text-[#BFEBDD] text-base mb-8 max-w-md leading-relaxed">
                   Enterprise-grade stock control, multi-location sales tracking, instant invoicing, and profit intelligence.
                 </p>
 
                 {/* Feature highlights */}
                 <div className="grid grid-cols-2 gap-4 mb-8">
                   {features.map((f, i) => (
-                    <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-slate-800/60 border border-slate-700/50">
-                      <div className="flex-shrink-0 h-8 w-8 rounded-md bg-primary/20 flex items-center justify-center">
-                        <f.icon className="h-4 w-4 text-blue-400" />
+                    <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-[#084739]/70 border border-[#BFEBDD]/20">
+                      <div className="flex-shrink-0 h-8 w-8 rounded-md bg-[#14B08A]/25 flex items-center justify-center">
+                        <f.icon className="h-4 w-4 text-[#BFEBDD]" />
                       </div>
                       <div>
-                        <p className="font-semibold text-sm text-slate-100">{f.title}</p>
-                        <p className="text-slate-400 text-xs mt-0.5 leading-snug">{f.desc}</p>
+                        <p className="font-semibold text-sm text-white">{f.title}</p>
+                        <p className="text-[#BFEBDD]/85 text-xs mt-0.5 leading-snug">{f.desc}</p>
                       </div>
                     </div>
                   ))}
                 </div>
 
                 {/* Trust indicators */}
-                <div className="flex flex-wrap gap-4 text-xs text-slate-400 border-t border-slate-800 pt-6">
-                  <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-emerald-400" /> Role-based Security</span>
-                  <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-blue-400" /> Offline-First Sync</span>
-                  <span className="flex items-center gap-1.5"><BarChart3 className="h-3.5 w-3.5 text-amber-400" /> Live Financials</span>
+                <div className="flex flex-wrap gap-4 text-xs text-[#BFEBDD] border-t border-[#BFEBDD]/20 pt-6">
+                  <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-[#14B08A]" /> Role-based Security</span>
+                  <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-[#14B08A]" /> Offline-First Sync</span>
+                  <span className="flex items-center gap-1.5"><BarChart3 className="h-3.5 w-3.5 text-[#14B08A]" /> Live Financials</span>
                 </div>
               </div>
             </div>

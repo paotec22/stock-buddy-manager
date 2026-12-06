@@ -144,22 +144,22 @@ export const InvoiceItemsTable = ({
     if (grandTotal === 0) return null;
     if (balance <= 0 && amountPaid > 0) {
       return (
-        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
-          <CheckCircle2 className="h-3 w-3" />
+        <Badge variant="outline" className="bg-[#BFEBDD]/65 text-[#10231E] border-[#14B08A]/45 dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+          <CheckCircle2 className="h-3 w-3 text-[#14B08A]" />
           Paid in Full
         </Badge>
       );
     }
     if (amountPaid > 0 && balance > 0) {
       return (
-        <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+        <Badge variant="outline" className="bg-[#F5A623] text-[#10231E] border-[#F5A623] flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
           <AlertCircle className="h-3 w-3" />
           Partially Paid
         </Badge>
       );
     }
     return (
-      <Badge variant="outline" className="bg-rose-500/10 text-rose-600 border-rose-500/20 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+      <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive/25 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
         Unpaid
       </Badge>
     );
@@ -604,7 +604,7 @@ export const InvoiceItemsTable = ({
                   {subtotal > 0 && discountAmount > 0 && (
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5">
                       <span>Equivalent percentage:</span>
-                      <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono font-medium text-success">
                         {((discountAmount / subtotal) * 100).toFixed(1).replace(/\.0$/, '')}% of subtotal
                       </span>
                     </div>
@@ -639,7 +639,7 @@ export const InvoiceItemsTable = ({
                   {subtotal > 0 && discountPercent > 0 && (
                     <div className="flex items-center justify-between text-[11px] text-muted-foreground px-0.5">
                       <span>Calculated discount:</span>
-                      <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">
+                      <span className="font-mono font-medium text-success">
                         -{formatCurrency((subtotal * discountPercent) / 100, currency)}
                       </span>
                     </div>
@@ -657,7 +657,7 @@ export const InvoiceItemsTable = ({
             </div>
 
             {effectiveDiscountAmount > 0 && (
-              <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 py-0.5">
+              <div className="flex justify-between items-center text-success py-0.5">
                 <span className="text-xs sm:text-sm">
                   Discount {effectiveDiscountPercent > 0 ? `(${effectiveDiscountPercent % 1 === 0 ? effectiveDiscountPercent : effectiveDiscountPercent.toFixed(1)}%)` : ""}
                 </span>
@@ -687,7 +687,7 @@ export const InvoiceItemsTable = ({
                   <button
                     type="button"
                     onClick={() => onAmountPaidChange(grandTotal)}
-                    className="print:hidden text-xs sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-0.5 rounded cursor-pointer transition-colors active:scale-95"
+                    className="print:hidden text-xs sm:text-[10px] font-bold text-success hover:underline bg-success/10 hover:bg-success/20 px-2 py-0.5 rounded cursor-pointer transition-colors active:scale-95"
                     title="Mark invoice as paid in full (switches to Receipt)"
                   >
                     Pay in Full
@@ -715,7 +715,7 @@ export const InvoiceItemsTable = ({
             {/* Balance */}
             <div className="flex justify-between items-center font-bold text-xs sm:text-sm border-t pt-2">
               <span>{balance <= 0 && grandTotal > 0 ? "Balance Settled" : "Outstanding Balance"}</span>
-              <span className={`font-mono text-base sm:text-lg font-bold ${balance <= 0 && grandTotal > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+              <span className={`font-mono text-base sm:text-lg font-bold ${balance <= 0 && grandTotal > 0 ? "text-success" : "text-destructive"}`}>
                 {formatCurrency(balance, currency)}
               </span>
             </div>

@@ -47,25 +47,28 @@ export const InvoiceHeader = ({
   return (
     <div className="rounded-xl border border-border/80 bg-card p-3 sm:p-4 shadow-xs space-y-3 print:p-0 print:border-none print:shadow-none print:rounded-none print:space-y-0 print:bg-transparent">
       {/* ── PRINT HEADER (Only visible when printing) ────────────────────── */}
-      <div className="hidden print:block pb-3 mb-3 border-b-2 border-slate-900">
+      <div className="hidden print:block pb-3 mb-3 border-b-2 border-[#0B5D4B]">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-start">
-            <CompanyLogo 
+            <CompanyLogo
               variant="light"
               isInvoice={true}
-              alt="Puido Smart Solutions" 
-              className="h-10 sm:h-12 w-auto object-contain company-logo"
+              alt="SI Manager"
             />
-            <div className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 border border-slate-300">
+            <div className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+              isPaidInFull
+                ? "bg-[#BFEBDD] text-[#10231E] border-[#14B08A]"
+                : "bg-[#F3FAF7] text-[#0B5D4B] border-[#BFEBDD]"
+            }`}>
               {isPaidInFull ? "Official Payment Receipt" : "Commercial Invoice"}
             </div>
           </div>
           <div className="text-right shrink-0">
-            <h2 className="text-lg font-black text-slate-900 font-mono tracking-tight">
+            <h2 className="text-lg font-black text-[#10231E] font-mono tracking-tight">
               {isPaidInFull ? "RECEIPT" : "INVOICE"} #{invoiceNumber}
             </h2>
             <p className="text-xs text-slate-600 mt-1 font-medium">
-              Date: <strong className="font-bold text-slate-900">{format(invoiceDate, "dd/MM/yyyy")}</strong>
+              Date: <strong className="font-bold text-[#10231E]">{format(invoiceDate, "dd/MM/yyyy")}</strong>
             </p>
           </div>
         </div>
@@ -75,13 +78,12 @@ export const InvoiceHeader = ({
       <div className="print:hidden space-y-3">
         {/* Top Banner & Actions Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-border/60">
-          <div className="flex items-center justify-between sm:justify-start gap-2.5 w-full sm:w-auto">
-            <Link to="/" className="shrink-0 group" title="Puido Smart Solutions - Dashboard">
-              <div className="h-10 w-auto px-2.5 py-1 rounded-lg border border-border/60 bg-white dark:bg-slate-950 flex items-center justify-center transition-all group-hover:border-primary/50 shadow-xs">
-                <CompanyLogo 
+          <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
+            <Link to="/" className="shrink-0 group" title="SI Manager - Dashboard">
+              <div className="h-11 w-auto px-3 py-1 rounded-lg border border-border/70 bg-card flex items-center justify-center transition-all group-hover:border-primary/50 shadow-xs">
+                <CompanyLogo
                   isInvoice={true}
-                  alt="Puido Smart Solutions" 
-                  className="h-7 w-auto max-w-[180px] sm:max-w-[220px] object-contain" 
+                  alt="SI Manager"
                 />
               </div>
             </Link>
@@ -89,7 +91,7 @@ export const InvoiceHeader = ({
               <div className="flex items-center gap-2">
                 <h1 className="text-base sm:text-xl font-bold tracking-tight transition-colors">
                   {isPaidInFull ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <span className="text-success flex items-center gap-1.5">
                       Receipt
                     </span>
                   ) : (
@@ -97,12 +99,12 @@ export const InvoiceHeader = ({
                   )}
                 </h1>
                 {isPaidInFull ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#BFEBDD]/65 border border-[#14B08A]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#10231E] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD]">
+                    <CheckCircle2 className="h-3 w-3 text-[#14B08A]" />
                     Paid in Full
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/25 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
                     <FileCheck className="h-3 w-3" />
                     Active Draft
                   </span>

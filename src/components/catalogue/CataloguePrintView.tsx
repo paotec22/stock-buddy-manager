@@ -27,35 +27,35 @@ export function CataloguePrintView({
   return (
     <div className="hidden print:block print:space-y-4">
       {/* ── Official Print Header ── */}
-      <div className="pb-4 border-b-2 border-slate-900 flex items-center justify-between">
+      <div className="pb-4 border-b-2 border-[#0B5D4B] flex items-center justify-between">
         <div className="flex items-center gap-4">
           <CompanyLogo
             variant="light"
-            alt="Puido Smart Solutions"
-            className="h-11 w-auto object-contain"
+            isInvoice={true}
+            alt="SI Manager"
           />
           <div>
-            <h1 className="text-xl font-black text-slate-900 tracking-tight leading-none uppercase">
+            <h1 className="text-xl font-black text-[#10231E] tracking-tight leading-none uppercase">
               Official Product Catalogue
             </h1>
-            <p className="text-xs text-slate-500 font-medium mt-1">
-              Puido Smart Solutions Ltd. • Smart Technology & Automation Systems
+            <p className="text-xs text-[#4B635C] font-medium mt-1">
+              Puido Smart Solutions Ltd. • Smart Technology &amp; Automation Systems
             </p>
           </div>
         </div>
 
         <div className="text-right">
-          <span className="inline-block bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded">
+          <span className="inline-block bg-[#0B5D4B] text-white text-xs font-bold px-3 py-1 rounded">
             {location.toUpperCase()} SHOWROOM
           </span>
-          <p className="text-[11px] text-slate-600 font-mono mt-1">
+          <p className="text-[11px] text-[#4B635C] font-mono mt-1">
             Issued: {currentDate}
           </p>
         </div>
       </div>
 
       {/* ── Summary Ribbon ── */}
-      <div className="flex items-center justify-between py-2 text-xs font-semibold text-slate-700 bg-slate-100 px-3.5 rounded border border-slate-200">
+      <div className="flex items-center justify-between py-2 text-xs font-semibold text-[#10231E] bg-[#F3FAF7] px-3.5 rounded border border-[#BFEBDD]">
         <span>
           Listed Products: <strong>{items.length}</strong> across{" "}
           <strong>{categoryGroups.length} categories</strong>
@@ -74,11 +74,11 @@ export function CataloguePrintView({
             className="print:break-inside-avoid space-y-2.5"
           >
             {/* Category Header Ribbon */}
-            <div className="flex items-center justify-between py-1.5 px-3 bg-slate-900 text-white rounded font-bold text-xs">
+            <div className="flex items-center justify-between py-1.5 px-3 bg-[#0B5D4B] text-white rounded font-bold text-xs">
               <span className="uppercase tracking-wider">
                 {group.category.name}
               </span>
-              <span className="text-[11px] font-normal opacity-90">
+              <span className="text-[11px] font-normal text-[#BFEBDD]">
                 {group.items.length} {group.items.length === 1 ? "Item" : "Items"}
               </span>
             </div>
@@ -140,9 +140,9 @@ export function CataloguePrintView({
       </div>
 
       {/* ── Print Document Footer ── */}
-      <div className="pt-6 mt-6 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-medium">
+      <div className="pt-6 mt-6 border-t border-[#BFEBDD] flex items-center justify-between text-[10px] text-[#4B635C] font-medium">
         <span>Puido Smart Solutions Ltd. • Lagos, Nigeria</span>
-        <span>Catalogue powered by Puido Smart Management System</span>
+        <span>Catalogue powered by SI Manager</span>
       </div>
     </div>
   );

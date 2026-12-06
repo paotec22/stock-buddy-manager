@@ -507,11 +507,11 @@ export function CatalogueFilters({
                 }
                 className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   stockFilter === "in_stock"
-                    ? "bg-emerald-600 text-white shadow-xs font-semibold"
+                    ? "bg-[#14B08A] text-white shadow-xs font-semibold"
                     : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                 }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#BFEBDD]" />
                 In Stock
               </button>
 
@@ -522,11 +522,11 @@ export function CatalogueFilters({
                 }
                 className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   stockFilter === "low_stock"
-                    ? "bg-amber-600 text-white shadow-xs font-semibold"
+                    ? "bg-[#F5A623] text-[#10231E] shadow-xs font-semibold"
                     : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                 }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                <span className={`h-1.5 w-1.5 rounded-full ${stockFilter === "low_stock" ? "bg-[#10231E]" : "bg-[#F5A623]"}`} />
                 Low Stock (≤10)
               </button>
 
@@ -535,7 +535,7 @@ export function CatalogueFilters({
                 onClick={() => onOnlyWithImagesChange(!onlyWithImages)}
                 className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   onlyWithImages
-                    ? "bg-blue-600 text-white shadow-xs font-semibold"
+                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
                     : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                 }`}
               >
@@ -739,12 +739,12 @@ export function CatalogueFilters({
             </span>
           )}
           {onlyWithImages && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-semibold">
               With Photos Only
               <button
                 type="button"
                 onClick={() => onOnlyWithImagesChange(false)}
-                className="hover:text-white hover:bg-blue-600 rounded-full p-0.5"
+                className="hover:text-primary-foreground hover:bg-primary rounded-full p-0.5"
               >
                 <X className="h-3 w-3" />
               </button>

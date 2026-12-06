@@ -468,8 +468,10 @@ function RequestContent() {
             <CardDescription className="text-xs uppercase tracking-wider font-semibold">
               Pending Installations
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-              {pendingCount}
+            <CardTitle className="text-2xl font-bold">
+              <span className={pendingCount > 0 ? "inline-block px-2.5 py-0.5 rounded-lg bg-[#F5A623] text-[#10231E]" : ""}>
+                {pendingCount}
+              </span>
             </CardTitle>
           </CardHeader>
         </Card>
@@ -478,7 +480,7 @@ function RequestContent() {
             <CardDescription className="text-xs uppercase tracking-wider font-semibold">
               Completed
             </CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <CardTitle className="text-2xl font-bold text-success">
               {installedCount}
             </CardTitle>
           </CardHeader>

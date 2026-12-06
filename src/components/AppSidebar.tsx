@@ -34,6 +34,7 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useTheme } from "./ThemeProvider";
+import { SIManagerLogo } from "./BrandMark";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {}
 
@@ -131,16 +132,8 @@ function SidebarContents() {
   return (
     <div className="flex flex-col h-full">
       {/* Header with branding */}
-      <div className="px-3 py-6 border-b">
-        <div className="flex items-center gap-3 px-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-primary text-primary-foreground shadow-sm">
-            <Package className="h-6 w-6" />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold tracking-tight">SI Manager</h2>
-            <p className="text-xs text-muted-foreground">Inventory System</p>
-          </div>
-        </div>
+      <div className="px-4 py-5 border-b">
+        <SIManagerLogo variant="auto" size="md" showSubtitle />
       </div>
 
       {/* Navigation */}

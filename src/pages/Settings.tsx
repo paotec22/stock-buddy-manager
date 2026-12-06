@@ -173,7 +173,7 @@ const Settings = () => {
                 : "Profile & Account Settings"}
             </h1>
             {isSuperAdmin ? (
-              <Badge className="bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-[10px] uppercase tracking-wider border-0 shadow-xs flex items-center gap-1">
+              <Badge className="bg-primary text-primary-foreground font-bold text-[10px] uppercase tracking-wider border-0 shadow-xs flex items-center gap-1">
                 <Crown className="h-3 w-3" />
                 <span>Super Admin</span>
               </Badge>
@@ -207,7 +207,7 @@ const Settings = () => {
           </Button>
           <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground bg-muted/60 px-3 py-1.5 rounded-lg border border-border/60">
             {isSuperAdmin ? (
-              <Crown className="h-3.5 w-3.5 text-amber-500" />
+              <Crown className="h-3.5 w-3.5 text-primary" />
             ) : isAdmin ? (
               <Shield className="h-3.5 w-3.5 text-primary" />
             ) : (
@@ -301,7 +301,7 @@ const Settings = () => {
                 <Card className="border border-muted bg-card shadow-xs">
                   <CardHeader className="p-6">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center">
+                      <div className="h-10 w-10 rounded-full bg-[#F5A623] text-[#10231E] flex items-center justify-center">
                         <Lock className="h-5 w-5" />
                       </div>
                       <div>
@@ -315,12 +315,12 @@ const Settings = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="p-6 pt-0 space-y-3">
-                    <Alert className="border-amber-500/30 bg-amber-500/5 text-amber-900 dark:text-amber-300">
-                      <AlertTriangle className="h-4 w-4 text-amber-500" />
-                      <AlertTitle className="text-xs font-bold uppercase tracking-wider">
+                    <Alert className="border-[#F5A623] bg-[#F5A623] text-[#10231E]">
+                      <AlertTriangle className="h-4 w-4 text-[#10231E]" />
+                      <AlertTitle className="text-xs font-bold uppercase tracking-wider text-[#10231E]">
                         Security Policy Enforcement
                       </AlertTitle>
-                      <AlertDescription className="text-xs">
+                      <AlertDescription className="text-xs text-[#10231E]/90">
                         Standard administrators can manage daily records, export database backups, and configure team roles. For system data purges or user account removals, please contact the Super Admin.
                       </AlertDescription>
                     </Alert>

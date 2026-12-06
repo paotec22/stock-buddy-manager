@@ -567,14 +567,14 @@ export default function Reconciliation() {
         <Card className="shadow-sm">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium">Reconciled Cash / Bank Ratio</CardDescription>
-            <CardTitle className="text-2xl font-bold text-blue-600">
+            <CardTitle className="text-2xl font-bold text-primary">
               {totalBankDeposits > 0
                 ? `${Math.round((reconciledDeposits / totalBankDeposits) * 100)}%`
                 : "100%"}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
             <span>{formatCurrency(reconciledDeposits)} verified</span>
           </CardContent>
         </Card>
@@ -582,23 +582,27 @@ export default function Reconciliation() {
         <Card className="shadow-sm">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium">Variance / Gap to Reconcile</CardDescription>
-            <CardTitle
-              className={`text-2xl font-bold ${
-                reconciliationGap > 0 ? "text-amber-600" : "text-emerald-600"
-              }`}
-            >
-              {formatCurrency(Math.abs(reconciliationGap))}
+            <CardTitle className="text-2xl font-bold">
+              {reconciliationGap > 0 ? (
+                <span className="inline-block px-2 py-0.5 rounded-md bg-[#F5A623] text-[#10231E]">
+                  {formatCurrency(Math.abs(reconciliationGap))}
+                </span>
+              ) : (
+                <span className="text-success">{formatCurrency(Math.abs(reconciliationGap))}</span>
+              )}
             </CardTitle>
           </CardHeader>
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
             {reconciliationGap > 0 ? (
               <>
-                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5A623] text-[#10231E]">
+                  <AlertTriangle className="h-3 w-3" />
+                </span>
                 <span>Sales awaiting bank deposit</span>
               </>
             ) : (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                 <span>Accounts perfectly balanced</span>
               </>
             )}
@@ -641,9 +645,9 @@ export default function Reconciliation() {
                     {acc.type === "bank" ? (
                       <Landmark className="h-5 w-5 text-primary" />
                     ) : acc.type === "pos" ? (
-                      <CreditCard className="h-5 w-5 text-blue-600" />
+                      <CreditCard className="h-5 w-5 text-primary" />
                     ) : (
-                      <Wallet className="h-5 w-5 text-emerald-600" />
+                      <Wallet className="h-5 w-5 text-success" />
                     )}
                   </div>
                 </div>
@@ -755,11 +759,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {txn.reconciled ? (
-                            <Badge className="bg-emerald-600 hover:bg-emerald-700 gap-1 text-[10px]">
+                            <Badge className="bg-[#14B08A] hover:bg-[#14B08A]/90 text-white gap-1 text-[10px]">
                               <CheckCircle2 className="h-3 w-3" /> Reconciled
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-amber-100 text-amber-800 hover:bg-amber-200 gap-1 text-[10px]">
+                            <Badge variant="secondary" className="bg-[#F5A623] text-[#10231E] hover:bg-[#F5A623]/90 gap-1 text-[10px] font-bold">
                               <Clock className="h-3 w-3" /> Pending Match
                             </Badge>
                           )}
@@ -839,11 +843,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {isMatchedInBank ? (
-                            <Badge className="bg-emerald-600 gap-1 text-[10px]">
+                            <Badge className="bg-[#14B08A] text-white gap-1 text-[10px]">
                               <CheckCircle2 className="h-3 w-3" /> Bank Deposit Verified
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-amber-700 border-amber-300 bg-amber-50 gap-1 text-[10px]">
+                            <Badge variant="outline" className="text-[#10231E] border-[#F5A623] bg-[#F5A623] gap-1 text-[10px] font-bold">
                               <AlertTriangle className="h-3 w-3" /> Awaiting Bank Credit
                             </Badge>
                           )}

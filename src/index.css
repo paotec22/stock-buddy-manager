@@ -65,16 +65,16 @@
   }
 
   /* Stock badge background colors for crisp printing */
-  .bg-emerald-100  { background-color: #d1fae5 !important; }
-  .text-emerald-700 { color: #047857 !important; }
-  .bg-amber-100   { background-color: #fef3c7 !important; }
-  .text-amber-700 { color: #b45309 !important; }
+  .bg-emerald-100  { background-color: #BFEBDD !important; }
+  .text-emerald-700 { color: #0B5D4B !important; }
+  .bg-amber-100   { background-color: #F5A623 !important; }
+  .text-amber-700 { color: #10231E !important; }
   .bg-red-100     { background-color: #fee2e2 !important; }
   .text-red-700   { color: #b91c1c !important; }
 
-  /* Price pill in print */
-  .bg-primary\/10 { background-color: #eff6ff !important; }
-  .text-primary   { color: #1d4ed8 !important; }
+  /* Brand highlight in print */
+  .bg-primary\/10 { background-color: #F3FAF7 !important; }
+  .text-primary   { color: #0B5D4B !important; }
 
   /* Invoice Print Layout: Anchors Payment Instructions and Footer to the bottom of the page */
   .invoice-print-container {
@@ -94,146 +94,155 @@
 
 @layer base {
 :root {
-    /* Refined Executive SaaS Palette (Soft slate neutral & Deep Enterprise Indigo) */
-    --background: 220 18% 97.5%;
-    --foreground: 224 45% 12%;
+    /* SI Manager Brand Design v1.0 Palette */
+    --brand-deep: 167 79% 20%;     /* #0B5D4B */
+    --brand-fresh: 165 80% 38%;    /* #14B08A */
+    --brand-amber: 37 91% 55%;     /* #F5A623 */
+    --brand-mist: 161 54% 84%;     /* #BFEBDD */
+    --brand-surface: 154 47% 97%;  /* #F3FAF7 */
+    --brand-ink: 164 37% 10%;      /* #10231E */
+
+    --background: var(--brand-surface);
+    --foreground: var(--brand-ink);
     --card: 0 0% 100%;
-    --card-foreground: 224 45% 12%;
+    --card-foreground: var(--brand-ink);
     --popover: 0 0% 100%;
-    --popover-foreground: 224 45% 12%;
-    
-    /* Focused Professional Primary - Deep Enterprise Indigo/Cobalt (Linear/Stripe polish) */
-    --primary: 226 70% 48%;
-    --primary-foreground: 210 40% 98%;
-    --primary-light: 226 70% 58%;
-    --primary-glow: 226 70% 52%;
-    
-    /* Subtle secondary accent */
-    --secondary: 220 14% 93.5%;
-    --secondary-foreground: 224 45% 14%;
-    --secondary-light: 220 14% 96%;
-    
+    --popover-foreground: var(--brand-ink);
+
+    /* Primary: Deep green (#0B5D4B) */
+    --primary: var(--brand-deep);
+    --primary-foreground: 0 0% 100%;
+    --primary-light: var(--brand-fresh);
+    --primary-glow: var(--brand-fresh);
+
+    /* Secondary & Mist soft backgrounds */
+    --secondary: 161 36% 91%;
+    --secondary-foreground: var(--brand-ink);
+    --secondary-light: var(--brand-surface);
+
     /* Muted tones */
-    --muted: 220 14% 93%;
-    --muted-foreground: 220 12% 46%;
-    
-    /* Accent */
-    --accent: 226 70% 96%;
-    --accent-foreground: 226 70% 48%;
-    --accent-light: 226 70% 98%;
-    
-    /* Status colors - Sophisticated Muted/Tinted (WCAG AA Compliant) */
-    --destructive: 350 80% 54%;
+    --muted: 160 26% 92%;
+    --muted-foreground: 164 16% 38%;
+
+    /* Accent: Mist (#BFEBDD) + Ink (#10231E) */
+    --accent: var(--brand-mist);
+    --accent-foreground: var(--brand-ink);
+    --accent-light: var(--brand-surface);
+
+    /* Status colors */
+    --destructive: 0 72% 50%;
     --destructive-foreground: 0 0% 100%;
-    --success: 160 60% 36%;
+    --success: var(--brand-fresh);
     --success-foreground: 0 0% 100%;
-    --success-light: 160 60% 46%;
-    --warning: 38 90% 46%;
-    --warning-light: 38 90% 56%;
-    --info: 226 70% 48%;
-    --info-light: 226 70% 60%;
-    
-    /* Clean, crisp 1px borders and inputs */
-    --border: 220 13% 89%;
-    --input: 220 13% 86%;
-    --ring: 226 70% 48%;
+    --success-light: 165 65% 48%;
+    --warning: var(--brand-amber);
+    --warning-foreground: var(--brand-ink);
+    --warning-light: 37 92% 65%;
+    --info: var(--brand-deep);
+    --info-light: var(--brand-fresh);
+
+    /* Crisp Mist-derived 1px borders and inputs */
+    --border: 161 24% 84%;
+    --input: 161 22% 80%;
+    --ring: var(--brand-deep);
     --radius: 0.625rem;
-    
-    /* Subtle functional gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(226 70% 48%), hsl(226 75% 42%));
-    --gradient-accent: linear-gradient(135deg, hsl(226 70% 96%), hsl(220 18% 97.5%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 18% 97.5%));
-    
-    /* Very soft, clean 1px border elevation shadows (no heavy blur) */
-    --shadow-primary: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-accent: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+
+    /* Subtle brand gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(167 79% 20%), hsl(165 80% 38%));
+    --gradient-accent: linear-gradient(135deg, hsl(161 54% 84%), hsl(154 47% 97%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(154 47% 97%));
+
+    /* Clean elevation shadows */
+    --shadow-primary: 0 1px 2px 0 rgb(11 93 75 / 0.06);
+    --shadow-accent: 0 1px 3px 0 rgb(16 35 30 / 0.06), 0 1px 2px -1px rgb(16 35 30 / 0.04);
     --shadow-glow: none;
-    
-    /* Table colors with clean alternating neutrality */
+
+    /* Table colors */
     --table-row-even: 0 0% 100%;
-    --table-row-odd: 220 16% 98.5%;
-    --table-row-hover: 220 16% 95.5%;
-    
+    --table-row-odd: 154 47% 98%;
+    --table-row-hover: 161 54% 93%;
+
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 224 45% 12%;
-    --sidebar-primary: 226 70% 48%;
+    --sidebar-foreground: var(--brand-ink);
+    --sidebar-primary: var(--brand-deep);
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 14% 94%;
-    --sidebar-accent-foreground: 224 45% 12%;
-    --sidebar-border: 220 13% 89%;
-    --sidebar-ring: 226 70% 48%;
+    --sidebar-accent: var(--brand-mist);
+    --sidebar-accent-foreground: var(--brand-ink);
+    --sidebar-border: 161 24% 84%;
+    --sidebar-ring: var(--brand-deep);
   }
 
 .dark {
-    /* Dark mode - True Slate Carbon (not pitch black) */
-    --background: 224 35% 8%;
-    --foreground: 210 30% 96%;
-    --card: 224 35% 10.5%;
-    --card-foreground: 210 30% 96%;
-    --popover: 224 35% 10.5%;
-    --popover-foreground: 210 30% 96%;
-    
-    /* Vibrant yet disciplined indigo in dark mode */
-    --primary: 224 75% 62%;
-    --primary-foreground: 224 35% 8%;
-    --primary-light: 224 75% 72%;
-    --primary-glow: 224 75% 66%;
-    
+    /* Dark mode - Deep Ink Forest (grounded on #10231E) */
+    --background: 164 36% 7%;
+    --foreground: 154 36% 95%;
+    --card: 164 30% 10%;
+    --card-foreground: 154 36% 95%;
+    --popover: 164 30% 10%;
+    --popover-foreground: 154 36% 95%;
+
+    /* Primary: Accessible vibrant Fresh-Deep Green with white text */
+    --primary: 165 78% 32%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 165 80% 42%;
+    --primary-glow: 165 80% 38%;
+
     /* Dark secondary */
-    --secondary: 224 25% 16%;
-    --secondary-foreground: 210 30% 96%;
-    --secondary-light: 224 25% 21%;
-    
+    --secondary: 164 24% 16%;
+    --secondary-foreground: 154 36% 95%;
+    --secondary-light: 164 24% 21%;
+
     /* Muted tones */
-    --muted: 224 25% 14.5%;
-    --muted-foreground: 220 14% 64%;
-    
+    --muted: 164 22% 14.5%;
+    --muted-foreground: 161 18% 66%;
+
     /* Accent */
-    --accent: 224 25% 17%;
-    --accent-foreground: 224 75% 68%;
-    --accent-light: 224 25% 20%;
-    
+    --accent: 166 30% 18%;
+    --accent-foreground: 161 54% 84%;
+    --accent-light: 166 28% 22%;
+
     /* Status colors */
-    --destructive: 350 75% 60%;
+    --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
-    --success: 160 55% 44%;
+    --success: 165 76% 42%;
     --success-foreground: 0 0% 100%;
-    --success-light: 160 55% 54%;
-    --warning: 38 85% 52%;
-    --warning-light: 38 85% 62%;
-    --info: 224 75% 62%;
-    --info-light: 224 75% 70%;
-    
+    --success-light: 165 76% 52%;
+    --warning: 37 91% 55%;
+    --warning-foreground: 164 37% 10%;
+    --warning-light: 37 92% 65%;
+    --info: 165 76% 42%;
+    --info-light: 161 54% 70%;
+
     /* Borders and inputs */
-    --border: 224 25% 17%;
-    --input: 224 25% 19%;
-    --ring: 224 75% 62%;
-    
+    --border: 164 22% 18%;
+    --input: 164 22% 20%;
+    --ring: 165 80% 38%;
+
     /* Dark gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(224 75% 62%), hsl(226 70% 48%));
-    --gradient-accent: linear-gradient(135deg, hsl(224 25% 16%), hsl(224 35% 10.5%));
-    --gradient-subtle: linear-gradient(180deg, hsl(224 35% 10.5%), hsl(224 35% 8%));
-    
+    --gradient-primary: linear-gradient(135deg, hsl(165 80% 38%), hsl(167 79% 20%));
+    --gradient-accent: linear-gradient(135deg, hsl(164 24% 16%), hsl(164 30% 10%));
+    --gradient-subtle: linear-gradient(180deg, hsl(164 30% 10%), hsl(164 36% 7%));
+
     /* Dark shadows */
     --shadow-primary: 0 1px 3px 0 rgb(0 0 0 / 0.35);
     --shadow-accent: 0 2px 4px -1px rgb(0 0 0 / 0.4);
     --shadow-glow: none;
-    
+
     /* Dark table colors */
-    --table-row-even: 224 35% 10.5%;
-    --table-row-odd: 224 35% 9%;
-    --table-row-hover: 224 25% 15%;
-    
+    --table-row-even: 164 30% 10%;
+    --table-row-odd: 164 32% 8.5%;
+    --table-row-hover: 164 24% 15%;
+
     /* Dark sidebar */
-    --sidebar-background: 224 35% 9.5%;
-    --sidebar-foreground: 210 30% 96%;
-    --sidebar-primary: 224 75% 62%;
+    --sidebar-background: 164 34% 8.5%;
+    --sidebar-foreground: 154 36% 95%;
+    --sidebar-primary: 165 78% 36%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 224 25% 15%;
-    --sidebar-accent-foreground: 210 30% 96%;
-    --sidebar-border: 224 25% 16%;
-    --sidebar-ring: 224 75% 62%;
+    --sidebar-accent: 164 24% 15%;
+    --sidebar-accent-foreground: 154 36% 95%;
+    --sidebar-border: 164 22% 17%;
+    --sidebar-ring: 165 80% 38%;
   }
 }
 
@@ -257,29 +266,29 @@
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   .dark body {
     background-color: hsl(var(--background));
   }
 
-  /* Responsive Typography with Plus Jakarta Sans for clean UI hierarchy */
+  /* Responsive Typography with Inter per Brand Guide v1.0 */
   h1 {
     @apply text-2xl md:text-3xl font-bold tracking-tight;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.2;
   }
 
   h2 {
     @apply text-xl md:text-2xl font-semibold tracking-tight;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.3;
   }
 
   h3 {
     @apply text-lg md:text-xl font-semibold tracking-tight;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     line-height: 1.35;
   }
 
@@ -491,12 +500,12 @@
       115deg,
       transparent 0px,
       transparent 80px,
-      hsl(217 91% 60% / 0.03) 80px,
-      hsl(217 91% 60% / 0.03) 82px,
+      hsl(167 79% 20% / 0.03) 80px,
+      hsl(167 79% 20% / 0.03) 82px,
       transparent 82px,
       transparent 160px,
-      hsl(262 83% 58% / 0.025) 160px,
-      hsl(262 83% 58% / 0.025) 162px,
+      hsl(165 80% 38% / 0.03) 160px,
+      hsl(165 80% 38% / 0.03) 162px,
       transparent 162px,
       transparent 240px
     );
@@ -510,12 +519,12 @@
       115deg,
       transparent 0px,
       transparent 80px,
-      hsl(217 91% 65% / 0.04) 80px,
-      hsl(217 91% 65% / 0.04) 82px,
+      hsl(165 80% 38% / 0.04) 80px,
+      hsl(165 80% 38% / 0.04) 82px,
       transparent 82px,
       transparent 160px,
-      hsl(262 83% 63% / 0.03) 160px,
-      hsl(262 83% 63% / 0.03) 162px,
+      hsl(161 54% 84% / 0.03) 160px,
+      hsl(161 54% 84% / 0.03) 162px,
       transparent 162px,
       transparent 240px
     );
