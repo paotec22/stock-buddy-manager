@@ -113,6 +113,7 @@ export function InventoryContentContainer({
       <BulkUploadModal 
         open={showBulkUpload} 
         onOpenChange={setShowBulkUpload}
+        defaultLocation={selectedLocation}
         onDataUpload={() => {
           refetch();
           setShowBulkUpload(false);

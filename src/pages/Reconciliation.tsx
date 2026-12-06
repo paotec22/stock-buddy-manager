@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
+import { parseBankStatementCsv } from "@/utils/csvImport";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -378,45 +379,32 @@ export default function Reconciliation() {
     }
 
     const acc = accounts.find((a) => a.id === importAccountId);
-    const lines = csvText.trim().split("\n");
-    const newTxns: BankTransaction[] = [];
-    let addedCount = 0;
+    let parsedRows: ReturnType<typeof parseBankStatementCsv> = [];
+    try {
+      parsedRows = parseBankStatementCsv(csvText);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not parse CSV text.");
+      return;
+    }
 
-    lines.forEach((line, index) => {
-      // Skip header if detected
-      if (index === 0 && line.toLowerCase().includes("date")) return;
+    const newTxns: BankTransaction[] = parsedRows.map((row, index) => ({
+      id: `txn_csv_${Date.now()}_${index}`,
+      account_id: importAccountId,
+      account_name: acc ? acc.name : "Imported Account",
+      transaction_date: row.dateStr,
+      amount: row.amount,
+      type: row.type,
+      reference: row.reference,
+      description: row.description,
+      payment_method: "Bank Transfer",
+      reconciled: false,
+    }));
 
-      const parts = line.split(",").map((p) => p.trim());
-      if (parts.length >= 2) {
-        const dateStr = parts[0] || format(new Date(), "yyyy-MM-dd");
-        const amountNum = Math.abs(parseFloat(parts[1]) || 0);
-        const desc = parts[2] || "Imported Bank Statement Deposit";
-        const ref = parts[3] || `CSV-REF-${index + 1}`;
-        const typeStr = (parts[4] || "").toLowerCase().includes("out") ? "withdrawal" : "deposit";
-
-        if (amountNum > 0) {
-          newTxns.push({
-            id: `txn_csv_${Date.now()}_${index}`,
-            account_id: importAccountId,
-            account_name: acc ? acc.name : "Imported Account",
-            transaction_date: dateStr,
-            amount: amountNum,
-            type: typeStr,
-            reference: ref,
-            description: desc,
-            payment_method: "Bank Transfer",
-            reconciled: false,
-          });
-          addedCount++;
-        }
-      }
-    });
-
-    if (addedCount > 0) {
+    if (newTxns.length > 0) {
       const updatedTxns = [...newTxns, ...bankTransactions];
       setSecureItem(STORAGE_KEY_BANK_TXNS, updatedTxns);
       queryClient.setQueryData(["bankTransactions"], updatedTxns);
-      toast.success(`Imported ${addedCount} statement lines successfully!`);
+      toast.success(`Imported ${newTxns.length} statement lines successfully!`);
       setIsImportModalOpen(false);
       setCsvText("");
     } else {
