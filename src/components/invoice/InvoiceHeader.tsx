@@ -47,7 +47,7 @@ export const InvoiceHeader = ({
   return (
     <div className="rounded-xl border border-border/80 bg-card p-3 sm:p-4 shadow-xs space-y-3 print:p-0 print:border-none print:shadow-none print:rounded-none print:space-y-0 print:bg-transparent">
       {/* ── PRINT HEADER (Only visible when printing) ────────────────────── */}
-      <div className="hidden print:block pb-3 mb-3 border-b-2 border-[#3b82f680]">
+      <div className="hidden print:block pb-3 mb-3 border-b-2 border-slate-200">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-start">
             <img
@@ -57,8 +57,8 @@ export const InvoiceHeader = ({
             />
             <div className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
               isPaidInFull
-                ? "bg-[#3b82f680]/25 text-[#0F172A] border-[#3b82f680]"
-                : "bg-[#EFF6FF] text-[#1D4ED8] border-[#3b82f680]"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-slate-100 text-slate-700 border-slate-200"
             }`}>
               {isPaidInFull ? "Official Payment Receipt" : "Commercial Invoice"}
             </div>
@@ -106,8 +106,8 @@ export const InvoiceHeader = ({
                   )}
                 </h1>
                 {isPaidInFull ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#3b82f680]/20 border border-[#3b82f680] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE]">
-                    <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25">
+                    <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                     Paid in Full
                   </span>
                 ) : (

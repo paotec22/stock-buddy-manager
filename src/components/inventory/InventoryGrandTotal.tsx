@@ -130,7 +130,7 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
               onClick={() => onStatusClick?.("in-stock")}
               className={`flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation ${
                 selectedStatus === "in-stock"
-                  ? "border-[#3b82f6] bg-[#3b82f680]/20 text-[#0F172A] ring-1 ring-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE]"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-foreground ring-1 ring-emerald-500/25"
                   : "border-border/80 bg-muted/30 hover:bg-muted/60"
               }`}
             >
@@ -143,12 +143,12 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
               onClick={() => onStatusClick?.("low-stock")}
               className={`flex flex-col items-center justify-center p-2 sm:p-2.5 rounded-lg border transition-all cursor-pointer touch-manipulation ${
                 selectedStatus === "low-stock"
-                  ? "border-[#F5A623] bg-[#F5A623] text-[#0F172A] ring-1 ring-[#F5A623]"
+                  ? "border-amber-500/40 bg-amber-500/15 text-foreground ring-1 ring-amber-500/25"
                   : "border-border/80 bg-muted/30 hover:bg-muted/60"
               }`}
             >
-              <span className={`text-[11px] font-medium mb-0.5 sm:mb-1 ${selectedStatus === "low-stock" ? "text-[#0F172A]" : "text-muted-foreground"}`}>Low Stock</span>
-              <span className={`text-lg sm:text-xl font-bold font-mono tabular-nums ${selectedStatus === "low-stock" ? "text-[#0F172A]" : "text-foreground"}`}>
+              <span className={`text-[11px] font-medium mb-0.5 sm:mb-1 ${selectedStatus === "low-stock" ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground"}`}>Low Stock</span>
+              <span className={`text-lg sm:text-xl font-bold font-mono tabular-nums ${selectedStatus === "low-stock" ? "text-amber-800 dark:text-amber-300" : "text-foreground"}`}>
                 {statusCounts.lowStock}
               </span>
             </button>
@@ -168,9 +168,9 @@ export function InventoryGrandTotal({ items, selectedLocation, onStatusClick, se
           </div>
 
           {statusCounts.lowStock > 0 ? (
-            <div className="flex items-center gap-2 px-3 py-2 bg-[#F5A623] border border-[#F5A623] rounded-lg text-[#0F172A]">
-              <AlertTriangle className="h-3.5 w-3.5 text-[#0F172A] shrink-0" />
-              <p className="text-xs text-[#0F172A] font-semibold">
+            <div className="flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/25 rounded-lg text-amber-800 dark:text-amber-200">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <p className="text-xs font-medium">
                 {statusCounts.lowStock} item{statusCounts.lowStock > 1 ? 's' : ''} below threshold
               </p>
             </div>

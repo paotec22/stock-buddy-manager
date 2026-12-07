@@ -469,7 +469,7 @@ export default function PublicCatalogue() {
     <div className="min-h-screen bg-background text-foreground catalogue-bg pb-24">
       {/* ── PRINT-ONLY CATALOGUE HEADER ──────────────────────────────────── */}
       <div className="hidden print:block px-6 pt-4 mb-6">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#3b82f680]">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-slate-200">
           <div className="flex items-center gap-4">
             <CompanyLogo
               variant="light"
@@ -490,7 +490,7 @@ export default function PublicCatalogue() {
             </div>
           </div>
           <div className="text-right">
-            <span className="inline-block bg-[#1D4ED8] text-white text-xs font-bold px-3 py-1 rounded">
+            <span className="inline-block bg-[#2563EB] text-white text-xs font-bold px-3 py-1 rounded">
               {location.toUpperCase()} BRANCH
             </span>
             <p className="text-[11px] text-slate-600 font-mono mt-1">
@@ -515,8 +515,8 @@ export default function PublicCatalogue() {
                 <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-foreground truncate">
                   Puido Store Showroom
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-[#0F172A] dark:text-[#DBEAFE] bg-[#3b82f680]/20 dark:bg-[#3b82f680]/25 px-2 py-0.5 rounded-full border border-[#3b82f680]">
-                  <ShieldCheck className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Verified Inventory
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/20 dark:border-emerald-500/25">
+                  <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Verified Inventory
                 </span>
               </div>
               <p className="hidden md:block text-xs text-muted-foreground truncate">

@@ -27,7 +27,7 @@ export function CataloguePrintView({
   return (
     <div className="hidden print:block print:space-y-4">
       {/* ── Official Print Header ── */}
-      <div className="pb-4 border-b-2 border-[#3b82f680] flex items-center justify-between">
+      <div className="pb-4 border-b-2 border-slate-200 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <CompanyLogo
             variant="light"
@@ -45,7 +45,7 @@ export function CataloguePrintView({
         </div>
 
         <div className="text-right">
-          <span className="inline-block bg-[#1D4ED8] text-white text-xs font-bold px-3 py-1 rounded">
+          <span className="inline-block bg-[#2563EB] text-white text-xs font-bold px-3 py-1 rounded">
             {location.toUpperCase()} SHOWROOM
           </span>
           <p className="text-[11px] text-slate-600 font-mono mt-1">
@@ -55,7 +55,7 @@ export function CataloguePrintView({
       </div>
 
       {/* ── Summary Ribbon ── */}
-      <div className="flex items-center justify-between py-2 text-xs font-semibold text-[#0F172A] bg-[#EFF6FF] px-3.5 rounded border border-[#3b82f680]">
+      <div className="flex items-center justify-between py-2 text-xs font-semibold text-[#0F172A] bg-slate-50 px-3.5 rounded border border-slate-200">
         <span>
           Listed Products: <strong>{items.length}</strong> across{" "}
           <strong>{categoryGroups.length} categories</strong>
@@ -74,11 +74,11 @@ export function CataloguePrintView({
             className="print:break-inside-avoid space-y-2.5"
           >
             {/* Category Header Ribbon */}
-            <div className="flex items-center justify-between py-1.5 px-3 bg-[#1D4ED8] border border-[#3b82f680] text-white rounded font-bold text-xs">
+            <div className="flex items-center justify-between py-1.5 px-3 bg-[#2563EB] text-white rounded font-bold text-xs">
               <span className="uppercase tracking-wider">
                 {group.category.name}
               </span>
-              <span className="text-[11px] font-normal text-[#DBEAFE]">
+              <span className="text-[11px] font-normal text-blue-100">
                 {group.items.length} {group.items.length === 1 ? "Item" : "Items"}
               </span>
             </div>
@@ -140,7 +140,7 @@ export function CataloguePrintView({
       </div>
 
       {/* ── Print Document Footer ── */}
-      <div className="pt-6 mt-6 border-t border-[#3b82f680] flex items-center justify-between text-[10px] text-slate-600 font-medium">
+      <div className="pt-6 mt-6 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-600 font-medium">
         <span>Puido Smart Solutions Ltd. • Lagos, Nigeria</span>
         <span>Catalogue powered by SI Manager</span>
       </div>

@@ -45,8 +45,7 @@ export function SIManagerMark({
   const isReversed = resolvedVariant === "reversed";
 
   if (asAppIcon) {
-    const bgFill = isReversed ? "#FFFFFF" : "#1E3A8A";
-    const bgStroke = "#3b82f680";
+    const bgFill = isReversed ? "#FFFFFF" : "#0F172A";
 
     return (
       <svg
@@ -66,14 +65,14 @@ export function SIManagerMark({
           height="58.5"
           rx="13.5"
           fill={bgFill}
-          stroke={bgStroke}
-          strokeWidth={1.5}
+          stroke={isReversed ? "#E2E8F0" : undefined}
+          strokeWidth={isReversed ? 1 : 0}
         />
         {isReversed ? (
           <>
             <polygon points="30,16 45.59,25 30,34 14.41,25" fill="#FFFFFF" />
             <polygon points="30,16 45.59,25 30,34 14.41,25" fill="#3b82f680" />
-            <polygon points="14.41,25 30,34 30,52 14.41,43" fill="#1D4ED8" />
+            <polygon points="14.41,25 30,34 30,52 14.41,43" fill="#2563EB" />
             <polygon points="30,34 45.59,25 45.59,43 30,52" fill="#3b82f6" />
           </>
         ) : (
@@ -132,7 +131,7 @@ export function SIManagerMark({
         <>
           <polygon points={topPoints} fill="#FFFFFF" />
           <polygon points={topPoints} fill="#3b82f680" />
-          <polygon points={leftPoints} fill="#1D4ED8" />
+          <polygon points={leftPoints} fill="#2563EB" />
           <polygon points={rightPoints} fill="#3b82f6" />
         </>
       )}
@@ -233,7 +232,7 @@ export function SIManagerLogo({
             className={cn(
               spec.subtitle,
               resolvedVariant === "reversed"
-                ? "text-[#DBEAFE]"
+                ? "text-slate-300"
                 : "text-muted-foreground",
               "whitespace-nowrap"
             )}

@@ -329,7 +329,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Total Sales Revenue
               </span>
-              <div className="p-1.5 rounded-md bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] shrink-0">
+              <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                 <DollarSign className="h-3.5 w-3.5" />
               </div>
             </CardHeader>
@@ -441,7 +441,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Inventory Asset Value
               </span>
-              <div className="p-1.5 rounded-md bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] shrink-0">
+              <div className="p-1.5 rounded-md bg-primary/10 text-primary shrink-0">
                 <Package className="h-3.5 w-3.5" />
               </div>
             </CardHeader>

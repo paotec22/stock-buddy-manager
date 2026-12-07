@@ -2,6 +2,6 @@
   <!-- Cube only below 24px using #3b82f680 highlight over white + #3b82f6 + #1D4ED8 -->
   <polygon points="32,6 54.52,19 32,32 9.48,19" fill="#FFFFFF" />
   <polygon points="32,6 54.52,19 32,32 9.48,19" fill="#3b82f680" />
-  <polygon points="9.48,19 32,32 32,58 9.48,45" fill="#1D4ED8" />
+  <polygon points="9.48,19 32,32 32,58 9.48,45" fill="#2563EB" />
   <polygon points="32,32 54.52,19 54.52,45 32,58" fill="#3b82f6" />
 </svg>

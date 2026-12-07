@@ -144,15 +144,15 @@ export const InvoiceItemsTable = ({
     if (grandTotal === 0) return null;
     if (balance <= 0 && amountPaid > 0) {
       return (
-        <Badge variant="outline" className="bg-[#3b82f680]/20 text-[#0F172A] border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
-          <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" />
+        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
           Paid in Full
         </Badge>
       );
     }
     if (amountPaid > 0 && balance > 0) {
       return (
-        <Badge variant="outline" className="bg-[#F5A623] text-[#0F172A] border-[#F5A623] flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+        <Badge variant="outline" className="bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
           <AlertCircle className="h-3 w-3" />
           Partially Paid
         </Badge>

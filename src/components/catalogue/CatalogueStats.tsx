@@ -66,15 +66,15 @@ export function CatalogueStats({
         onClick={() => onSetStockFilter(stockFilter === "in_stock" ? "all" : "in_stock")}
         className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
           stockFilter === "in_stock"
-            ? "border-[#3b82f6] bg-[#3b82f680]/20 shadow-xs ring-1 ring-[#3b82f680] dark:bg-[#3b82f680]/25"
-            : "border-border/70 bg-card/80 hover:border-[#3b82f680] hover:bg-card hover:shadow-xs"
+            ? "border-emerald-500/40 bg-emerald-500/5 shadow-xs ring-1 ring-emerald-500/25"
+            : "border-border/70 bg-card/80 hover:border-border hover:bg-card hover:shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
             Available Stock
           </span>
-          <div className="h-8 w-8 rounded-xl bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-8 w-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
             <CheckCircle2 className="h-4 w-4" />
           </div>
         </div>
@@ -122,8 +122,8 @@ export function CatalogueStats({
         onClick={() => onSetStockFilter(stockFilter === "low_stock" ? "all" : "low_stock")}
         className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
           stockFilter === "low_stock"
-            ? "border-[#F5A623] bg-[#F5A623]/20 shadow-xs ring-1 ring-[#F5A623]"
-            : "border-border/70 bg-card/80 hover:border-[#F5A623]/60 hover:bg-card hover:shadow-xs"
+            ? "border-amber-500/40 bg-amber-500/10 shadow-xs ring-1 ring-amber-500/25"
+            : "border-border/70 bg-card/80 hover:border-border hover:bg-card hover:shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between">
@@ -133,7 +133,7 @@ export function CatalogueStats({
           <div
             className={`h-8 w-8 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${
               lowStockCount > 0
-                ? "bg-[#F5A623] text-[#0F172A]"
+                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
                 : "bg-primary/10 text-primary"
             }`}
           >

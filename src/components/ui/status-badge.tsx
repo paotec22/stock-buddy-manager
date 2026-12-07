@@ -22,17 +22,17 @@ export function StatusBadge({ status, quantity, showIcon = true, size = "md", va
     "in-stock": {
       label: "In Stock",
       icon: CheckCircle2,
-      className: "bg-[#3b82f680]/20 text-[#0F172A] border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] dark:border-[#3b82f680]"
+      className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
     },
     "low-stock": {
       label: "Low Stock",
       icon: AlertTriangle,
-      className: "bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-semibold"
+      className: "bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 font-medium"
     },
     "out-of-stock": {
       label: "Out of Stock",
       icon: XCircle,
-      className: "bg-destructive/10 text-destructive border-destructive/25 dark:bg-destructive/20 dark:text-rose-200 dark:border-destructive/35"
+      className: "bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/15 dark:text-rose-300 dark:border-destructive/30"
     },
     "normal": {
       label: "Normal",

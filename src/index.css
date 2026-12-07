@@ -65,10 +65,10 @@
   }
 
   /* Stock badge background colors for crisp printing */
-  .bg-emerald-100  { background-color: #DBEAFE !important; }
-  .text-emerald-700 { color: #1D4ED8 !important; }
-  .bg-amber-100   { background-color: #F5A623 !important; }
-  .text-amber-700 { color: #0F172A !important; }
+  .bg-emerald-100  { background-color: #d1fae5 !important; }
+  .text-emerald-700 { color: #047857 !important; }
+  .bg-amber-100   { background-color: #fef3c7 !important; }
+  .text-amber-700 { color: #b45309 !important; }
   .bg-red-100     { background-color: #fee2e2 !important; }
   .text-red-700   { color: #b91c1c !important; }
 
@@ -94,13 +94,13 @@
 
 @layer base {
 :root {
-    /* SI Manager Blue Theme anchored on #3b82f680 & #3b82f6 */
+    /* SI Manager Theme: crisp neutral surfaces with cohesive #3b82f6 brand blue */
     --brand-alpha: #3b82f680;
-    --brand-deep: 221 83% 53%;     /* #2563EB (accessible white-text contrast) */
+    --brand-deep: 217 91% 54%;     /* Rich accessible #2563EB-#3b82f6 balance */
     --brand-fresh: 217 91% 60%;    /* #3b82f6 */
-    --brand-amber: 37 91% 55%;     /* #F5A623 */
-    --brand-mist: 217 91% 89%;     /* Soft #3b82f6 tint */
-    --brand-surface: 214 100% 98%; /* #F5F9FF */
+    --brand-amber: 38 92% 50%;     /* #F59E0B */
+    --brand-mist: 214 32% 94%;     /* Subtle neutral slate-blue hover */
+    --brand-surface: 210 20% 98%;  /* Crisp #F8FAFC canvas */
     --brand-ink: 222 47% 11%;      /* #0F172A */
 
     --background: var(--brand-surface);
@@ -110,25 +110,25 @@
     --popover: 0 0% 100%;
     --popover-foreground: var(--brand-ink);
 
-    /* Primary: Blue (#2563EB / #3b82f6) */
+    /* Primary: Blue (#3b82f6 family) */
     --primary: var(--brand-deep);
     --primary-foreground: 0 0% 100%;
     --primary-light: var(--brand-fresh);
     --primary-glow: var(--brand-fresh);
 
-    /* Secondary & Mist soft backgrounds */
-    --secondary: 214 95% 93%;
+    /* Neutral Slate secondary & muted surfaces */
+    --secondary: 210 20% 95%;
     --secondary-foreground: var(--brand-ink);
-    --secondary-light: var(--brand-surface);
+    --secondary-light: 210 20% 97%;
 
     /* Muted tones */
-    --muted: 214 40% 93%;
-    --muted-foreground: 215 20% 42%;
+    --muted: 210 20% 94%;
+    --muted-foreground: 215 16% 45%;
 
-    /* Accent: Soft blue mist + Ink */
-    --accent: var(--brand-mist);
+    /* Accent: Subtle hover tint */
+    --accent: 214 32% 94%;
     --accent-foreground: var(--brand-ink);
-    --accent-light: var(--brand-surface);
+    --accent-light: 210 20% 97%;
 
     /* Status colors */
     --destructive: 0 72% 50%;
@@ -138,50 +138,50 @@
     --success-light: 160 72% 46%;
     --warning: var(--brand-amber);
     --warning-foreground: var(--brand-ink);
-    --warning-light: 37 92% 65%;
+    --warning-light: 38 92% 62%;
     --info: var(--brand-fresh);
-    --info-light: var(--brand-mist);
+    --info-light: 214 95% 93%;
 
-    /* #3b82f680-aligned 1px borders and focus ring */
-    --border: 217 91% 60% / 0.25;
-    --input: 217 65% 84%;
+    /* Clean neutral borders; #3b82f680 reserved for focus rings */
+    --border: 214 20% 90%;
+    --input: 214 20% 87%;
     --ring: 217 91% 60% / 0.5;
     --radius: 0.625rem;
 
     /* Subtle brand gradients */
     --gradient-primary: linear-gradient(135deg, #2563EB, #3b82f6);
-    --gradient-accent: linear-gradient(135deg, #3b82f680, hsl(214 100% 98%));
-    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(214 100% 98%));
+    --gradient-accent: linear-gradient(135deg, hsl(214 32% 96%), hsl(0 0% 100%));
+    --gradient-subtle: linear-gradient(180deg, hsl(0 0% 100%), hsl(210 20% 98%));
 
     /* Clean elevation shadows */
-    --shadow-primary: 0 1px 2px 0 rgb(59 130 246 / 0.12);
-    --shadow-accent: 0 1px 3px 0 rgb(15 23 42 / 0.06), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+    --shadow-primary: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+    --shadow-accent: 0 1px 3px 0 rgb(15 23 42 / 0.05), 0 1px 2px -1px rgb(15 23 42 / 0.04);
     --shadow-glow: none;
 
     /* Table colors */
     --table-row-even: 0 0% 100%;
-    --table-row-odd: 214 100% 98.5%;
-    --table-row-hover: 217 91% 95%;
+    --table-row-odd: 210 20% 98.5%;
+    --table-row-hover: 214 32% 96%;
 
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: var(--brand-ink);
     --sidebar-primary: var(--brand-deep);
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 91% 60% / 0.14;
+    --sidebar-accent: 217 91% 60% / 0.10;
     --sidebar-accent-foreground: var(--brand-ink);
-    --sidebar-border: 217 91% 60% / 0.22;
+    --sidebar-border: 214 20% 91%;
     --sidebar-ring: 217 91% 60% / 0.5;
   }
 
 .dark {
-    /* Dark mode - Deep Slate Navy anchored on #3b82f680 */
+    /* Dark mode - Clean Deep Slate with #3b82f6 primary accents */
     --background: 222 47% 7%;
-    --foreground: 214 32% 95%;
-    --card: 222 41% 11%;
-    --card-foreground: 214 32% 95%;
-    --popover: 222 41% 11%;
-    --popover-foreground: 214 32% 95%;
+    --foreground: 210 32% 95%;
+    --card: 222 39% 10.5%;
+    --card-foreground: 210 32% 95%;
+    --popover: 222 39% 10.5%;
+    --popover-foreground: 210 32% 95%;
 
     /* Primary: #3b82f6 */
     --primary: 217 91% 60%;
@@ -190,18 +190,18 @@
     --primary-glow: 217 91% 60%;
 
     /* Dark secondary */
-    --secondary: 222 33% 17%;
-    --secondary-foreground: 214 32% 95%;
-    --secondary-light: 222 33% 22%;
+    --secondary: 217 26% 16%;
+    --secondary-foreground: 210 32% 95%;
+    --secondary-light: 217 24% 21%;
 
     /* Muted tones */
-    --muted: 222 30% 15.5%;
-    --muted-foreground: 215 20% 66%;
+    --muted: 217 24% 15%;
+    --muted-foreground: 215 20% 65%;
 
     /* Accent */
-    --accent: 217 91% 60% / 0.22;
-    --accent-foreground: 213 97% 87%;
-    --accent-light: 217 91% 60% / 0.3;
+    --accent: 217 25% 18%;
+    --accent-foreground: 210 40% 96%;
+    --accent-light: 217 25% 24%;
 
     /* Status colors */
     --destructive: 0 72% 58%;
@@ -209,21 +209,21 @@
     --success: 160 76% 44%;
     --success-foreground: 0 0% 100%;
     --success-light: 160 76% 54%;
-    --warning: 37 91% 55%;
+    --warning: 38 92% 50%;
     --warning-foreground: 222 47% 11%;
-    --warning-light: 37 92% 65%;
+    --warning-light: 38 92% 62%;
     --info: 217 91% 60%;
     --info-light: 213 94% 72%;
 
-    /* Borders and inputs */
-    --border: 217 91% 60% / 0.25;
-    --input: 222 28% 21%;
+    /* Clean neutral dark slate borders; #3b82f680 reserved for focus rings */
+    --border: 217 20% 18%;
+    --input: 217 20% 21%;
     --ring: 217 91% 60% / 0.5;
 
     /* Dark gradients */
-    --gradient-primary: linear-gradient(135deg, #3b82f6, #1D4ED8);
-    --gradient-accent: linear-gradient(135deg, #3b82f680, hsl(222 41% 11%));
-    --gradient-subtle: linear-gradient(180deg, hsl(222 41% 11%), hsl(222 47% 7%));
+    --gradient-primary: linear-gradient(135deg, #3b82f6, #2563EB);
+    --gradient-accent: linear-gradient(135deg, hsl(217 25% 16%), hsl(222 39% 10.5%));
+    --gradient-subtle: linear-gradient(180deg, hsl(222 39% 10.5%), hsl(222 47% 7%));
 
     /* Dark shadows */
     --shadow-primary: 0 1px 3px 0 rgb(0 0 0 / 0.35);
@@ -231,18 +231,18 @@
     --shadow-glow: none;
 
     /* Dark table colors */
-    --table-row-even: 222 41% 11%;
-    --table-row-odd: 222 43% 9.5%;
-    --table-row-hover: 217 91% 60% / 0.14;
+    --table-row-even: 222 39% 10.5%;
+    --table-row-odd: 222 42% 9.5%;
+    --table-row-hover: 217 24% 15%;
 
     /* Dark sidebar */
     --sidebar-background: 222 44% 9%;
-    --sidebar-foreground: 214 32% 95%;
+    --sidebar-foreground: 210 32% 95%;
     --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 217 91% 60% / 0.18;
-    --sidebar-accent-foreground: 214 32% 95%;
-    --sidebar-border: 217 91% 60% / 0.22;
+    --sidebar-accent: 217 91% 60% / 0.16;
+    --sidebar-accent-foreground: 210 32% 95%;
+    --sidebar-border: 217 20% 16%;
     --sidebar-ring: 217 91% 60% / 0.5;
   }
 }
@@ -468,15 +468,15 @@
   }
 }
 
-/* Enhanced card styling with color shadows */
+/* Enhanced card styling with clean subtle shadow */
 .data-card {
   @apply bg-card p-6 rounded-lg border card-hover;
-  box-shadow: 0 4px 20px -8px hsl(var(--primary) / 0.08);
+  box-shadow: 0 2px 10px -4px rgb(15 23 42 / 0.06);
   border-color: hsl(var(--border));
 }
 
 .dark .data-card {
-  box-shadow: 0 4px 20px -8px hsl(var(--primary) / 0.2);
+  box-shadow: 0 4px 16px -6px rgb(0 0 0 / 0.35);
 }
 
 /* Solid button styles - no glow */
@@ -500,18 +500,14 @@
     repeating-linear-gradient(
       115deg,
       transparent 0px,
-      transparent 80px,
-      rgb(59 130 246 / 0.04) 80px,
-      rgb(59 130 246 / 0.04) 82px,
-      transparent 82px,
-      transparent 160px,
-      rgb(37 99 235 / 0.035) 160px,
-      rgb(37 99 235 / 0.035) 162px,
-      transparent 162px,
-      transparent 240px
+      transparent 96px,
+      rgb(59 130 246 / 0.025) 96px,
+      rgb(59 130 246 / 0.025) 97px,
+      transparent 97px,
+      transparent 192px
     );
-  mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%);
+  mask-image: radial-gradient(ellipse at 50% 0%, black 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 35%, transparent 80%);
 }
 
 .dark .catalogue-bg::before {
@@ -519,18 +515,14 @@
     repeating-linear-gradient(
       115deg,
       transparent 0px,
-      transparent 80px,
-      rgb(59 130 246 / 0.06) 80px,
-      rgb(59 130 246 / 0.06) 82px,
-      transparent 82px,
-      transparent 160px,
-      rgb(147 197 253 / 0.035) 160px,
-      rgb(147 197 253 / 0.035) 162px,
-      transparent 162px,
-      transparent 240px
+      transparent 96px,
+      rgb(59 130 246 / 0.035) 96px,
+      rgb(59 130 246 / 0.035) 97px,
+      transparent 97px,
+      transparent 192px
     );
-  mask-image: radial-gradient(ellipse at 50% 0%, black 50%, transparent 90%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 50%, transparent 90%);
+  mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, black 40%, transparent 85%);
 }
 
 /* Print layout optimizations */

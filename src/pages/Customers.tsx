@@ -1410,8 +1410,8 @@ export default function Customers() {
                                     variant={s.payment_status === "paid" ? "secondary" : "outline"}
                                     className={`text-[10px] ${
                                       s.payment_status !== "paid"
-                                        ? "bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-bold"
-                                        : "bg-[#3b82f680]/20 text-[#0F172A] dark:text-[#DBEAFE] border-[#3b82f680]"
+                                        ? "bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 font-semibold"
+                                        : "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
                                     }`}
                                   >
                                     {s.payment_status?.replace("_", " ") || "recorded"}

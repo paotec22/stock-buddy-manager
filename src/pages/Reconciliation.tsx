@@ -759,11 +759,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {txn.reconciled ? (
-                            <Badge className="bg-[#3b82f680]/25 hover:bg-[#3b82f680]/35 text-[#0F172A] dark:text-[#DBEAFE] border border-[#3b82f680] gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Reconciled
+                            <Badge className="bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/25 gap-1 text-[10px]">
+                              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Reconciled
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-[#F5A623] text-[#0F172A] hover:bg-[#F5A623]/90 gap-1 text-[10px] font-bold">
+                            <Badge variant="secondary" className="bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 gap-1 text-[10px] font-semibold">
                               <Clock className="h-3 w-3" /> Pending Match
                             </Badge>
                           )}
@@ -843,11 +843,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {isMatchedInBank ? (
-                            <Badge className="bg-[#3b82f680]/25 text-[#0F172A] dark:text-[#DBEAFE] border border-[#3b82f680] gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Bank Deposit Verified
+                            <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/25 gap-1 text-[10px]">
+                              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Bank Deposit Verified
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[#0F172A] border-[#F5A623] bg-[#F5A623] gap-1 text-[10px] font-bold">
+                            <Badge variant="outline" className="text-amber-800 dark:text-amber-300 border-amber-500/30 bg-amber-500/15 dark:bg-amber-500/20 gap-1 text-[10px] font-semibold">
                               <AlertTriangle className="h-3 w-3" /> Awaiting Bank Credit
                             </Badge>
                           )}

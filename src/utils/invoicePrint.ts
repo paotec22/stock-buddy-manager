@@ -164,7 +164,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
     </tr>
   `).join("");
 
-  const brandPrimary = isPaidInFull ? "#3b82f6" : "#1D4ED8";
+  const brandPrimary = "#2563EB";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -228,9 +228,9 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      background: ${isPaidInFull ? "#DBEAFE" : "#EFF6FF"};
-      color: ${isPaidInFull ? "#0F172A" : "#1D4ED8"};
-      border: 1px solid #3b82f680;
+      background: ${isPaidInFull ? "#ecfdf5" : "#f1f5f9"};
+      color: ${isPaidInFull ? "#047857" : "#334155"};
+      border: 1px solid ${isPaidInFull ? "#a7f3d0" : "#cbd5e1"};
       margin-top: 2px;
     }
     .meta-box {
@@ -254,8 +254,8 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       gap: 24px;
       margin-bottom: 20px;
       padding: 14px 16px;
-      background: #EFF6FF;
-      border: 1px solid #3b82f680;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
     }
     .info-label {
@@ -283,13 +283,13 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       margin-bottom: 16px;
     }
     table.items-table th {
-      background: #EFF6FF;
+      background: #f8fafc;
       padding: 12px 14px;
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       color: #0F172A;
-      border-bottom: 2px solid #3b82f680;
+      border-bottom: 2px solid #cbd5e1;
     }
     .summary-bank-section {
       display: flex;
@@ -303,8 +303,8 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
     }
     .bank-card {
       flex: 1;
-      background: #EFF6FF;
-      border: 1px solid #3b82f680;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-radius: 8px;
       padding: 16px 18px;
       font-size: 12px;
@@ -326,13 +326,13 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       display: flex;
       justify-content: space-between;
       padding: 6px 0;
-      border-bottom: 1px solid #DBEAFE;
+      border-bottom: 1px solid #e2e8f0;
       color: #475569;
     }
     .summary-row.bold {
       font-weight: 700;
       color: #0F172A;
-      border-bottom: 2px solid #3b82f680;
+      border-bottom: 2px solid #cbd5e1;
       font-size: 14px;
     }
     .summary-row.grand {
@@ -357,8 +357,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       break-inside: avoid;
     }
     .footer-bar {
-      background: #1D4ED8;
-      border-top: 2px solid #3b82f680;
+      background: #2563EB;
       color: #ffffff;
       padding: 10px 16px;
       border-radius: 6px;
@@ -410,7 +409,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
         <div style="text-align: right;">
           <div class="info-label">Payment Status</div>
           <p style="margin: 0 0 6px 0;">
-            <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; background: ${isPaidInFull ? "#2563EB" : "#F5A623"}; color: ${isPaidInFull ? "#ffffff" : "#0F172A"};">
+            <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; background: ${isPaidInFull ? "#059669" : "#fef3c7"}; color: ${isPaidInFull ? "#ffffff" : "#92400e"};">
               ${isPaidInFull ? "PAID IN FULL" : (amountPaid > 0 ? "PARTIALLY PAID" : "PAYMENT PENDING")}
             </span>
           </p>
@@ -439,7 +438,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
         <!-- Official Payment Instructions (Takes up the empty space) -->
         <div class="bank-card">
           <div>
-            <p style="font-weight: 800; text-transform: uppercase; margin: 0 0 8px 0; color: #1D4ED8; font-size: 11px; letter-spacing: 0.5px;">
+            <p style="font-weight: 800; text-transform: uppercase; margin: 0 0 8px 0; color: #2563EB; font-size: 11px; letter-spacing: 0.5px;">
               Official Payment Instructions (Bank Transfer)
             </p>
             <div style="font-size: 12.5px; line-height: 1.6;">
@@ -448,7 +447,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
               <p style="margin: 3px 0;">Account Name: <strong style="color: #0F172A;">Puido Smart Solution Ltd.</strong></p>
             </div>
           </div>
-          <p style="font-size: 11px; color: #475569; margin: 12px 0 0 0; padding-top: 8px; border-top: 1px solid #3b82f680;">
+          <p style="font-size: 11px; color: #475569; margin: 12px 0 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0;">
             Please specify invoice number in transfer narration. Thank you for your patronage!
           </p>
         </div>
@@ -680,15 +679,15 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
       doc.text(`Due: ${formattedDueDate}`, 196, 28, { align: "right" });
     }
 
-    // Divider (Blue-500 50% on white -> [157, 193, 251])
-    doc.setDrawColor(157, 193, 251);
+    // Divider (Slate-200)
+    doc.setDrawColor(226, 232, 240);
     doc.setLineWidth(0.5);
     doc.line(14, 32, 196, 32);
 
-    // Customer & Payment Status Box (Surface #EFF6FF + Blue Mist border)
-    doc.setFillColor(239, 246, 255);
+    // Customer & Payment Status Box (Clean Slate-50 + Slate-200 border)
+    doc.setFillColor(248, 250, 252);
     doc.roundedRect(14, 35, 182, 28, 2, 2, "F");
-    doc.setDrawColor(157, 193, 251);
+    doc.setDrawColor(226, 232, 240);
     doc.roundedRect(14, 35, 182, 28, 2, 2, "S");
 
     const safeTrim = (val: unknown): string => {
@@ -750,7 +749,7 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
     doc.text("PAYMENT STATUS", 192, 41, { align: "right" });
 
     if (isPaidInFull) {
-      doc.setFillColor(37, 99, 235); // Brand Blue #2563EB
+      doc.setFillColor(5, 150, 105); // Emerald-600 #059669
       doc.roundedRect(160, 43.5, 32, 6, 1.5, 1.5, "F");
       doc.setFontSize(9.5);
       doc.setTextColor(255, 255, 255);
@@ -783,7 +782,7 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
       body: tableBody,
       theme: "plain",
       headStyles: {
-        fillColor: [239, 246, 255],
+        fillColor: [248, 250, 252],
         textColor: [15, 23, 42],
         fontStyle: "bold",
         fontSize: 9,
@@ -856,19 +855,19 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
       doc.text(formatCurrency(balance, currency), totalsXVal, totalsY, { align: "right" });
     }
 
-    // Official Payment Instructions taking up empty space on the left (Blue Surface + Blue Mist border)
+    // Official Payment Instructions taking up empty space on the left
     const bankBoxY = finalY + 8;
     const bankBoxWidth = 114;
     const bankBoxHeight = 36;
 
-    doc.setFillColor(239, 246, 255);
+    doc.setFillColor(248, 250, 252);
     doc.roundedRect(14, bankBoxY, bankBoxWidth, bankBoxHeight, 2, 2, "F");
-    doc.setDrawColor(157, 193, 251);
+    doc.setDrawColor(226, 232, 240);
     doc.roundedRect(14, bankBoxY, bankBoxWidth, bankBoxHeight, 2, 2, "S");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(7.5);
-    doc.setTextColor(29, 78, 216); // Brand Deep Blue #1D4ED8
+    doc.setTextColor(37, 99, 235); // Brand Blue #2563EB
     doc.text("OFFICIAL PAYMENT INSTRUCTIONS (BANK TRANSFER)", 18, bankBoxY + 6);
 
     doc.setFont("helvetica", "normal");
@@ -898,11 +897,11 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
     doc.setTextColor(71, 85, 105);
     doc.text("Please specify invoice number in transfer narration.", 18, bankBoxY + 31.5);
 
-    // Printable footer at bottom of page (Brand Deep Blue #1D4ED8)
+    // Printable footer at bottom of page (Brand Blue #2563EB)
     const maxSectionY = Math.max(totalsY, bankBoxY + bankBoxHeight);
     const footerY = Math.max(maxSectionY + 14, 272);
 
-    doc.setFillColor(29, 78, 216);
+    doc.setFillColor(37, 99, 235);
     doc.rect(14, footerY, 182, 9, "F");
 
     doc.setFont("helvetica", "bold");
