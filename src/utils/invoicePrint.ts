@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { formatCurrency } from "./formatters";
 import type { Currency } from "@/components/invoice/CurrencyChanger";
 import { toast } from "sonner";
+import { INVOICE_LOGO_DATA_URI, COMPANY_LOGO_DATA_URI } from "./companyLogo";
 
 export interface InvoicePrintItem {
   description: string;
@@ -210,25 +211,14 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       align-items: flex-start;
       gap: 8px;
     }
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .company-logo {
+      height: 48px;
+      width: auto;
+      max-width: 220px;
+      object-fit: contain;
+      display: block;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
-    }
-    .brand-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: #10231E;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-    }
-    .brand-subtitle {
-      font-size: 11px;
-      font-weight: 500;
-      color: #4B635C;
-      margin-top: 2px;
     }
     .doc-type-badge {
       display: inline-block;
@@ -389,19 +379,11 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
       <!-- Header -->
       <div class="header-bar">
         <div class="brand-group">
-          <div class="brand-lockup" aria-label="SI Manager">
-            <svg width="40" height="40" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-              <polygon points="60,22 91,40 60,58 29,40" fill="#14B08A" />
-              <polygon points="29,40 60,58 60,94 29,76" fill="#0B5D4B" />
-              <polygon points="60,58 91,40 91,76 60,94" fill="#0F7E64" />
-              <circle cx="96" cy="24" r="11" fill="#F5A623" />
-              <path d="M90.5 24.2L94.3 28L101.8 20.5" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <div>
-              <div class="brand-title">SI Manager</div>
-              <div class="brand-subtitle">Smart stock control</div>
-            </div>
-          </div>
+          <img 
+            src="${INVOICE_LOGO_DATA_URI || COMPANY_LOGO_DATA_URI}" 
+            alt="Puido Smart Solutions Ltd" 
+            class="company-logo" 
+          />
           <div class="doc-type-badge">
             ${isPaidInFull ? "Official Payment Receipt" : "Commercial Invoice"}
           </div>
@@ -676,53 +658,8 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
     doc.setFillColor(...primaryColor);
     doc.rect(0, 0, 210, 5, "F");
 
-    // Official SI Manager Brand Mark (Vector isometric cube + Amber check badge)
-    // Isometric cube centered at (19.5, 18.2), radius ~5.2mm
-    const s = 0.145;
-    const cx = 19.5;
-    const cy = 18.2;
-    const T: [number, number] = [cx, cy - 36 * s];
-    const TR: [number, number] = [cx + 31 * s, cy - 18 * s];
-    const BR: [number, number] = [cx + 31 * s, cy + 18 * s];
-    const B: [number, number] = [cx, cy + 36 * s];
-    const BL: [number, number] = [cx - 31 * s, cy + 18 * s];
-    const TL: [number, number] = [cx - 31 * s, cy - 18 * s];
-
-    // Top face (#14B08A Fresh green)
-    doc.setFillColor(20, 176, 138);
-    doc.triangle(T[0], T[1], TR[0], TR[1], cx, cy, "F");
-    doc.triangle(T[0], T[1], cx, cy, TL[0], TL[1], "F");
-
-    // Left face (#0B5D4B Deep green)
-    doc.setFillColor(11, 93, 75);
-    doc.triangle(TL[0], TL[1], cx, cy, B[0], B[1], "F");
-    doc.triangle(TL[0], TL[1], B[0], B[1], BL[0], BL[1], "F");
-
-    // Right face (#0F7E64 Mid green)
-    doc.setFillColor(15, 126, 100);
-    doc.triangle(cx, cy, TR[0], TR[1], BR[0], BR[1], "F");
-    doc.triangle(cx, cy, BR[0], BR[1], B[0], B[1], "F");
-
-    // Amber check badge (#F5A623)
-    const bx = 25.0;
-    const by = 12.2;
-    doc.setFillColor(245, 166, 35);
-    doc.circle(bx, by, 1.75, "F");
-    doc.setDrawColor(255, 255, 255);
-    doc.setLineWidth(0.5);
-    doc.line(bx - 0.85, by, bx - 0.25, by + 0.65);
-    doc.line(bx - 0.25, by + 0.65, bx + 0.95, by - 0.6);
-
-    // Brand Wordmark
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(15);
-    doc.setTextColor(16, 35, 30); // Ink #10231E
-    doc.text("SI Manager", 29, 18.2);
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
-    doc.setTextColor(75, 99, 92);
-    doc.text("Smart stock control", 29, 22.8);
+    // Official supplied Puido Smart Solutions primary logo
+    doc.addImage(INVOICE_LOGO_DATA_URI, "PNG", 14, 10, 58, 13.66);
 
     // Document Title & Meta Box
     doc.setFont("helvetica", "bold");

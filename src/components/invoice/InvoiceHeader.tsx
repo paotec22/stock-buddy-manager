@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { CalendarIcon, Hash, FileCheck, RefreshCw, CheckCircle2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CompanyLogo } from "@/components/CompanyLogo";
+import { INVOICE_LOGO_PATH, INVOICE_LOGO_DATA_URI } from "@/utils/companyLogo";
 
 interface InvoiceHeaderProps {
   onPrint: () => void;
@@ -50,10 +50,10 @@ export const InvoiceHeader = ({
       <div className="hidden print:block pb-3 mb-3 border-b-2 border-[#0B5D4B]">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-start">
-            <CompanyLogo
-              variant="light"
-              isInvoice={true}
-              alt="SI Manager"
+            <img
+              src={INVOICE_LOGO_DATA_URI || INVOICE_LOGO_PATH}
+              alt="Puido Smart Solutions Ltd"
+              className="h-12 w-auto max-w-[220px] object-contain"
             />
             <div className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
               isPaidInFull
@@ -79,11 +79,18 @@ export const InvoiceHeader = ({
         {/* Top Banner & Actions Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-border/60">
           <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-            <Link to="/" className="shrink-0 group" title="SI Manager - Dashboard">
-              <div className="h-11 w-auto px-3 py-1 rounded-lg border border-border/70 bg-card flex items-center justify-center transition-all group-hover:border-primary/50 shadow-xs">
-                <CompanyLogo
-                  isInvoice={true}
-                  alt="SI Manager"
+            <Link to="/" className="shrink-0 group" title="Puido Smart Solutions Ltd - Dashboard">
+              <div className="h-11 w-auto px-3 py-1 rounded-lg border border-border/70 bg-white flex items-center justify-center transition-all group-hover:border-primary/50 shadow-xs">
+                <img
+                  src={INVOICE_LOGO_PATH}
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.src !== INVOICE_LOGO_DATA_URI) {
+                      img.src = INVOICE_LOGO_DATA_URI;
+                    }
+                  }}
+                  alt="Puido Smart Solutions Ltd"
+                  className="h-7 sm:h-8 w-auto object-contain"
                 />
               </div>
             </Link>

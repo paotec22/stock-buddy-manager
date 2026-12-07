@@ -1,8 +1,8 @@
 import { PUIDO_INVOICE_LOGO_DATA_URI } from "@/assets/puidoInvoiceLogo";
 
-/** Official SI Manager & commercial document logo constants. */
-export const INVOICE_LOGO_PATH = "/si-manager-icon-light.svg";
-export const INVOICE_LOGO_DARK_PATH = "/si-manager-icon.svg";
+/** Official commercial invoice & Puido Smart Solutions logo constants. */
+export const INVOICE_LOGO_PATH = "/puido-smart-solutions-invoice-logo.png";
+export const INVOICE_LOGO_DARK_PATH = "/puido-smart-solutions-invoice-logo.png";
 export const INVOICE_LOGO_DATA_URI = PUIDO_INVOICE_LOGO_DATA_URI;
 export const INVOICE_LOGO_DARK_DATA_URI = PUIDO_INVOICE_LOGO_DATA_URI;
 
