@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -33,7 +36,7 @@ jobs:
           cache: "npm"
 
       - name: Install Project Dependencies
-        run: npm ci || npm install --no-audit
+        run: npm ci --include=dev || npm install --no-audit
 
       - name: Validate Lint & Code Standards
         run: npm run lint

@@ -47,7 +47,7 @@ export const InvoiceHeader = ({
   return (
     <div className="rounded-xl border border-border/80 bg-card p-3 sm:p-4 shadow-xs space-y-3 print:p-0 print:border-none print:shadow-none print:rounded-none print:space-y-0 print:bg-transparent">
       {/* ── PRINT HEADER (Only visible when printing) ────────────────────── */}
-      <div className="hidden print:block pb-3 mb-3 border-b-2 border-[#0B5D4B]">
+      <div className="hidden print:block pb-3 mb-3 border-b-2 border-[#3b82f680]">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1.5 items-start">
             <img
@@ -57,18 +57,18 @@ export const InvoiceHeader = ({
             />
             <div className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
               isPaidInFull
-                ? "bg-[#BFEBDD] text-[#10231E] border-[#14B08A]"
-                : "bg-[#F3FAF7] text-[#0B5D4B] border-[#BFEBDD]"
+                ? "bg-[#3b82f680]/25 text-[#0F172A] border-[#3b82f680]"
+                : "bg-[#EFF6FF] text-[#1D4ED8] border-[#3b82f680]"
             }`}>
               {isPaidInFull ? "Official Payment Receipt" : "Commercial Invoice"}
             </div>
           </div>
           <div className="text-right shrink-0">
-            <h2 className="text-lg font-black text-[#10231E] font-mono tracking-tight">
+            <h2 className="text-lg font-black text-[#0F172A] font-mono tracking-tight">
               {isPaidInFull ? "RECEIPT" : "INVOICE"} #{invoiceNumber}
             </h2>
             <p className="text-xs text-slate-600 mt-1 font-medium">
-              Date: <strong className="font-bold text-[#10231E]">{format(invoiceDate, "dd/MM/yyyy")}</strong>
+              Date: <strong className="font-bold text-[#0F172A]">{format(invoiceDate, "dd/MM/yyyy")}</strong>
             </p>
           </div>
         </div>
@@ -106,8 +106,8 @@ export const InvoiceHeader = ({
                   )}
                 </h1>
                 {isPaidInFull ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#BFEBDD]/65 border border-[#14B08A]/45 px-2.5 py-0.5 text-[11px] font-bold text-[#10231E] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD]">
-                    <CheckCircle2 className="h-3 w-3 text-[#14B08A]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#3b82f680]/20 border border-[#3b82f680] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE]">
+                    <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" />
                     Paid in Full
                   </span>
                 ) : (

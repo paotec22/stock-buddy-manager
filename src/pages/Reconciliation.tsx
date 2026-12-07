@@ -584,7 +584,7 @@ export default function Reconciliation() {
             <CardDescription className="text-xs font-medium">Variance / Gap to Reconcile</CardDescription>
             <CardTitle className="text-2xl font-bold">
               {reconciliationGap > 0 ? (
-                <span className="inline-block px-2 py-0.5 rounded-md bg-[#F5A623] text-[#10231E]">
+                <span className="inline-block px-2 py-0.5 rounded-md bg-[#F5A623] text-[#0F172A]">
                   {formatCurrency(Math.abs(reconciliationGap))}
                 </span>
               ) : (
@@ -595,7 +595,7 @@ export default function Reconciliation() {
           <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
             {reconciliationGap > 0 ? (
               <>
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5A623] text-[#10231E]">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5A623] text-[#0F172A]">
                   <AlertTriangle className="h-3 w-3" />
                 </span>
                 <span>Sales awaiting bank deposit</span>
@@ -759,11 +759,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {txn.reconciled ? (
-                            <Badge className="bg-[#14B08A] hover:bg-[#14B08A]/90 text-white gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3" /> Reconciled
+                            <Badge className="bg-[#3b82f680]/25 hover:bg-[#3b82f680]/35 text-[#0F172A] dark:text-[#DBEAFE] border border-[#3b82f680] gap-1 text-[10px]">
+                              <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Reconciled
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-[#F5A623] text-[#10231E] hover:bg-[#F5A623]/90 gap-1 text-[10px] font-bold">
+                            <Badge variant="secondary" className="bg-[#F5A623] text-[#0F172A] hover:bg-[#F5A623]/90 gap-1 text-[10px] font-bold">
                               <Clock className="h-3 w-3" /> Pending Match
                             </Badge>
                           )}
@@ -843,11 +843,11 @@ export default function Reconciliation() {
                         </TableCell>
                         <TableCell className="text-center">
                           {isMatchedInBank ? (
-                            <Badge className="bg-[#14B08A] text-white gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3" /> Bank Deposit Verified
+                            <Badge className="bg-[#3b82f680]/25 text-[#0F172A] dark:text-[#DBEAFE] border border-[#3b82f680] gap-1 text-[10px]">
+                              <CheckCircle2 className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Bank Deposit Verified
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-[#10231E] border-[#F5A623] bg-[#F5A623] gap-1 text-[10px] font-bold">
+                            <Badge variant="outline" className="text-[#0F172A] border-[#F5A623] bg-[#F5A623] gap-1 text-[10px] font-bold">
                               <AlertTriangle className="h-3 w-3" /> Awaiting Bank Credit
                             </Badge>
                           )}

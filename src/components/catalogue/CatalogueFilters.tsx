@@ -507,11 +507,11 @@ export function CatalogueFilters({
                 }
                 className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   stockFilter === "in_stock"
-                    ? "bg-[#14B08A] text-white shadow-xs font-semibold"
+                    ? "bg-emerald-600 text-white shadow-xs font-semibold"
                     : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                 }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#BFEBDD]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                 In Stock
               </button>
 
@@ -522,11 +522,11 @@ export function CatalogueFilters({
                 }
                 className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
                   stockFilter === "low_stock"
-                    ? "bg-[#F5A623] text-[#10231E] shadow-xs font-semibold"
+                    ? "bg-[#F5A623] text-[#0F172A] shadow-xs font-semibold"
                     : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
                 }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${stockFilter === "low_stock" ? "bg-[#10231E]" : "bg-[#F5A623]"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${stockFilter === "low_stock" ? "bg-[#0F172A]" : "bg-[#F5A623]"}`} />
                 Low Stock (≤10)
               </button>
 

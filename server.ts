@@ -1,7 +1,10 @@
 import express from "express";
-import { createServer as createViteServer } from "vite";
 import path from "path";
+import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
+
+const currentDir =
+  import.meta.dirname ?? path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 app.disable("x-powered-by");
@@ -54,14 +57,18 @@ async function verifySupabaseBearerToken(authHeader?: string): Promise<boolean> 
   }
 }
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        "User-Agent": "aistudio-build",
+      },
     },
-  },
-});
+  });
+}
 
 interface MarketingItemInput {
   description: string;
@@ -187,7 +194,8 @@ Format your response as valid JSON object mapping each platform name (e.g. "What
 
     let generatedText: string | null = null;
 
-    if (process.env.GEMINI_API_KEY) {
+    const ai = getGeminiClient();
+    if (ai) {
       for (const model of candidateModels) {
         try {
           const response = await ai.models.generateContent({
@@ -236,15 +244,17 @@ async function startServer() {
   const port = Number(process.env.PORT) || 3000;
 
   if (isDev) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, "dist")));
-    app.get("*", (_req, res) => {
-      res.sendFile(path.resolve(__dirname, "dist", "index.html"));
+    const distDir = path.resolve(currentDir, "dist");
+    app.use(express.static(distDir));
+    app.get("/{*splat}", (_req, res) => {
+      res.sendFile(path.resolve(distDir, "index.html"));
     });
   }
 

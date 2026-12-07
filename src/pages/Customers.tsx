@@ -633,7 +633,7 @@ export default function Customers() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Outstanding Debt
             </span>
-            <div className="h-8 w-8 rounded-lg bg-[#F5A623] flex items-center justify-center text-[#10231E]">
+            <div className="h-8 w-8 rounded-lg bg-[#F5A623] flex items-center justify-center text-[#0F172A]">
               <DollarSign className="h-4 w-4" />
             </div>
           </div>
@@ -641,7 +641,7 @@ export default function Customers() {
             <div className="flex items-center gap-2">
               <span
                 className={`text-xl sm:text-2xl font-bold font-mono tracking-tight tabular-nums truncate ${
-                  totalStats.totalOutstanding > 0 ? "px-2 py-0.5 rounded-md bg-[#F5A623] text-[#10231E]" : "text-foreground"
+                  totalStats.totalOutstanding > 0 ? "px-2 py-0.5 rounded-md bg-[#F5A623] text-[#0F172A]" : "text-foreground"
                 }`}
               >
                 ₦{totalStats.totalOutstanding.toLocaleString(undefined, { maximumFractionDigits: 0 })}
@@ -691,13 +691,13 @@ export default function Customers() {
               type="button"
               onClick={() => setActiveFilter("debt")}
               className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 ${
-                activeFilter === "debt" ? "bg-[#F5A623] text-[#10231E] shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
+                activeFilter === "debt" ? "bg-[#F5A623] text-[#0F172A] shadow-xs font-bold" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               <span>With Debt</span>
               {customers.filter((c) => (customerStatsMap[c.id]?.outstanding || 0) > 0).length > 0 && (
                 <span className={`h-4 min-w-4 px-1 rounded-full text-[10px] font-mono ${
-                  activeFilter === "debt" ? "bg-[#10231E]/15 text-[#10231E]" : "bg-[#F5A623] text-[#10231E]"
+                  activeFilter === "debt" ? "bg-[#0F172A]/15 text-[#0F172A]" : "bg-[#F5A623] text-[#0F172A]"
                 }`}>
                   {customers.filter((c) => (customerStatsMap[c.id]?.outstanding || 0) > 0).length}
                 </span>
@@ -965,10 +965,10 @@ export default function Customers() {
                           e.stopPropagation();
                           openRemoveDebt(c, stats);
                         }}
-                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold text-[#10231E] bg-[#F5A623] hover:bg-[#F5A623]/90 border-[#F5A623] active:scale-95 transition-all shrink-0 tabular-nums"
+                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold text-[#0F172A] bg-[#F5A623] hover:bg-[#F5A623]/90 border-[#F5A623] active:scale-95 transition-all shrink-0 tabular-nums"
                         title="Clear or settle customer debt"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-[#10231E] shrink-0" />
+                        <CheckCircle2 className="h-3.5 w-3.5 mr-1 text-[#0F172A] shrink-0" />
                         <span>₦{stats.outstanding.toLocaleString()} owed • Clear</span>
                       </Button>
                     )}
@@ -1058,10 +1058,10 @@ export default function Customers() {
                                 e.stopPropagation();
                                 openRemoveDebt(c, stats);
                               }}
-                              className="h-7 px-2 text-[10px] font-bold text-[#10231E] bg-[#F5A623] hover:bg-[#F5A623]/90 border-[#F5A623] rounded-lg flex items-center gap-1"
+                              className="h-7 px-2 text-[10px] font-bold text-[#0F172A] bg-[#F5A623] hover:bg-[#F5A623]/90 border-[#F5A623] rounded-lg flex items-center gap-1"
                               title="Clear customer debt"
                             >
-                              <CheckCircle2 className="h-3 w-3 text-[#10231E]" />
+                              <CheckCircle2 className="h-3 w-3 text-[#0F172A]" />
                               <span>Clear Debt</span>
                             </Button>
                           )}
@@ -1341,9 +1341,9 @@ export default function Customers() {
                         size="sm"
                         type="button"
                         onClick={() => openRemoveDebt(selected, customerStatsMap[selected.id])}
-                        className="h-6 px-2 text-[10px] font-bold bg-[#F5A623] hover:bg-[#F5A623]/90 text-[#10231E] border border-[#F5A623] rounded-md active:scale-95 shadow-2xs flex items-center gap-1"
+                        className="h-6 px-2 text-[10px] font-bold bg-[#F5A623] hover:bg-[#F5A623]/90 text-[#0F172A] border border-[#F5A623] rounded-md active:scale-95 shadow-2xs flex items-center gap-1"
                       >
-                        <CheckCircle2 className="h-3 w-3 text-[#10231E]" />
+                        <CheckCircle2 className="h-3 w-3 text-[#0F172A]" />
                         <span>Clear Debt</span>
                       </Button>
                     )}
@@ -1410,8 +1410,8 @@ export default function Customers() {
                                     variant={s.payment_status === "paid" ? "secondary" : "outline"}
                                     className={`text-[10px] ${
                                       s.payment_status !== "paid"
-                                        ? "bg-[#F5A623] text-[#10231E] border-[#F5A623] font-bold"
-                                        : "bg-[#BFEBDD]/60 text-[#10231E] border-[#14B08A]/40"
+                                        ? "bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-bold"
+                                        : "bg-[#3b82f680]/20 text-[#0F172A] dark:text-[#DBEAFE] border-[#3b82f680]"
                                     }`}
                                   >
                                     {s.payment_status?.replace("_", " ") || "recorded"}

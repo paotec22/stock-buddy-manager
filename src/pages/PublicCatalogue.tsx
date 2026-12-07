@@ -469,7 +469,7 @@ export default function PublicCatalogue() {
     <div className="min-h-screen bg-background text-foreground catalogue-bg pb-24">
       {/* ── PRINT-ONLY CATALOGUE HEADER ──────────────────────────────────── */}
       <div className="hidden print:block px-6 pt-4 mb-6">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#0B5D4B]">
+        <div className="flex items-center justify-between pb-3 border-b-2 border-[#3b82f680]">
           <div className="flex items-center gap-4">
             <CompanyLogo
               variant="light"
@@ -477,23 +477,23 @@ export default function PublicCatalogue() {
               alt="SI Manager"
             />
             <div>
-              <h2 className="text-xl font-black text-[#10231E] tracking-tight leading-none">
+              <h2 className="text-xl font-black text-[#0F172A] tracking-tight leading-none">
                 PRODUCT SHOWROOM CATALOGUE
               </h2>
               {proposalTitle ? (
-                <p className="text-sm font-bold text-[#10231E] mt-1">
+                <p className="text-sm font-bold text-[#0F172A] mt-1">
                   Proposal: {proposalTitle}
                 </p>
               ) : (
-                <p className="text-xs text-[#4B635C] mt-1">Official Price &amp; Specification Sheet</p>
+                <p className="text-xs text-slate-600 mt-1">Official Price &amp; Specification Sheet</p>
               )}
             </div>
           </div>
           <div className="text-right">
-            <span className="inline-block bg-[#0B5D4B] text-white text-xs font-bold px-3 py-1 rounded">
+            <span className="inline-block bg-[#1D4ED8] text-white text-xs font-bold px-3 py-1 rounded">
               {location.toUpperCase()} BRANCH
             </span>
-            <p className="text-[11px] text-[#4B635C] font-mono mt-1">
+            <p className="text-[11px] text-slate-600 font-mono mt-1">
               Call: {BUSINESS_PHONE}
             </p>
           </div>
@@ -515,8 +515,8 @@ export default function PublicCatalogue() {
                 <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-foreground truncate">
                   Puido Store Showroom
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-[#10231E] dark:text-[#BFEBDD] bg-[#BFEBDD]/65 dark:bg-[#14B08A]/20 px-2 py-0.5 rounded-full border border-[#14B08A]/45">
-                  <ShieldCheck className="h-3 w-3 text-[#14B08A]" /> Verified Inventory
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-[#0F172A] dark:text-[#DBEAFE] bg-[#3b82f680]/20 dark:bg-[#3b82f680]/25 px-2 py-0.5 rounded-full border border-[#3b82f680]">
+                  <ShieldCheck className="h-3 w-3 text-[#2563EB] dark:text-[#60A5FA]" /> Verified Inventory
                 </span>
               </div>
               <p className="hidden md:block text-xs text-muted-foreground truncate">

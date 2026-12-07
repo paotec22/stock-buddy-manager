@@ -5,6 +5,13 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pre-deploy-verification:
     name: Pre-Deployment Verification
@@ -13,7 +20,7 @@ jobs:
 
     env:
       CI: "true"
-      NODE_ENV: production
+      NODE_ENV: test
       VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
 
@@ -28,10 +35,15 @@ jobs:
           cache: "npm"
 
       - name: Install Project Dependencies
-        run: npm ci || npm install --no-audit
+        run: npm ci --include=dev || npm install --no-audit
 
-      - name: Run Full CI Verification
-        run: npm run ci
+      - name: Run Lint, Typecheck & Automated Tests
+        run: npm run ci:test
+
+      - name: Build Production Bundle
+        run: npm run build
+        env:
+          NODE_ENV: production
 
       - name: Verify Bundle Integrity
         run: |

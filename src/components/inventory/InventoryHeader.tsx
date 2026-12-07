@@ -66,13 +66,13 @@ export function InventoryHeader({
       <div className="flex flex-col space-y-3 sm:flex-row sm:items-center sm:justify-between sm:space-y-0 gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {isOffline && (
-            <Badge variant="secondary" className="gap-1.5 bg-[#F5A623] text-[#10231E] border-[#F5A623] text-xs font-semibold">
+            <Badge variant="secondary" className="gap-1.5 bg-[#F5A623] text-[#0F172A] border-[#F5A623] text-xs font-semibold">
               <WifiOff className="h-3 w-3" />
               Offline Mode
             </Badge>
           )}
           {pendingCount > 0 && (
-            <Badge variant="outline" className="gap-1.5 bg-[#F5A623] text-[#10231E] border-[#F5A623] text-xs font-semibold">
+            <Badge variant="outline" className="gap-1.5 bg-[#F5A623] text-[#0F172A] border-[#F5A623] text-xs font-semibold">
               <CloudOff className="h-3 w-3" />
               {pendingCount} pending
             </Badge>
@@ -215,7 +215,7 @@ export function InventoryHeader({
                   onClick={() => onStatusFilterChange("in-stock")}
                   className={`shrink-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer touch-manipulation ${
                     statusFilter === "in-stock"
-                      ? "bg-[#14B08A] text-white shadow-xs font-semibold"
+                      ? "bg-emerald-600 text-white shadow-xs font-semibold"
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >
@@ -226,7 +226,7 @@ export function InventoryHeader({
                   onClick={() => onStatusFilterChange("low-stock")}
                   className={`shrink-0 px-3 py-2 sm:py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer touch-manipulation ${
                     statusFilter === "low-stock"
-                      ? "bg-[#F5A623] text-[#10231E] shadow-xs font-semibold"
+                      ? "bg-[#F5A623] text-[#0F172A] shadow-xs font-semibold"
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted"
                   }`}
                 >

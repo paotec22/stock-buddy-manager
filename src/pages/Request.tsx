@@ -469,7 +469,7 @@ function RequestContent() {
               Pending Installations
             </CardDescription>
             <CardTitle className="text-2xl font-bold">
-              <span className={pendingCount > 0 ? "inline-block px-2.5 py-0.5 rounded-lg bg-[#F5A623] text-[#10231E]" : ""}>
+              <span className={pendingCount > 0 ? "inline-block px-2.5 py-0.5 rounded-lg bg-[#F5A623] text-[#0F172A]" : ""}>
                 {pendingCount}
               </span>
             </CardTitle>

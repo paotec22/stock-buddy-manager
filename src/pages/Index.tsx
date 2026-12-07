@@ -91,8 +91,8 @@ const Index = () => {
 
           {/* Desktop: Split layout | Mobile: Stacked */}
           <div className="lg:grid lg:grid-cols-12 gap-8 items-center">
-            {/* Brand Hero Panel - desktop only (Deep green #0B5D4B + Reversed Logo) */}
-            <div className="hidden lg:block lg:col-span-7 relative p-10 md:p-12 bg-[#0B5D4B] rounded-2xl text-white overflow-hidden border border-[#14B08A]/30 shadow-sm">
+            {/* Brand Hero Panel - desktop only (Deep Blue + #3b82f680 accents + Reversed Logo) */}
+            <div className="hidden lg:block lg:col-span-7 relative p-10 md:p-12 bg-[#1E3A8A] rounded-2xl text-white overflow-hidden border border-[#3b82f680] shadow-sm">
               <div className="relative z-10 max-w-lg">
                 <div className="mb-8">
                   <SIManagerLogo variant="reversed" size="lg" showSubtitle />
@@ -101,30 +101,30 @@ const Index = () => {
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-white leading-tight">
                   Intelligent Inventory &amp; Sales Management
                 </h1>
-                <p className="text-[#BFEBDD] text-base mb-8 max-w-md leading-relaxed">
+                <p className="text-[#DBEAFE] text-base mb-8 max-w-md leading-relaxed">
                   Enterprise-grade stock control, multi-location sales tracking, instant invoicing, and profit intelligence.
                 </p>
 
                 {/* Feature highlights */}
                 <div className="grid grid-cols-2 gap-4 mb-8">
                   {features.map((f, i) => (
-                    <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-[#084739]/70 border border-[#BFEBDD]/20">
-                      <div className="flex-shrink-0 h-8 w-8 rounded-md bg-[#14B08A]/25 flex items-center justify-center">
-                        <f.icon className="h-4 w-4 text-[#BFEBDD]" />
+                    <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-[#172554]/60 border border-[#3b82f680]">
+                      <div className="flex-shrink-0 h-8 w-8 rounded-md bg-[#3b82f680] flex items-center justify-center">
+                        <f.icon className="h-4 w-4 text-white" />
                       </div>
                       <div>
                         <p className="font-semibold text-sm text-white">{f.title}</p>
-                        <p className="text-[#BFEBDD]/85 text-xs mt-0.5 leading-snug">{f.desc}</p>
+                        <p className="text-[#DBEAFE]/85 text-xs mt-0.5 leading-snug">{f.desc}</p>
                       </div>
                     </div>
                   ))}
                 </div>
 
                 {/* Trust indicators */}
-                <div className="flex flex-wrap gap-4 text-xs text-[#BFEBDD] border-t border-[#BFEBDD]/20 pt-6">
-                  <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-[#14B08A]" /> Role-based Security</span>
-                  <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-[#14B08A]" /> Offline-First Sync</span>
-                  <span className="flex items-center gap-1.5"><BarChart3 className="h-3.5 w-3.5 text-[#14B08A]" /> Live Financials</span>
+                <div className="flex flex-wrap gap-4 text-xs text-[#DBEAFE] border-t border-[#3b82f680] pt-6">
+                  <span className="flex items-center gap-1.5"><Shield className="h-3.5 w-3.5 text-[#60A5FA]" /> Role-based Security</span>
+                  <span className="flex items-center gap-1.5"><Zap className="h-3.5 w-3.5 text-[#60A5FA]" /> Offline-First Sync</span>
+                  <span className="flex items-center gap-1.5"><BarChart3 className="h-3.5 w-3.5 text-[#60A5FA]" /> Live Financials</span>
                 </div>
               </div>
             </div>

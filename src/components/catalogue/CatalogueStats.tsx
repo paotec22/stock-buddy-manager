@@ -66,15 +66,15 @@ export function CatalogueStats({
         onClick={() => onSetStockFilter(stockFilter === "in_stock" ? "all" : "in_stock")}
         className={`text-left p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 cursor-pointer group ${
           stockFilter === "in_stock"
-            ? "border-[#14B08A] bg-[#BFEBDD]/45 shadow-xs ring-1 ring-[#14B08A]/40 dark:bg-[#14B08A]/15"
-            : "border-border/70 bg-card/80 hover:border-[#14B08A]/50 hover:bg-card hover:shadow-xs"
+            ? "border-[#3b82f6] bg-[#3b82f680]/20 shadow-xs ring-1 ring-[#3b82f680] dark:bg-[#3b82f680]/25"
+            : "border-border/70 bg-card/80 hover:border-[#3b82f680] hover:bg-card hover:shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
             Available Stock
           </span>
-          <div className="h-8 w-8 rounded-xl bg-[#BFEBDD]/70 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-8 w-8 rounded-xl bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] flex items-center justify-center group-hover:scale-110 transition-transform">
             <CheckCircle2 className="h-4 w-4" />
           </div>
         </div>
@@ -133,7 +133,7 @@ export function CatalogueStats({
           <div
             className={`h-8 w-8 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform ${
               lowStockCount > 0
-                ? "bg-[#F5A623] text-[#10231E]"
+                ? "bg-[#F5A623] text-[#0F172A]"
                 : "bg-primary/10 text-primary"
             }`}
           >

@@ -301,7 +301,7 @@ const Settings = () => {
                 <Card className="border border-muted bg-card shadow-xs">
                   <CardHeader className="p-6">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-[#F5A623] text-[#10231E] flex items-center justify-center">
+                      <div className="h-10 w-10 rounded-full bg-[#F5A623] text-[#0F172A] flex items-center justify-center">
                         <Lock className="h-5 w-5" />
                       </div>
                       <div>
@@ -315,12 +315,12 @@ const Settings = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="p-6 pt-0 space-y-3">
-                    <Alert className="border-[#F5A623] bg-[#F5A623] text-[#10231E]">
-                      <AlertTriangle className="h-4 w-4 text-[#10231E]" />
-                      <AlertTitle className="text-xs font-bold uppercase tracking-wider text-[#10231E]">
+                    <Alert className="border-[#F5A623] bg-[#F5A623] text-[#0F172A]">
+                      <AlertTriangle className="h-4 w-4 text-[#0F172A]" />
+                      <AlertTitle className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">
                         Security Policy Enforcement
                       </AlertTitle>
-                      <AlertDescription className="text-xs text-[#10231E]/90">
+                      <AlertDescription className="text-xs text-[#0F172A]/90">
                         Standard administrators can manage daily records, export database backups, and configure team roles. For system data purges or user account removals, please contact the Super Admin.
                       </AlertDescription>
                     </Alert>

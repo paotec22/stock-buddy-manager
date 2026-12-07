@@ -468,7 +468,7 @@ export function parseInvoiceFromText(fullText: string): ExtractedPdfInvoice {
     }
 
     // Pattern 4: "Item Description - ₦50,000" or "Item Description: ₦50,000"
-    const match4 = line.match(/^(.+?)(?:\s*[-:=]\s*|\s{3,})([₦$€£]?\s*[\d,]+(?:\.\d{2})?)$/);
+    const match4 = line.match(/^(.+?)(?:\s*(?:-|:|=)\s*|\s{3,})([₦$€£]?\s*[\d,]+(?:\.\d{2})?)$/);
     if (match4) {
       const desc = match4[1].trim().replace(/^\d+[\s.)|/-]+/, "").trim();
       const price = cleanNumber(match4[2]);

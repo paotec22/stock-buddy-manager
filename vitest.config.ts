@@ -2,6 +2,10 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
+if (process.env.NODE_ENV === "production") {
+  process.env.NODE_ENV = "test";
+}
+
 export default defineConfig({
   plugins: [react()],
   test: {

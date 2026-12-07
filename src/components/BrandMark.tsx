@@ -41,17 +41,12 @@ export function SIManagerMark({
 
   const showBadge = size >= 24;
 
-  // Brand palette faces
-  const topColor = resolvedVariant === "reversed" ? "#FFFFFF" : "#14B08A";
-  const leftColor = resolvedVariant === "reversed" ? "#BFEBDD" : "#0B5D4B";
-  const rightColor = resolvedVariant === "reversed" ? "#8ED4BE" : "#0F7E64";
+  // Brand palette faces using #3b82f680 + #3b82f6 + #1D4ED8
+  const isReversed = resolvedVariant === "reversed";
 
   if (asAppIcon) {
-    const bgFill = resolvedVariant === "reversed" ? "#FFFFFF" : "#0B5D4B";
-    const bgStroke = resolvedVariant === "reversed" ? "#BFEBDD" : "none";
-    const iconTop = resolvedVariant === "reversed" ? "#14B08A" : "#FFFFFF";
-    const iconLeft = resolvedVariant === "reversed" ? "#0B5D4B" : "#BFEBDD";
-    const iconRight = resolvedVariant === "reversed" ? "#0F7E64" : "#8ED4BE";
+    const bgFill = isReversed ? "#FFFFFF" : "#1E3A8A";
+    const bgStroke = "#3b82f680";
 
     return (
       <svg
@@ -65,18 +60,30 @@ export function SIManagerMark({
         aria-label="SI Manager"
       >
         <rect
-          x="2"
-          y="2"
-          width="60"
-          height="60"
-          rx="14"
+          x="2.75"
+          y="2.75"
+          width="58.5"
+          height="58.5"
+          rx="13.5"
           fill={bgFill}
           stroke={bgStroke}
-          strokeWidth={resolvedVariant === "reversed" ? 1.5 : 0}
+          strokeWidth={1.5}
         />
-        <polygon points="30,16 45.59,25 30,34 14.41,25" fill={iconTop} />
-        <polygon points="14.41,25 30,34 30,52 14.41,43" fill={iconLeft} />
-        <polygon points="30,34 45.59,25 45.59,43 30,52" fill={iconRight} />
+        {isReversed ? (
+          <>
+            <polygon points="30,16 45.59,25 30,34 14.41,25" fill="#FFFFFF" />
+            <polygon points="30,16 45.59,25 30,34 14.41,25" fill="#3b82f680" />
+            <polygon points="14.41,25 30,34 30,52 14.41,43" fill="#1D4ED8" />
+            <polygon points="30,34 45.59,25 45.59,43 30,52" fill="#3b82f6" />
+          </>
+        ) : (
+          <>
+            <polygon points="30,16 45.59,25 30,34 14.41,25" fill="#FFFFFF" />
+            <polygon points="14.41,25 30,34 30,52 14.41,43" fill="#FFFFFF" />
+            <polygon points="14.41,25 30,34 30,52 14.41,43" fill="#3b82f680" />
+            <polygon points="30,34 45.59,25 45.59,43 30,52" fill="#3b82f6" />
+          </>
+        )}
         {showBadge && (
           <>
             <circle cx="49" cy="15" r="6" fill="#F5A623" />
@@ -93,6 +100,16 @@ export function SIManagerMark({
     );
   }
 
+  const topPoints = showBadge
+    ? "28,12 48.78,24 28,36 7.22,24"
+    : "32,6 54.52,19 32,32 9.48,19";
+  const leftPoints = showBadge
+    ? "7.22,24 28,36 28,60 7.22,48"
+    : "9.48,19 32,32 32,58 9.48,45";
+  const rightPoints = showBadge
+    ? "28,36 48.78,24 48.78,48 28,60"
+    : "32,32 54.52,19 54.52,45 32,58";
+
   return (
     <svg
       width={size}
@@ -104,30 +121,21 @@ export function SIManagerMark({
       role="img"
       aria-label="SI Manager"
     >
-      <polygon
-        points={
-          showBadge
-            ? "28,12 48.78,24 28,36 7.22,24"
-            : "32,6 54.52,19 32,32 9.48,19"
-        }
-        fill={topColor}
-      />
-      <polygon
-        points={
-          showBadge
-            ? "7.22,24 28,36 28,60 7.22,48"
-            : "9.48,19 32,32 32,58 9.48,45"
-        }
-        fill={leftColor}
-      />
-      <polygon
-        points={
-          showBadge
-            ? "28,36 48.78,24 48.78,48 28,60"
-            : "32,32 54.52,19 54.52,45 32,58"
-        }
-        fill={rightColor}
-      />
+      {isReversed ? (
+        <>
+          <polygon points={topPoints} fill="#FFFFFF" />
+          <polygon points={leftPoints} fill="#FFFFFF" />
+          <polygon points={leftPoints} fill="#3b82f680" />
+          <polygon points={rightPoints} fill="#3b82f6" />
+        </>
+      ) : (
+        <>
+          <polygon points={topPoints} fill="#FFFFFF" />
+          <polygon points={topPoints} fill="#3b82f680" />
+          <polygon points={leftPoints} fill="#1D4ED8" />
+          <polygon points={rightPoints} fill="#3b82f6" />
+        </>
+      )}
       {showBadge && (
         <>
           <circle cx="52" cy="12" r="7.5" fill="#F5A623" />
@@ -225,7 +233,7 @@ export function SIManagerLogo({
             className={cn(
               spec.subtitle,
               resolvedVariant === "reversed"
-                ? "text-[#BFEBDD]"
+                ? "text-[#DBEAFE]"
                 : "text-muted-foreground",
               "whitespace-nowrap"
             )}

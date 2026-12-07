@@ -12,12 +12,12 @@ export function PaymentStatusBadge({ status, className }: PaymentStatusBadgeProp
     paid: {
       label: "Fully Paid",
       icon: CheckCircle2,
-      style: "bg-[#BFEBDD]/60 text-[#10231E] border-[#14B08A]/45 dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] dark:border-[#14B08A]/40 font-semibold",
+      style: "bg-[#3b82f680]/20 text-[#0F172A] border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] dark:border-[#3b82f680] font-semibold",
     },
     part_paid: {
       label: "Part Paid",
       icon: Clock,
-      style: "bg-[#F5A623] text-[#10231E] border-[#F5A623] font-semibold",
+      style: "bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-semibold",
     },
     unpaid: {
       label: "Unpaid / Delayed",

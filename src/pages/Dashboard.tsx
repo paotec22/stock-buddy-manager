@@ -329,7 +329,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Total Sales Revenue
               </span>
-              <div className="p-1.5 rounded-md bg-[#BFEBDD]/65 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] shrink-0">
+              <div className="p-1.5 rounded-md bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] shrink-0">
                 <DollarSign className="h-3.5 w-3.5" />
               </div>
             </CardHeader>
@@ -441,7 +441,7 @@ const Dashboard = () => {
               <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Inventory Asset Value
               </span>
-              <div className="p-1.5 rounded-md bg-[#BFEBDD]/65 text-[#0B5D4B] dark:bg-[#14B08A]/20 dark:text-[#BFEBDD] shrink-0">
+              <div className="p-1.5 rounded-md bg-[#3b82f680]/25 text-[#1D4ED8] border border-[#3b82f680] dark:bg-[#3b82f680]/25 dark:text-[#DBEAFE] shrink-0">
                 <Package className="h-3.5 w-3.5" />
               </div>
             </CardHeader>
@@ -643,7 +643,7 @@ const Dashboard = () => {
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-foreground flex items-center gap-1.5">
                             <span className={`h-2 w-2 rounded-full ${
-                              isPaid ? 'bg-[#14B08A]' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
+                              isPaid ? 'bg-success' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
                             }`} />
                             {item.status}
                           </span>
@@ -654,7 +654,7 @@ const Dashboard = () => {
                         <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full ${
-                              isPaid ? 'bg-[#14B08A]' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
+                              isPaid ? 'bg-success' : isPartial ? 'bg-[#F5A623]' : 'bg-destructive'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -668,22 +668,22 @@ const Dashboard = () => {
                 </div>
               )}
 
-              {/* Service Installation Alert Banner if pending — Amber fill + dark Ink text per Brand Guide */}
+              {/* Service Installation Alert Banner if pending — Amber fill + dark Ink text */}
               {(data?.pendingInstallationsCount || 0) > 0 && (
-                <div className="mt-2.5 p-2.5 rounded-lg bg-[#F5A623] border border-[#F5A623] text-[#10231E] flex items-start gap-2.5">
-                  <div className="p-1.5 rounded-md bg-[#10231E]/10 text-[#10231E] shrink-0">
+                <div className="mt-2.5 p-2.5 rounded-lg bg-[#F5A623] border border-[#F5A623] text-[#0F172A] flex items-start gap-2.5">
+                  <div className="p-1.5 rounded-md bg-[#0F172A]/10 text-[#0F172A] shrink-0">
                     <Wrench className="h-3.5 w-3.5" />
                   </div>
                   <div className="flex-1 text-xs">
-                    <div className="font-bold text-[#10231E]">
+                    <div className="font-bold text-[#0F172A]">
                       {data?.pendingInstallationsCount} Pending Installation{data?.pendingInstallationsCount === 1 ? '' : 's'}
                     </div>
-                    <div className="text-[#10231E]/85 mt-0.5 leading-snug">
+                    <div className="text-[#0F172A]/85 mt-0.5 leading-snug">
                       Technician appointments requiring scheduling or sign-off.
                     </div>
                     <Link
                       to="/expenses"
-                      className="inline-flex items-center gap-1 font-bold text-[#10231E] underline-offset-2 hover:underline mt-1"
+                      className="inline-flex items-center gap-1 font-bold text-[#0F172A] underline-offset-2 hover:underline mt-1"
                     >
                       View queue <ArrowRight className="h-3 w-3" />
                     </Link>
@@ -756,7 +756,7 @@ const Dashboard = () => {
                           <span className={`inline-block font-semibold text-[11px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
                             item.quantity <= 0
                               ? 'bg-destructive/15 text-destructive'
-                              : 'bg-[#F5A623] text-[#10231E]'
+                              : 'bg-[#F5A623] text-[#0F172A]'
                           }`}>
                             {item.quantity <= 0 ? 'Out of stock' : `${item.quantity} left`}
                           </span>
