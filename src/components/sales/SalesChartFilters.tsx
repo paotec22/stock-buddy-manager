@@ -5,7 +5,7 @@ import { Calendar, MapPin, BarChart3, TrendingUp, PieChart } from "lucide-react"
 export interface ChartFilters {
   chartType: 'bar' | 'line' | 'pie';
   timePeriod: 'month' | 'quarter' | 'year' | 'all';
-  location: 'all' | 'Raja' | 'Cement';
+  location: string;
 }
 
 interface SalesChartFiltersProps {

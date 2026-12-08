@@ -32,6 +32,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
 import { downloadCsvFile } from "@/utils/csvExport";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
+import { safeParseDate } from "@/utils/dateParsing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -143,29 +145,39 @@ export default function Customers() {
     enabled: !!session,
   });
 
-  // 2. Fetch Sales Statistics by Customer
+  // 2. Fetch Sales Statistics by Customer (paginated across >1000 rows)
   const { data: salesStats = {} } = useQuery({
     queryKey: ["customers", "sales-aggregates"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sales")
-        .select("id, customer_id, total_amount, amount_paid, payment_status, sale_date")
-        .not("customer_id", "is", null);
-      if (error) {
+      let data: any[] = [];
+      try {
+        data = await fetchAllPaginatedRows<any>((from, to) =>
+          supabase
+            .from("sales")
+            .select("id, customer_id, total_amount, amount_paid, payment_status, sale_date")
+            .not("customer_id", "is", null)
+            .order("id", { ascending: true })
+            .range(from, to)
+        );
+      } catch (error) {
         console.warn("Sales query for customers:", error);
         return {};
       }
       const map: Record<string, { orders: number; spent: number; paid: number; outstanding: number; lastDate: string }> = {};
-      (data ?? []).forEach((s: any) => {
+      data.forEach((s: any) => {
         const id = s.customer_id as string;
         if (!map[id]) {
           map[id] = { orders: 0, spent: 0, paid: 0, outstanding: 0, lastDate: s.sale_date };
         }
         map[id].orders += 1;
         map[id].spent += Number(s.total_amount) || 0;
-        map[id].paid += Number(s.amount_paid) || 0;
+        map[id].paid += s.payment_status === "paid"
+          ? Number(s.total_amount) || 0
+          : Number(s.amount_paid) || 0;
         map[id].outstanding = Math.max(0, map[id].spent - map[id].paid);
-        if (s.sale_date && s.sale_date > map[id].lastDate) {
+        const curTime = safeParseDate(s.sale_date)?.getTime() ?? 0;
+        const lastTime = safeParseDate(map[id].lastDate)?.getTime() ?? 0;
+        if (curTime > lastTime) {
           map[id].lastDate = s.sale_date;
         }
       });

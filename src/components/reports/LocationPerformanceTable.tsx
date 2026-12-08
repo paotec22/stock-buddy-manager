@@ -14,6 +14,7 @@ import { formatCurrency } from "@/utils/formatters";
 import { MapPin, TrendingUp, Trophy } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
 
 interface LocationSales {
   location: string;
@@ -28,27 +29,27 @@ export function LocationPerformanceTable({ searchTerm = "" }: LocationPerformanc
   const { data: locationSales, isLoading } = useQuery({
     queryKey: ['location-sales'],
     queryFn: async () => {
-      const { data: salesData, error: salesError } = await supabase
-        .from('sales')
-        .select(`
-          total_amount,
-          item_id,
-          notes
-        `);
-
-      if (salesError) {
-        console.error('Error fetching sales:', salesError);
-        throw salesError;
-      }
-
-      const { data: inventoryData, error: inventoryError } = await supabase
-        .from('inventory list')
-        .select('id, location');
-
-      if (inventoryError) {
-        console.error('Error fetching inventory:', inventoryError);
-        throw inventoryError;
-      }
+      const [salesData, inventoryData] = await Promise.all([
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase
+            .from('sales')
+            .select(`
+              id,
+              total_amount,
+              item_id,
+              notes
+            `)
+            .order('id', { ascending: true })
+            .range(from, to)
+        ),
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase
+            .from('inventory list')
+            .select('id, location')
+            .order('id', { ascending: true })
+            .range(from, to)
+        ),
+      ]);
 
       const locationMap = new Map(
         inventoryData.map((item) => [item.id, item.location])

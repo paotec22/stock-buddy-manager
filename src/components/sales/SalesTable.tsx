@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { safeParseDate } from "@/utils/dateParsing";
+import { safeParseDate, toSafeSaleDateISO } from "@/utils/dateParsing";
 
 interface SalesTableProps {
   sales: Sale[];
@@ -103,6 +103,9 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
           break;
       }
       
+      if (comparison === 0) {
+        comparison = String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+      }
       return sortDirection === 'asc' ? comparison : -comparison;
     });
   }, [sales, sortField, sortDirection]);
@@ -111,7 +114,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
     try {
       const { error } = await supabase
         .from('sales')
-        .update({ sale_date: newDate.toISOString() })
+        .update({ sale_date: toSafeSaleDateISO(newDate) })
         .eq('id', saleId);
 
       if (error) throw error;

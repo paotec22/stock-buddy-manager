@@ -17,6 +17,7 @@ import {
   resolveSaleItemDisplay,
 } from "@/utils/salesItemResolver";
 import { safeParseDate } from "@/utils/dateParsing";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
 
 export type DashboardTimeRange = 'today' | '7d' | '30d' | 'month' | 'all';
 
@@ -154,46 +155,61 @@ export const useDashboardData = (filters: DashboardMetricsFilter = { timeRange: 
       const earliestNeededDate =
         prevStartDate.getTime() < thirtyDaysAgo.getTime() ? prevStartDate : thirtyDaysAgo;
 
-      let salesQuery = supabase
-        .from('sales')
-        .select(`
-          id,
-          total_amount,
-          sale_price,
-          quantity,
-          actual_purchase_price,
-          sale_date,
-          payment_status,
-          amount_paid,
-          notes,
-          item_id,
-          "inventory list" (
-            "Item Description",
-            location
-          )
-        `)
-        .order('sale_date', { ascending: false });
+      const fetchDashboardSales = () =>
+        fetchAllPaginatedRows<any>((from, to) => {
+          let query = supabase
+            .from('sales')
+            .select(`
+              id,
+              total_amount,
+              sale_price,
+              quantity,
+              actual_purchase_price,
+              sale_date,
+              payment_status,
+              amount_paid,
+              notes,
+              item_id,
+              "inventory list" (
+                "Item Description",
+                location
+              )
+            `)
+            .order('sale_date', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, to);
 
-      let expensesQuery = supabase
-        .from('expenses')
-        .select('id, amount, category, description, expense_date, location')
-        .order('expense_date', { ascending: false });
+          if (timeRange !== 'all') {
+            query = query.gte('sale_date', earliestNeededDate.toISOString());
+          }
+          return query;
+        });
 
-      if (timeRange !== 'all') {
-        salesQuery = salesQuery.gte('sale_date', earliestNeededDate.toISOString());
-        expensesQuery = expensesQuery.gte('expense_date', format(prevStartDate, 'yyyy-MM-dd'));
-      }
+      const fetchDashboardExpenses = () =>
+        fetchAllPaginatedRows<any>((from, to) => {
+          let query = supabase
+            .from('expenses')
+            .select('id, amount, category, description, expense_date, location')
+            .order('expense_date', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, to);
+
+          if (timeRange !== 'all') {
+            query = query.gte('expense_date', format(prevStartDate, 'yyyy-MM-dd'));
+          }
+          return query;
+        });
 
       // Parallel execution of all database queries for ultra-low latency & maximum speed
       const [
-        { data: rawSales, error: salesError },
-        { data: rawExpenses, error: expensesError },
+        rawSales,
+        rawExpenses,
         { data: rawInventory, error: inventoryError },
         { data: rawInvoices, error: invoicesError },
         { data: pendingInstallations, error: installationsError }
       ] = await Promise.all([
-        salesQuery,
-        expensesQuery,
+        fetchDashboardSales(),
+        fetchDashboardExpenses(),
         supabase
           .from('inventory list')
           .select('id, "Item Description", location, Price, Quantity, Total'),
@@ -208,8 +224,6 @@ export const useDashboardData = (filters: DashboardMetricsFilter = { timeRange: 
           .eq('status', 'Not installed')
       ]);
 
-      if (salesError) throw salesError;
-      if (expensesError) throw expensesError;
       if (inventoryError) throw inventoryError;
       if (invoicesError) throw invoicesError;
       if (installationsError) throw installationsError;

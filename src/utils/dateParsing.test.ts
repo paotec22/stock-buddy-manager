@@ -26,12 +26,18 @@ describe("safeParseDate utility", () => {
     expect(parsed?.getDate()).toBe(25);
   });
 
-  it("should parse British/European DD/MM/YYYY strings", () => {
+  it("should parse British/European DD/MM/YYYY strings without month/day swapping", () => {
     const parsed = safeParseDate("18/09/2023");
     expect(parsed).not.toBeNull();
     expect(parsed?.getFullYear()).toBe(2023);
     expect(parsed?.getMonth()).toBe(8); // Sept
     expect(parsed?.getDate()).toBe(18);
+
+    const ambiguousDmy = safeParseDate("05/11/2024");
+    expect(ambiguousDmy).not.toBeNull();
+    expect(ambiguousDmy?.getFullYear()).toBe(2024);
+    expect(ambiguousDmy?.getMonth()).toBe(10); // Nov
+    expect(ambiguousDmy?.getDate()).toBe(5);
   });
 
   it("should parse YYYY/MM/DD strings", () => {

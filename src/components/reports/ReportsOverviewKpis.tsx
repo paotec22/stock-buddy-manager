@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/formatters";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -21,57 +22,72 @@ interface ReportsOverviewKpisProps {
 export function ReportsOverviewKpis({ dateFrom, dateTo }: ReportsOverviewKpisProps) {
   const [showValues, setShowValues] = useState(true);
 
-  // 1. Fetch Expenses Sum
+  // 1. Fetch Expenses Sum (paginated across >1000 rows)
   const { data: expensesData } = useQuery({
     queryKey: ['kpi-expenses', dateFrom, dateTo],
     queryFn: async () => {
-      let query = supabase.from('expenses').select('amount, expense_date');
-      if (dateFrom) query = query.gte('expense_date', dateFrom.toISOString());
-      if (dateTo) {
-        const end = new Date(dateTo);
-        end.setHours(23, 59, 59, 999);
-        query = query.lte('expense_date', end.toISOString());
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      const total = (data || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      return { total, count: data?.length || 0 };
+      const data = await fetchAllPaginatedRows<any>((from, to) => {
+        let query = supabase
+          .from('expenses')
+          .select('id, amount, expense_date')
+          .order('id', { ascending: true })
+          .range(from, to);
+        if (dateFrom) query = query.gte('expense_date', dateFrom.toISOString());
+        if (dateTo) {
+          const end = new Date(dateTo);
+          end.setHours(23, 59, 59, 999);
+          query = query.lte('expense_date', end.toISOString());
+        }
+        return query;
+      });
+      const total = data.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      return { total, count: data.length };
     },
   });
 
-  // 2. Fetch Installations Sum
+  // 2. Fetch Installations Sum (paginated across >1000 rows)
   const { data: installationsData } = useQuery({
     queryKey: ['kpi-installations', dateFrom, dateTo],
     queryFn: async () => {
-      let query = supabase.from('installations').select('amount, installation_date');
-      if (dateFrom) query = query.gte('installation_date', dateFrom.toISOString());
-      if (dateTo) {
-        const end = new Date(dateTo);
-        end.setHours(23, 59, 59, 999);
-        query = query.lte('installation_date', end.toISOString());
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      const total = (data || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-      return { total, count: data?.length || 0 };
+      const data = await fetchAllPaginatedRows<any>((from, to) => {
+        let query = supabase
+          .from('installations')
+          .select('id, amount, installation_date')
+          .order('id', { ascending: true })
+          .range(from, to);
+        if (dateFrom) query = query.gte('installation_date', dateFrom.toISOString());
+        if (dateTo) {
+          const end = new Date(dateTo);
+          end.setHours(23, 59, 59, 999);
+          query = query.lte('installation_date', end.toISOString());
+        }
+        return query;
+      });
+      const total = data.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      return { total, count: data.length };
     },
   });
 
-  // 3. Fetch Sales Sum
+  // 3. Fetch Sales Sum (paginated across >1000 rows)
   const { data: salesData } = useQuery({
     queryKey: ['kpi-sales', dateFrom, dateTo],
     queryFn: async () => {
-      let query = supabase.from('sales').select('total_amount, sale_date');
-      if (dateFrom) query = query.gte('sale_date', dateFrom.toISOString());
-      if (dateTo) {
-        const end = new Date(dateTo);
-        end.setHours(23, 59, 59, 999);
-        query = query.lte('sale_date', end.toISOString());
-      }
-      const { data, error } = await query;
-      if (error) throw error;
-      const total = (data || []).reduce((sum, item) => sum + (Number(item.total_amount) || 0), 0);
-      return { total, count: data?.length || 0 };
+      const data = await fetchAllPaginatedRows<any>((from, to) => {
+        let query = supabase
+          .from('sales')
+          .select('id, total_amount, sale_date')
+          .order('id', { ascending: true })
+          .range(from, to);
+        if (dateFrom) query = query.gte('sale_date', dateFrom.toISOString());
+        if (dateTo) {
+          const end = new Date(dateTo);
+          end.setHours(23, 59, 59, 999);
+          query = query.lte('sale_date', end.toISOString());
+        }
+        return query;
+      });
+      const total = data.reduce((sum, item) => sum + (Number(item.total_amount) || 0), 0);
+      return { total, count: data.length };
     },
   });
 

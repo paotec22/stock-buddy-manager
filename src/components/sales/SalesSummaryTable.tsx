@@ -142,11 +142,15 @@ export function SalesSummaryTable({
         .sort((a, b) => a.localeCompare(b)),
     ];
 
-    // Guarantee that recent years (currentYear, currentYear - 1, currentYear - 2) are always represented
-    // even if the active filters currently have 0 sales in that year, alongside any historical years found
-    saleYearsSet.add(currentYear);
-    saleYearsSet.add(currentYear - 1);
-    saleYearsSet.add(currentYear - 2);
+    // Guarantee that recent years (currentYear, currentYear - 1, currentYear - 2) are represented
+    // in the unfiltered view, while filtered views only render years with matching records (or currentYear if none).
+    if (!hasActiveFilters || dataScope !== "filtered") {
+      saleYearsSet.add(currentYear);
+      saleYearsSet.add(currentYear - 1);
+      saleYearsSet.add(currentYear - 2);
+    } else if (saleYearsSet.size === 0) {
+      saleYearsSet.add(currentYear);
+    }
 
     const sortedYears = Array.from(saleYearsSet).sort((a, b) => b - a);
 
@@ -255,7 +259,7 @@ export function SalesSummaryTable({
       allYearsTotalAmount: crossYearTotal,
       allYearsOrderCount: crossYearOrders,
     };
-  }, [activeSales, currentYear, currentMonthIndex, monthOrder]);
+  }, [activeSales, currentYear, currentMonthIndex, monthOrder, hasActiveFilters, dataScope]);
 
   const visibleYearGroups = useMemo(() => {
     if (selectedYear === "all") return yearGroups;

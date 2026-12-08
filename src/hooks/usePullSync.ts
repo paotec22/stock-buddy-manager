@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import { putMany, getAll, getMeta, setMeta, STORES, clearStore } from '@/lib/indexedDB';
 import { toast } from 'sonner';
+import { fetchAllPaginatedRows } from '@/utils/supabasePagination';
 
 export interface PullSyncResult {
   success: boolean;
@@ -46,18 +47,17 @@ export function usePullSync() {
     }
   }, []);
 
-  // Pull sales data from server
+  // Pull sales data from server (paginated across >1000 rows)
   const pullSales = useCallback(async (): Promise<number> => {
     try {
-      const { data, error } = await supabase
-        .from('sales')
-        .select('*, inventory_item:item_id("Item Description", location)')
-        .order('sale_date', { ascending: false });
-
-      if (error) {
-        console.error('Failed to pull sales:', error);
-        throw error;
-      }
+      const data = await fetchAllPaginatedRows<any>((from, to) =>
+        supabase
+          .from('sales')
+          .select('*, inventory_item:item_id("Item Description", location)')
+          .order('sale_date', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to)
+      );
 
       if (data && data.length > 0) {
         await clearStore(STORES.SALES);

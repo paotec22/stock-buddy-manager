@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Eye, EyeOff, TrendingUp } from "lucide-react";
 import { useState } from "react";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
 
 export function TotalSalesSummary() {
   const currentYear = new Date().getFullYear();
@@ -11,30 +12,24 @@ export function TotalSalesSummary() {
   const { data: totalSales, isLoading, error } = useQuery({
     queryKey: ['totalSales', currentYear],
     queryFn: async () => {
-      console.log(`Fetching total sales data for year ${currentYear}...`);
-      const startDate = `${currentYear}-01-01`;
-      const endDate = `${currentYear}-12-31`;
+      const startDate = `${currentYear}-01-01T00:00:00.000Z`;
+      const nextYearStart = `${currentYear + 1}-01-01T00:00:00.000Z`;
 
-      const { data, error } = await supabase
-        .from('sales')
-        .select('total_amount, sale_date')
-        .gte('sale_date', startDate)
-        .lte('sale_date', endDate);
-      
-      if (error) {
-        console.error('Error fetching total sales:', error);
-        throw error;
-      }
+      const data = await fetchAllPaginatedRows<any>((from, to) =>
+        supabase
+          .from('sales')
+          .select('id, total_amount, sale_date')
+          .gte('sale_date', startDate)
+          .lt('sale_date', nextYearStart)
+          .order('id', { ascending: true })
+          .range(from, to)
+      );
 
       if (!data || data.length === 0) {
-        console.log('No sales data found for current year');
         return { totalAmount: 0, year: currentYear };
       }
 
-      // Calculate total for the current year
-      const totalAmount = data.reduce((sum, sale) => sum + Number(sale.total_amount), 0);
-      console.log(`Total sales for ${currentYear}: ${totalAmount}`);
-
+      const totalAmount = data.reduce((sum, sale) => sum + Number(sale.total_amount || 0), 0);
       return { totalAmount, year: currentYear };
     }
   });

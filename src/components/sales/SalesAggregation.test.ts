@@ -105,4 +105,23 @@ describe("Sales Aggregation & Multi-Year Metrics (Demo Data)", () => {
     expect(branchTotals["Abuja"]).toBeUndefined();
     expect(branchTotals["Port Harcourt"]).toBeUndefined();
   });
+
+  it("groups mixed 2024 date formats (ISO, SQL datetime, DD/MM/YYYY) into yyyy-MM buckets safely", () => {
+    const legacy2024Sales = [
+      { id: "a", sale_date: "2024-03-10", total_amount: 100000 },
+      { id: "b", sale_date: "2024-03-18 14:20:00", total_amount: 50000 },
+      { id: "c", sale_date: "05/11/2024", total_amount: 250000 },
+    ];
+
+    const byMonth: Record<string, number> = {};
+    for (const s of legacy2024Sales) {
+      const parsed = safeParseDate(s.sale_date);
+      expect(parsed).not.toBeNull();
+      const key = `${parsed!.getFullYear()}-${String(parsed!.getMonth() + 1).padStart(2, "0")}`;
+      byMonth[key] = (byMonth[key] || 0) + s.total_amount;
+    }
+
+    expect(byMonth["2024-03"]).toBe(150000);
+    expect(byMonth["2024-11"]).toBe(250000);
+  });
 });

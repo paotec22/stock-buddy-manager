@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
-import { format, parseISO, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, endOfYear } from 'date-fns';
+import { format, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, endOfYear } from 'date-fns';
 import { SalesChartFilters, ChartFilters } from "./SalesChartFilters";
 import { formatCurrency } from "@/utils/formatters";
 import { TrendingUp, TrendingDown, DollarSign, Calendar } from "lucide-react";
@@ -77,22 +77,27 @@ export function SalesGraphicalView({ sales, filters, onFiltersChange }: SalesGra
     } else {
       // For bar/line charts, group by month
       const monthlySales = filteredSales.reduce((acc: { [key: string]: { [location: string]: number } }, sale) => {
-        const monthKey = format(parseISO(sale.sale_date), 'yyyy-MM');
+        const parsedDate = safeParseDate(sale.sale_date);
+        if (!parsedDate) return acc;
+        const monthKey = format(parsedDate, 'yyyy-MM');
         const location = sale.location || 'Unknown';
         
         if (!acc[monthKey]) acc[monthKey] = {};
-        acc[monthKey][location] = (acc[monthKey][location] || 0) + sale.total_amount;
+        acc[monthKey][location] = (acc[monthKey][location] || 0) + Number(sale.total_amount || 0);
         return acc;
       }, {});
 
       return Object.entries(monthlySales)
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([monthKey, locationData]) => ({
-          month: format(parseISO(monthKey + '-01'), 'MMM yyyy'),
-          monthKey,
-          ...locationData,
-          total: Object.values(locationData).reduce((sum, val) => sum + val, 0)
-        }));
+        .map(([monthKey, locationData]) => {
+          const monthDate = safeParseDate(`${monthKey}-01`);
+          return {
+            month: monthDate ? format(monthDate, 'MMM yyyy') : monthKey,
+            monthKey,
+            ...locationData,
+            total: Object.values(locationData).reduce((sum, val) => sum + val, 0)
+          };
+        });
     }
   };
 

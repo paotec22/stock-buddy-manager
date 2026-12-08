@@ -25,6 +25,8 @@ import {
 } from "lucide-react";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
 import { downloadCsvFile, downloadJsonFile } from "@/utils/csvExport";
+import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
+import { safeParseDate } from "@/utils/dateParsing";
 
 interface QuickExportHubModalProps {
   open: boolean;
@@ -80,26 +82,28 @@ export function QuickExportHubModal({
   const handleExportSales = async () => {
     setDownloadingType("sales");
     try {
-      const { data, error } = await supabase
-        .from("sales")
-        .select(`
-          id,
-          sale_date,
-          quantity,
-          sale_price,
-          total_amount,
-          payment_status,
-          amount_paid,
-          notes,
-          "inventory list" (
-            "Item Description",
-            location
-          )
-        `)
-        .order("sale_date", { ascending: false });
+      const sales = await fetchAllPaginatedRows<any>((from, to) =>
+        supabase
+          .from("sales")
+          .select(`
+            id,
+            sale_date,
+            quantity,
+            sale_price,
+            total_amount,
+            payment_status,
+            amount_paid,
+            notes,
+            "inventory list" (
+              "Item Description",
+              location
+            )
+          `)
+          .order("sale_date", { ascending: false })
+          .order("id", { ascending: false })
+          .range(from, to)
+      );
 
-      if (error) throw error;
-      const sales = data || [];
       const headers = [
         "Sale ID",
         "Date",
@@ -114,16 +118,17 @@ export function QuickExportHubModal({
       ];
       const rows = sales.map((s: any) => {
         const resolved = resolveSaleItemDisplay(s, "Item", "Default");
+        const parsedDate = safeParseDate(s.sale_date);
         return [
           s.id,
-          s.sale_date ? format(new Date(s.sale_date), "yyyy-MM-dd HH:mm") : "",
+          parsedDate ? format(parsedDate, "yyyy-MM-dd HH:mm") : (s.sale_date || ""),
           resolved.itemName,
           resolved.location,
           s.quantity || 1,
           s.sale_price || 0,
           s.total_amount || 0,
           s.payment_status || "paid",
-          s.amount_paid || s.total_amount || 0,
+          s.amount_paid ?? s.total_amount ?? 0,
           resolved.notes || "",
         ];
       });
@@ -202,11 +207,19 @@ export function QuickExportHubModal({
   const handleExportFullJsonBackup = async () => {
     setDownloadingType("json_backup");
     try {
-      const [invRes, salesRes, expRes, invcRes] = await Promise.all([
-        supabase.from("inventory list").select("*"),
-        supabase.from("sales").select("*"),
-        supabase.from("expenses").select("*"),
-        supabase.from("invoices").select("*"),
+      const [inventory, sales, expenses, invoices] = await Promise.all([
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase.from("inventory list").select("*").order("id", { ascending: true }).range(from, to)
+        ),
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase.from("sales").select("*").order("id", { ascending: true }).range(from, to)
+        ),
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase.from("expenses").select("*").order("id", { ascending: true }).range(from, to)
+        ),
+        fetchAllPaginatedRows<any>((from, to) =>
+          supabase.from("invoices").select("*").order("id", { ascending: true }).range(from, to)
+        ),
       ]);
 
       const backup = {
@@ -214,10 +227,10 @@ export function QuickExportHubModal({
         currency: currencySymbol,
         system: "SI Manager World-Class Store Suite",
         data: {
-          inventory: invRes.data || [],
-          sales: salesRes.data || [],
-          expenses: expRes.data || [],
-          invoices: invcRes.data || [],
+          inventory,
+          sales,
+          expenses,
+          invoices,
         },
       };
 

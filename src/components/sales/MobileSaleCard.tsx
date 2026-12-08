@@ -10,6 +10,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { PaymentStatusBadge } from "./PaymentStatusBadge";
 import { Sale } from "./types";
+import { safeParseDate } from "@/utils/dateParsing";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,26 +93,33 @@ export function MobileSaleCard({
             </div>
             <div className="flex items-center gap-1 text-sm text-muted-foreground mt-1">
               <CalendarIcon className="h-3 w-3" />
-              {canEditDates && onDateUpdate ? (
-                <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                  <PopoverTrigger asChild>
-                    <button className="hover:text-foreground underline-offset-2 hover:underline transition-colors">
-                      {format(new Date(sale.sale_date), "MMM dd, yyyy")}
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={new Date(sale.sale_date)}
-                      onSelect={handleDateSelect}
-                      initialFocus
-                      className="pointer-events-auto"
-                    />
-                  </PopoverContent>
-                </Popover>
-              ) : (
-                <span>{format(new Date(sale.sale_date), "MMM dd, yyyy")}</span>
-              )}
+              {(() => {
+                const parsedSaleDate = safeParseDate(sale.sale_date);
+                const formattedLabel = parsedSaleDate
+                  ? format(parsedSaleDate, "MMM dd, yyyy")
+                  : (sale.sale_date || "—");
+
+                return canEditDates && onDateUpdate ? (
+                  <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                    <PopoverTrigger asChild>
+                      <button className="hover:text-foreground underline-offset-2 hover:underline transition-colors">
+                        {formattedLabel}
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={parsedSaleDate || undefined}
+                        onSelect={handleDateSelect}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  <span>{formattedLabel}</span>
+                );
+              })()}
             </div>
           </div>
           <div className="flex flex-col items-end gap-1 ml-2 shrink-0">

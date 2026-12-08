@@ -35,27 +35,8 @@ export function safeParseDate(dateInput: string | number | Date | null | undefin
     return isoParsed;
   }
 
-  // 4. Try native Date constructor
-  const nativeDate = new Date(str);
-  if (isValid(nativeDate) && !isNaN(nativeDate.getTime())) {
-    return nativeDate;
-  }
-
-  // 5. Try DD/MM/YYYY or DD-MM-YYYY format
-  const dmyMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
-  if (dmyMatch) {
-    const day = parseInt(dmyMatch[1], 10);
-    const month = parseInt(dmyMatch[2], 10) - 1;
-    const year = parseInt(dmyMatch[3], 10);
-    const hour = dmyMatch[4] ? parseInt(dmyMatch[4], 10) : 0;
-    const minute = dmyMatch[5] ? parseInt(dmyMatch[5], 10) : 0;
-    const second = dmyMatch[6] ? parseInt(dmyMatch[6], 10) : 0;
-    const d = new Date(year, month, day, hour, minute, second);
-    if (isValid(d) && !isNaN(d.getTime())) return d;
-  }
-
-  // 6. Try YYYY/MM/DD
-  const ymdMatch = str.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  // 4. Try YYYY/MM/DD or YYYY-MM-DD (before native Date fallback)
+  const ymdMatch = str.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
   if (ymdMatch) {
     const year = parseInt(ymdMatch[1], 10);
     const month = parseInt(ymdMatch[2], 10) - 1;
@@ -64,7 +45,48 @@ export function safeParseDate(dateInput: string | number | Date | null | undefin
     const minute = ymdMatch[5] ? parseInt(ymdMatch[5], 10) : 0;
     const second = ymdMatch[6] ? parseInt(ymdMatch[6], 10) : 0;
     const d = new Date(year, month, day, hour, minute, second);
-    if (isValid(d) && !isNaN(d.getTime())) return d;
+    if (
+      isValid(d) &&
+      !isNaN(d.getTime()) &&
+      d.getFullYear() === year &&
+      d.getMonth() === month &&
+      d.getDate() === day
+    ) {
+      return d;
+    }
+  }
+
+  // 5. Try DD/MM/YYYY or DD-MM-YYYY (before native Date constructor, which defaults to MM/DD/YYYY for day <= 12)
+  const dmyMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
+  if (dmyMatch) {
+    const first = parseInt(dmyMatch[1], 10);
+    const second = parseInt(dmyMatch[2], 10);
+    const year = parseInt(dmyMatch[3], 10);
+    const hour = dmyMatch[4] ? parseInt(dmyMatch[4], 10) : 0;
+    const minute = dmyMatch[5] ? parseInt(dmyMatch[5], 10) : 0;
+    const secondTime = dmyMatch[6] ? parseInt(dmyMatch[6], 10) : 0;
+
+    // Prefer DD/MM/YYYY; only treat first as month if second > 12 (explicit MM/DD/YYYY like 05/18/2024)
+    const isUsFallback = second > 12 && first >= 1 && first <= 12;
+    const day = isUsFallback ? second : first;
+    const month = (isUsFallback ? first : second) - 1;
+
+    const d = new Date(year, month, day, hour, minute, secondTime);
+    if (
+      isValid(d) &&
+      !isNaN(d.getTime()) &&
+      d.getFullYear() === year &&
+      d.getMonth() === month &&
+      d.getDate() === day
+    ) {
+      return d;
+    }
+  }
+
+  // 6. Try native Date constructor for RFC/natural date strings (e.g. "Nov 5, 2024")
+  const nativeDate = new Date(str);
+  if (isValid(nativeDate) && !isNaN(nativeDate.getTime())) {
+    return nativeDate;
   }
 
   return null;

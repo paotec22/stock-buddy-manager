@@ -23,6 +23,7 @@ import { DateRange } from "react-day-picker";
 import { startOfDay, endOfDay, isWithinInterval } from "date-fns";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
 import { safeParseDate } from "@/utils/dateParsing";
+import { dedupeRowsById } from "@/utils/supabasePagination";
 
 const SalesHeader = ({ 
   onAddSale, 
@@ -182,6 +183,7 @@ const Sales = () => {
         .from('sales')
         .select(selectCols, { count: 'exact' })
         .order('sale_date', { ascending: false })
+        .order('id', { ascending: false })
         .range(0, PAGE_SIZE - 1);
 
       if (firstError) throw firstError;
@@ -197,6 +199,7 @@ const Sales = () => {
               .from('sales')
               .select(selectCols)
               .order('sale_date', { ascending: false })
+              .order('id', { ascending: false })
               .range(from, from + PAGE_SIZE - 1)
           );
         }
@@ -210,13 +213,21 @@ const Sales = () => {
         }
       }
 
-      return allSalesRaw.map((sale: any) => {
+      const uniqueSalesRaw = dedupeRowsById(allSalesRaw);
+
+      return uniqueSalesRaw.map((sale: any) => {
         const resolved = resolveSaleItemDisplay(sale, "Unknown Item", "Unknown Location");
+        const quantity = Number(sale.quantity ?? 0);
+        const salePrice = Number(sale.sale_price ?? 0);
+        const totalAmount =
+          sale.total_amount !== null && sale.total_amount !== undefined
+            ? Number(sale.total_amount)
+            : quantity * salePrice;
         return {
           id: sale.id,
-          quantity: sale.quantity,
-          sale_price: sale.sale_price,
-          total_amount: sale.total_amount,
+          quantity,
+          sale_price: salePrice,
+          total_amount: Number.isFinite(totalAmount) ? totalAmount : quantity * salePrice,
           sale_date: sale.sale_date,
           item_name: resolved.itemName,
           location: resolved.location,
@@ -224,7 +235,7 @@ const Sales = () => {
           raw_notes: resolved.rawNotes,
           is_custom: resolved.isCustomItem,
           payment_status: sale.payment_status || 'paid',
-          amount_paid: sale.amount_paid || 0,
+          amount_paid: Number(sale.amount_paid ?? 0),
         };
       }) as Sale[];
     },

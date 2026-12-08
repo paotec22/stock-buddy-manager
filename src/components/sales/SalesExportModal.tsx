@@ -3,11 +3,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { format } from "date-fns";
+import { endOfDay, format, isWithinInterval, startOfDay } from "date-fns";
 import { CalendarIcon, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import writeXlsxFile from 'write-excel-file/browser';
 import { toast } from "sonner";
+import { safeParseDate } from "@/utils/dateParsing";
 
 interface Sale {
   id: string;
@@ -40,10 +41,14 @@ export function SalesExportModal({ open, onOpenChange, sales }: SalesExportModal
       return;
     }
 
-    // Filter sales by date range
+    const rangeStart = startOfDay(startDate);
+    const rangeEnd = endOfDay(endDate);
+
+    // Filter sales by inclusive calendar day range
     const filteredSales = sales.filter(sale => {
-      const saleDate = new Date(sale.sale_date);
-      return saleDate >= startDate && saleDate <= endDate;
+      const saleDate = safeParseDate(sale.sale_date);
+      if (!saleDate) return false;
+      return isWithinInterval(saleDate, { start: rangeStart, end: rangeEnd });
     });
 
     if (filteredSales.length === 0) {
@@ -62,15 +67,18 @@ export function SalesExportModal({ open, onOpenChange, sales }: SalesExportModal
         'Sale Date',
       ].map((value) => ({ value, fontWeight: 'bold' as const }));
 
-      const rows = filteredSales.map(sale => ([
-        { type: String, value: String(sale.id ?? '') },
-        { type: String, value: String(sale.item_name ?? '') },
-        { type: String, value: String(sale.location ?? '') },
-        { type: Number, value: Number(sale.quantity ?? 0) },
-        { type: Number, value: Number(sale.sale_price ?? 0) },
-        { type: Number, value: Number(sale.total_amount ?? 0) },
-        { type: String, value: format(new Date(sale.sale_date), 'PPP') },
-      ]));
+      const rows = filteredSales.map(sale => {
+        const parsedDate = safeParseDate(sale.sale_date);
+        return [
+          { type: String, value: String(sale.id ?? '') },
+          { type: String, value: String(sale.item_name ?? '') },
+          { type: String, value: String(sale.location ?? '') },
+          { type: Number, value: Number(sale.quantity ?? 0) },
+          { type: Number, value: Number(sale.sale_price ?? 0) },
+          { type: Number, value: Number(sale.total_amount ?? 0) },
+          { type: String, value: parsedDate ? format(parsedDate, 'PPP') : String(sale.sale_date ?? '') },
+        ];
+      });
 
       const columns = [
         { width: 15 },

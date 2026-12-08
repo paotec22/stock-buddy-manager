@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { formatCurrency } from "@/utils/formatters";
 import { downloadCsvFile } from "@/utils/csvExport";
+import { dedupeRowsById } from "@/utils/supabasePagination";
 import { currencies } from "@/components/invoice/CurrencyChanger";
 import { ProfitLoadingState } from "@/components/profit/ProfitLoadingState";
 import { ProfitFilterToolbar } from "@/components/profit/ProfitFilterToolbar";
@@ -82,6 +83,7 @@ const ProfitAnalysis = () => {
             )
           `)
           .order("sale_date", { ascending: false })
+          .order("id", { ascending: false })
           .range(from, from + pageSize - 1);
 
         if (error) {
@@ -94,7 +96,7 @@ const ProfitAnalysis = () => {
         from += pageSize;
       }
 
-      return all;
+      return dedupeRowsById(all);
     },
     enabled: !!session,
   });
