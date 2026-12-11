@@ -335,7 +335,20 @@ const CreateInvoice = () => {
               {formatCurrency(calculateTotals().total_amount, selectedCurrency)}
             </span>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={handlePrint}
+              disabled={isSubmitting}
+              className="h-11 w-11 rounded-lg"
+              aria-label={isPaidInFull ? "Print Receipt" : "Print Invoice"}
+              title={isPaidInFull ? "Print Receipt" : "Print Invoice"}
+            >
+              <Printer className="h-4 w-4" />
+            </Button>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -352,10 +365,6 @@ const CreateInvoice = () => {
                 <DropdownMenuItem onClick={handleDownload} disabled={isSubmitting}>
                   <Download className="mr-2 h-4 w-4" />
                   <span>Download PDF</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={handlePrint} disabled={isSubmitting}>
-                  <Printer className="mr-2 h-4 w-4" />
-                  <span>{isPaidInFull ? "Print Receipt" : "Print Invoice"}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleShowSavedInvoices}>
                   <History className="mr-2 h-4 w-4 text-primary" />
