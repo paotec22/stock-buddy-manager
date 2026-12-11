@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { DollarSign } from "lucide-react";
 import { formatCurrency } from "./formatters";
 
 describe("formatCurrency utility", () => {
@@ -13,7 +14,7 @@ describe("formatCurrency utility", () => {
       code: "USD",
       symbol: "$",
       name: "US Dollar",
-      rate: 1,
+      icon: DollarSign,
     });
     expect(formatted).toBe("$2,500.00");
   });

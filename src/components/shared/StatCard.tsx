@@ -58,9 +58,9 @@ export function StatCard({
           <p className="text-xs font-medium text-muted-foreground truncate">
             {label}
           </p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums truncate">
+          <div className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums truncate">
             {value}
-          </p>
+          </div>
         </div>
         {icon && (
           <div
@@ -83,11 +83,11 @@ export function StatCard({
           )}
         >
           {tone === "warning" ? (
-            <span className="inline-flex items-center rounded bg-warning px-1.5 py-0.5 text-xs font-semibold text-warning-foreground">
+            <div className="inline-flex items-center rounded bg-warning px-1.5 py-0.5 text-xs font-semibold text-warning-foreground">
               {meta}
-            </span>
+            </div>
           ) : (
-            <span className="truncate">{meta}</span>
+            <div className="truncate">{meta}</div>
           )}
         </div>
       )}

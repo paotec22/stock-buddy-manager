@@ -2,14 +2,15 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { useUserRole } from "@/hooks/useUserRole";
-import { useEffect, useState, lazy, Suspense } from "react";
+import { Component, ErrorInfo, ReactNode, useEffect, useState, lazy, Suspense } from "react";
 import { ConnectionBanner } from "@/components/ConnectionBanner";
 import { AppLayout } from "@/components/AppLayout";
 import { PageLoader } from "@/components/PageLoader";
+import { ErrorState } from "@/components/shared";
 import { initializeDB } from "@/lib/indexedDB";
 
 // Lazy-loaded non-critical overlays/tools to keep initial bundle lean
@@ -186,7 +187,57 @@ function RootLandingRoute() {
   );
 }
 
+interface RouteErrorBoundaryProps {
+  resetKey: string;
+  children: ReactNode;
+}
+
+interface RouteErrorBoundaryState {
+  hasError: boolean;
+  errorMessage: string;
+}
+
+class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBoundaryState> {
+  state: RouteErrorBoundaryState = { hasError: false, errorMessage: "" };
+
+  static getDerivedStateFromError(error: Error): RouteErrorBoundaryState {
+    return {
+      hasError: true,
+      errorMessage: error?.message || "An unexpected error occurred while rendering this page.",
+    };
+  }
+
+  componentDidUpdate(prevProps: RouteErrorBoundaryProps) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false, errorMessage: "" });
+    }
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error("Route render error:", error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center p-6">
+          <div className="max-w-md w-full">
+            <ErrorState
+              title="Page failed to load"
+              description={this.state.errorMessage}
+              onRetry={() => window.location.reload()}
+            />
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function AppRoutes() {
+  const location = useLocation();
+
   // Background prefetch high-frequency pages only after browser is idle and authenticated UI settled
   useEffect(() => {
     const prefetchKeyPages = () => {
@@ -212,31 +263,33 @@ function AppRoutes() {
   }, []);
 
   return (
-    <Suspense fallback={<PageLoader />}>
-      <Routes>
-        <Route path="/" element={<RootLandingRoute />} />
-        <Route path="/login" element={<Index />} />
-        <Route path="/dashboard" element={<AppLayout><Dashboard /></AppLayout>} />
-        <Route path="/inventory" element={<AppLayout><Inventory /></AppLayout>} />
-        <Route path="/inventory/accessories" element={<AppLayout><Accessories /></AppLayout>} />
-        <Route path="/accessories" element={<Navigate to="/inventory/accessories" replace />} />
-        <Route path="/sales" element={<AppLayout><Sales /></AppLayout>} />
-        <Route path="/reports" element={<AppLayout><Reports /></AppLayout>} />
-        <Route path="/settings" element={<AppLayout><Settings /></AppLayout>} />
-        <Route path="/expenses" element={<AppLayout><Expenses /></AppLayout>} />
-        <Route path="/create-invoice" element={<AppLayout><CreateInvoice /></AppLayout>} />
-        <Route path="/profit-analysis" element={<AppLayout><ProfitAnalysis /></AppLayout>} />
-        <Route path="/request" element={<AppLayout><Request /></AppLayout>} />
-        <Route path="/customers" element={<AppLayout><Customers /></AppLayout>} />
-        <Route path="/reconciliation" element={<AppLayout><Reconciliation /></AppLayout>} />
-        <Route path="/purchases" element={<AppLayout><Purchases /></AppLayout>} />
-        <Route path="/privacy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
-        <Route path="/catalogue" element={<AppLayout><Catalogue /></AppLayout>} />
-        <Route path="/marketing" element={<AppLayout><MarketingAgent /></AppLayout>} />
-        <Route path="/share/catalogue" element={<PublicCatalogue />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <RouteErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<RootLandingRoute />} />
+          <Route path="/login" element={<Index />} />
+          <Route path="/dashboard" element={<AppLayout><Dashboard /></AppLayout>} />
+          <Route path="/inventory" element={<AppLayout><Inventory /></AppLayout>} />
+          <Route path="/inventory/accessories" element={<AppLayout><Accessories /></AppLayout>} />
+          <Route path="/accessories" element={<Navigate to="/inventory/accessories" replace />} />
+          <Route path="/sales" element={<AppLayout><Sales /></AppLayout>} />
+          <Route path="/reports" element={<AppLayout><Reports /></AppLayout>} />
+          <Route path="/settings" element={<AppLayout><Settings /></AppLayout>} />
+          <Route path="/expenses" element={<AppLayout><Expenses /></AppLayout>} />
+          <Route path="/create-invoice" element={<AppLayout><CreateInvoice /></AppLayout>} />
+          <Route path="/profit-analysis" element={<AppLayout><ProfitAnalysis /></AppLayout>} />
+          <Route path="/request" element={<AppLayout><Request /></AppLayout>} />
+          <Route path="/customers" element={<AppLayout><Customers /></AppLayout>} />
+          <Route path="/reconciliation" element={<AppLayout><Reconciliation /></AppLayout>} />
+          <Route path="/purchases" element={<AppLayout><Purchases /></AppLayout>} />
+          <Route path="/privacy" element={<AppLayout><PrivacyPolicy /></AppLayout>} />
+          <Route path="/catalogue" element={<AppLayout><Catalogue /></AppLayout>} />
+          <Route path="/marketing" element={<AppLayout><MarketingAgent /></AppLayout>} />
+          <Route path="/share/catalogue" element={<PublicCatalogue />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </RouteErrorBoundary>
   );
 }
 

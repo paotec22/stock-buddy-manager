@@ -12,6 +12,7 @@ export interface EmptyStateProps {
   onAction?: () => void;
   secondaryActionLabel?: string;
   onSecondaryAction?: () => void;
+  children?: React.ReactNode;
   className?: string;
 }
 
@@ -23,6 +24,7 @@ export function EmptyState({
   onAction,
   secondaryActionLabel,
   onSecondaryAction,
+  children,
   className,
 }: EmptyStateProps) {
   return (
@@ -60,6 +62,7 @@ export function EmptyState({
           )}
         </div>
       )}
+      {children && <div className="mt-3">{children}</div>}
     </Card>
   );
 }

@@ -20,6 +20,7 @@ export interface PageToolbarProps {
   filters?: React.ReactNode;
   /** Secondary or advanced filters tucked into a responsive Filter Sheet */
   advancedFilters?: React.ReactNode;
+  filterTitle?: string;
   activeFilterCount?: number;
   onClearFilters?: () => void;
   /** Optional right-aligned control (e.g. grid/list toggle or column menu) */
@@ -33,6 +34,7 @@ export function PageToolbar({
   searchPlaceholder = "Search...",
   filters,
   advancedFilters,
+  filterTitle = "Filter options",
   activeFilterCount = 0,
   onClearFilters,
   rightSlot,
@@ -99,7 +101,7 @@ export function PageToolbar({
             </SheetTrigger>
             <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
               <SheetHeader>
-                <SheetTitle>Filter options</SheetTitle>
+                <SheetTitle>{filterTitle}</SheetTitle>
                 <SheetDescription>
                   Narrow down results without leaving this screen.
                 </SheetDescription>

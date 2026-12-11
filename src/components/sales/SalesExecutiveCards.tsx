@@ -74,36 +74,36 @@ export function SalesExecutiveCards({
         <StatCard
           label="Gross Revenue"
           value={showValues ? formatCurrency(totalRevenue) : "••••••••"}
-          subtitle={`${sales.length.toLocaleString()} ${sales.length === 1 ? "order" : "orders"}`}
-          icon={TrendingUp}
+          meta={`${sales.length.toLocaleString()} ${sales.length === 1 ? "order" : "orders"}`}
+          icon={<TrendingUp className="h-4 w-4" />}
           tone="brand"
         />
 
         <StatCard
           label="Units Sold"
           value={showValues ? totalQuantity.toLocaleString() : "••••"}
-          subtitle="Total physical items"
-          icon={Package}
+          meta="Total physical items"
+          icon={<Package className="h-4 w-4" />}
           tone="neutral"
         />
 
         <StatCard
           label="Receivables"
           value={showValues ? formatCurrency(totalOutstanding) : "••••••••"}
-          subtitle={
+          meta={
             unpaidCount > 0
               ? `${unpaidCount} open · Settled ${showValues ? formatCurrency(totalPaid) : "••••"}`
               : "All balances settled"
           }
-          icon={AlertCircle}
+          icon={<AlertCircle className="h-4 w-4" />}
           tone={totalOutstanding > 0 ? "warning" : "success"}
         />
 
         <StatCard
           label="Average Ticket"
           value={showValues ? formatCurrency(averageOrderValue) : "••••••••"}
-          subtitle="Revenue per order"
-          icon={Receipt}
+          meta="Revenue per order"
+          icon={<Receipt className="h-4 w-4" />}
           tone="neutral"
         />
       </StatCardGrid>

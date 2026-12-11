@@ -25,7 +25,7 @@ import { safeParseDate, toSafeSaleDateISO } from "@/utils/dateParsing";
 import {
   DataTableShell,
   useColumnVisibility,
-  type TableColumnDef,
+  type DataTableColumnDef,
 } from "@/components/shared";
 
 interface SalesTableProps {
@@ -34,14 +34,14 @@ interface SalesTableProps {
   onClearFilters?: () => void;
 }
 
-const SALES_COLUMNS: TableColumnDef[] = [
-  { id: "sale_date", label: "Date", alwaysVisible: true },
-  { id: "item_name", label: "Item", alwaysVisible: true },
+const SALES_COLUMNS: DataTableColumnDef[] = [
+  { id: "sale_date", label: "Date", locked: true },
+  { id: "item_name", label: "Item", locked: true },
   { id: "location", label: "Branch", defaultVisible: false },
-  { id: "quantity", label: "Qty", alwaysVisible: true },
+  { id: "quantity", label: "Qty", locked: true },
   { id: "sale_price", label: "Unit Price", defaultVisible: false },
-  { id: "total_amount", label: "Total", alwaysVisible: true },
-  { id: "payment_status", label: "Status", alwaysVisible: true },
+  { id: "total_amount", label: "Total", locked: true },
+  { id: "payment_status", label: "Status", locked: true },
   { id: "notes", label: "Notes", defaultVisible: false },
 ];
 
@@ -55,7 +55,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
 
-  const [visibleColumns, toggleColumn] = useColumnVisibility(
+  const { visibleMap: visibleColumns, toggleColumn } = useColumnVisibility(
     "si_sales_visible_columns",
     SALES_COLUMNS
   );
@@ -350,7 +350,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
     <>
       <DataTableShell
         title="Transactions Ledger"
-        count={sortedSales.length}
+        summary={`${sortedSales.length.toLocaleString()} records`}
         columns={SALES_COLUMNS}
         visibleColumns={visibleColumns}
         onToggleColumn={toggleColumn}

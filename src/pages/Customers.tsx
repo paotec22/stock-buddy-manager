@@ -91,7 +91,7 @@ import {
   EmptyState,
   LoadingState,
   useColumnVisibility,
-  type TableColumnDef,
+  type DataTableColumnDef,
 } from "@/components/shared";
 
 export interface Customer {
@@ -132,13 +132,13 @@ const emptyForm = {
   notes: "",
 };
 
-const CUSTOMER_COLUMNS: TableColumnDef[] = [
-  { id: "customer", label: "Customer", alwaysVisible: true },
-  { id: "contact", label: "Contact", alwaysVisible: true },
+const CUSTOMER_COLUMNS: DataTableColumnDef[] = [
+  { id: "customer", label: "Customer", locked: true },
+  { id: "contact", label: "Contact", locked: true },
   { id: "address", label: "Address", defaultVisible: false },
   { id: "orders", label: "Orders", defaultVisible: false },
-  { id: "total_spent", label: "Total Spent", alwaysVisible: true },
-  { id: "outstanding", label: "Outstanding", alwaysVisible: true },
+  { id: "total_spent", label: "Total Spent", locked: true },
+  { id: "outstanding", label: "Outstanding", locked: true },
 ];
 
 export default function Customers() {
@@ -159,7 +159,7 @@ export default function Customers() {
   const [debtTargetCustomer, setDebtTargetCustomer] = useState<Customer | null>(null);
   const [debtTargetStats, setDebtTargetStats] = useState<CustomerStats | null>(null);
 
-  const [visibleColumns, toggleColumn] = useColumnVisibility(
+  const { visibleMap: visibleColumns, toggleColumn } = useColumnVisibility(
     "si_customers_visible_columns",
     CUSTOMER_COLUMNS
   );
@@ -602,19 +602,19 @@ export default function Customers() {
           description="Manage client profiles, inspect sales and invoice history, and settle receivables."
           primaryAction={{
             label: "Add Client",
-            icon: Plus,
+            icon: <Plus className="h-4 w-4" />,
             onClick: openAdd,
           }}
           secondaryActions={[
             {
               label: syncing ? "Syncing from Invoices..." : "Sync from Invoices",
-              icon: RefreshCw,
+              icon: <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />,
               onClick: handleSyncFromInvoices,
               disabled: syncing,
             },
             {
               label: "Export Customers CSV",
-              icon: Download,
+              icon: <Download className="h-4 w-4" />,
               onClick: exportCSV,
             },
           ]}
@@ -625,29 +625,29 @@ export default function Customers() {
           <StatCard
             label="Total Clients"
             value={totalStats.totalCustomers.toLocaleString()}
-            subtitle="Registered profiles"
-            icon={Users}
+            meta="Registered profiles"
+            icon={<Users className="h-4 w-4" />}
             tone="brand"
           />
           <StatCard
             label="Active Buyers"
             value={totalStats.withOrdersCount.toLocaleString()}
-            subtitle="With orders or invoices"
-            icon={UserCheck}
+            meta="With orders or invoices"
+            icon={<UserCheck className="h-4 w-4" />}
             tone="success"
           />
           <StatCard
             label="Total Revenue"
             value={`₦${totalStats.totalRevenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
-            subtitle="Lifetime client spend"
-            icon={TrendingUp}
+            meta="Lifetime client spend"
+            icon={<TrendingUp className="h-4 w-4" />}
             tone="neutral"
           />
           <StatCard
             label="Outstanding Debt"
             value={`₦${totalStats.totalOutstanding.toLocaleString(undefined, { maximumFractionDigits: 0 })}`}
-            subtitle={debtCount > 0 ? `${debtCount} clients with balance` : "All balances settled"}
-            icon={DollarSign}
+            meta={debtCount > 0 ? `${debtCount} clients with balance` : "All balances settled"}
+            icon={<DollarSign className="h-4 w-4" />}
             tone={totalStats.totalOutstanding > 0 ? "warning" : "neutral"}
           />
         </StatCardGrid>
@@ -763,10 +763,10 @@ export default function Customers() {
 
         {/* Content Area */}
         {customersLoading ? (
-          <LoadingState message="Loading customer directory..." />
+          <LoadingState label="Loading customer directory..." />
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={Users}
+            icon={<Users className="h-5 w-5" />}
             title={
               customers.length === 0 ? "No customer profiles yet" : "No matching clients found"
             }
@@ -775,19 +775,13 @@ export default function Customers() {
                 ? "Build your client directory to link sales orders, issue invoices, and track receivables."
                 : `No customer records matched "${search || activeFilter}". Clear filters to see everyone.`
             }
-            action={
+            actionLabel={customers.length === 0 ? "Add First Customer" : "Clear Filters"}
+            onAction={
               customers.length === 0
-                ? {
-                    label: "Add First Customer",
-                    icon: Plus,
-                    onClick: openAdd,
-                  }
-                : {
-                    label: "Clear Filters",
-                    onClick: () => {
-                      setSearch("");
-                      setActiveFilter("all");
-                    },
+                ? openAdd
+                : () => {
+                    setSearch("");
+                    setActiveFilter("all");
                   }
             }
           >
@@ -962,7 +956,7 @@ export default function Customers() {
         ) : (
           <DataTableShell
             title="Clients"
-            count={filtered.length}
+            summary={`${filtered.length.toLocaleString()} clients`}
             columns={CUSTOMER_COLUMNS}
             visibleColumns={visibleColumns}
             onToggleColumn={toggleColumn}
@@ -1370,7 +1364,7 @@ export default function Customers() {
 
                   <TabsContent value="sales" className="pt-3">
                     {selectedSalesLoading ? (
-                      <LoadingState message="Loading sales transactions..." />
+                      <LoadingState label="Loading sales transactions..." />
                     ) : selectedSales.length === 0 ? (
                       <div className="py-8 text-center text-xs text-muted-foreground border border-dashed border-border rounded-xl">
                         No sales transactions linked directly to this customer ID yet.

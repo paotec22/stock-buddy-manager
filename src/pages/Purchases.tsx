@@ -54,7 +54,7 @@ import {
   DataTableShell,
   EmptyState,
   useColumnVisibility,
-  type TableColumnDef,
+  type DataTableColumnDef,
 } from "@/components/shared";
 
 export interface StockPurchaseRecord {
@@ -123,16 +123,16 @@ const DEFAULT_PURCHASES: StockPurchaseRecord[] = [
   },
 ];
 
-const PURCHASE_COLUMNS: TableColumnDef[] = [
-  { id: "date", label: "Date", alwaysVisible: true },
-  { id: "vendor", label: "Vendor", alwaysVisible: true },
-  { id: "item", label: "Item", alwaysVisible: true },
+const PURCHASE_COLUMNS: DataTableColumnDef[] = [
+  { id: "date", label: "Date", locked: true },
+  { id: "vendor", label: "Vendor", locked: true },
+  { id: "item", label: "Item", locked: true },
   { id: "location", label: "Location", defaultVisible: false },
   { id: "unit_cost", label: "Unit Cost", defaultVisible: false },
-  { id: "qty", label: "Qty", alwaysVisible: true },
-  { id: "total_cost", label: "Total Spend", alwaysVisible: true },
+  { id: "qty", label: "Qty", locked: true },
+  { id: "total_cost", label: "Total Spend", locked: true },
   { id: "retail_price", label: "Retail Price", defaultVisible: false },
-  { id: "margin", label: "Margin", alwaysVisible: true },
+  { id: "margin", label: "Margin", locked: true },
   { id: "ref_account", label: "Ref & Account", defaultVisible: false },
 ];
 
@@ -144,7 +144,7 @@ export default function Purchases() {
   const [selectedVendorFilter, setSelectedVendorFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("history");
 
-  const [visibleColumns, toggleColumn] = useColumnVisibility(
+  const { visibleMap: visibleColumns, toggleColumn } = useColumnVisibility(
     "si_purchases_visible_columns",
     PURCHASE_COLUMNS
   );
@@ -354,13 +354,13 @@ export default function Purchases() {
           description="Log vendor stock bills, track procurement spend, and monitor markup margins."
           primaryAction={{
             label: "Record Purchase",
-            icon: Plus,
+            icon: <Plus className="h-4 w-4" />,
             onClick: () => setIsPurchaseModalOpen(true),
           }}
           secondaryActions={[
             {
               label: "Export Purchases CSV",
-              icon: FileSpreadsheet,
+              icon: <FileSpreadsheet className="h-4 w-4" />,
               onClick: handleExportCSV,
             },
           ]}
@@ -371,29 +371,29 @@ export default function Purchases() {
           <StatCard
             label="Total Spend"
             value={formatCurrency(totalPurchaseSpend)}
-            subtitle="Across supplier orders"
-            icon={DollarSign}
+            meta="Across supplier orders"
+            icon={<DollarSign className="h-4 w-4" />}
             tone="brand"
           />
           <StatCard
             label="Units Procured"
             value={`${totalItemsProcured.toLocaleString()} units`}
-            subtitle="Physical stock acquired"
-            icon={Boxes}
+            meta="Physical stock acquired"
+            icon={<Boxes className="h-4 w-4" />}
             tone="neutral"
           />
           <StatCard
             label="Avg Retail Margin"
             value={`${averageGrossMarginPct}%`}
-            subtitle="Cost vs selling price"
-            icon={TrendingUp}
+            meta="Cost vs selling price"
+            icon={<TrendingUp className="h-4 w-4" />}
             tone="success"
           />
           <StatCard
             label="Active Vendors"
             value={`${vendorsList.length}`}
-            subtitle="Inventory suppliers"
-            icon={Truck}
+            meta="Inventory suppliers"
+            icon={<Truck className="h-4 w-4" />}
             tone="neutral"
           />
         </StatCardGrid>
@@ -479,19 +479,16 @@ export default function Purchases() {
 
             {filteredPurchases.length === 0 ? (
               <EmptyState
-                icon={ShoppingBag}
+                icon={<ShoppingBag className="h-5 w-5" />}
                 title="No purchases found"
                 description="Try clearing your search or filters, or record a new vendor bill."
-                action={{
-                  label: "Record Purchase",
-                  icon: Plus,
-                  onClick: () => setIsPurchaseModalOpen(true),
-                }}
+                actionLabel="Record Purchase"
+                onAction={() => setIsPurchaseModalOpen(true)}
               />
             ) : (
               <DataTableShell
                 title="Purchase History"
-                count={filteredPurchases.length}
+                summary={`${filteredPurchases.length.toLocaleString()} orders`}
                 columns={PURCHASE_COLUMNS}
                 visibleColumns={visibleColumns}
                 onToggleColumn={toggleColumn}

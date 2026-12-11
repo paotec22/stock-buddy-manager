@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { Plus, Upload, FileSpreadsheet } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
-import { useNavigate } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { Sale } from "@/components/sales/types";
 import { MobileFAB } from "@/components/MobileFAB";
@@ -44,7 +44,6 @@ const Sales = () => {
   });
 
   const { session, loading } = useAuth();
-  const navigate = useNavigate();
 
   const { data: sales = [], isLoading, refetch } = useQuery({
     queryKey: ["sales"],
@@ -182,11 +181,10 @@ const Sales = () => {
     setDateRange(undefined);
   };
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <SalesLoadingState />;
 
   if (!session) {
-    navigate("/");
-    return null;
+    return <Navigate to="/" replace />;
   }
 
   if (isLoading) return <SalesLoadingState />;
@@ -200,18 +198,18 @@ const Sales = () => {
           description="Track transactions, customer receivables, and branch performance across all years."
           primaryAction={{
             label: "Record Sale",
-            icon: Plus,
+            icon: <Plus className="h-4 w-4" />,
             onClick: () => setShowAddSale(true),
           }}
           secondaryActions={[
             {
               label: "Bulk Upload CSV",
-              icon: Upload,
+              icon: <Upload className="h-4 w-4" />,
               onClick: () => setShowBulkUpload(true),
             },
             {
               label: "Export Sales CSV",
-              icon: FileSpreadsheet,
+              icon: <FileSpreadsheet className="h-4 w-4" />,
               onClick: () => setShowExport(true),
             },
           ]}

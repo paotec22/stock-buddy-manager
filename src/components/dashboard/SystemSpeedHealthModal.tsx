@@ -309,17 +309,30 @@ export function SystemSpeedHealthModal({
       await Promise.allSettled([
         queryClient.prefetchQuery({
           queryKey: ["inventory", "all"],
-          queryFn: () => supabase.from("inventory list").select("*").then((r) => r.data || []),
+          queryFn: async () => {
+            const r = await supabase.from("inventory list").select("*");
+            return r.data || [];
+          },
           staleTime: 1000 * 60 * 5,
         }),
         queryClient.prefetchQuery({
           queryKey: ["sales"],
-          queryFn: () => supabase.from("sales").select("*").order("sale_date", { ascending: false }).limit(200).then((r) => r.data || []),
+          queryFn: async () => {
+            const r = await supabase
+              .from("sales")
+              .select("*")
+              .order("sale_date", { ascending: false })
+              .limit(200);
+            return r.data || [];
+          },
           staleTime: 1000 * 60 * 5,
         }),
         queryClient.prefetchQuery({
           queryKey: ["monthly-expenses"],
-          queryFn: () => supabase.from("expenses").select("*").limit(100).then((r) => r.data || []),
+          queryFn: async () => {
+            const r = await supabase.from("expenses").select("*").limit(100);
+            return r.data || [];
+          },
           staleTime: 1000 * 60 * 5,
         }),
       ]);

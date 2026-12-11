@@ -440,7 +440,7 @@ export default function PrivacyPolicy() {
             <p className="text-[11px] text-muted-foreground leading-normal">
               For commercial enterprise data processing agreements (DPAs), contact our compliance office.
             </p>
-            <Button size="xs" variant="outline" className="w-full text-[11px]" asChild>
+            <Button size="sm" variant="outline" className="w-full text-[11px]" asChild>
               <a href="mailto:paotec22@gmail.com?subject=DPA%20Request%20-%20SI%20Manager">
                 Request Custom DPA
               </a>
