@@ -53,19 +53,14 @@ export function StatCard({
         className
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-muted-foreground truncate">
-            {label}
-          </p>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums truncate">
-            {value}
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground truncate">
+          {label}
+        </p>
         {icon && (
           <div
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
               ICON_TONE_CLASSES[tone]
             )}
             aria-hidden="true"
@@ -73,6 +68,13 @@ export function StatCard({
             {icon}
           </div>
         )}
+      </div>
+
+      <div
+        className="mt-2 text-lg sm:text-xl font-bold tracking-tight text-foreground tabular-nums leading-tight break-words"
+        title={typeof value === "string" || typeof value === "number" ? String(value) : undefined}
+      >
+        {value}
       </div>
 
       {meta && (
