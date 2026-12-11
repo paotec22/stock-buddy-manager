@@ -118,14 +118,14 @@ export function ProfileSettingsSection() {
   return (
     <div className="space-y-6">
       {/* Live Profile Header Banner */}
-      <div className="relative overflow-hidden rounded-xl border border-border/70 bg-gradient-to-r from-primary/10 via-card to-background p-5 sm:p-6 shadow-xs">
+      <div className="relative overflow-hidden rounded-xl border border-border bg-brand-surface dark:bg-card p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="h-14 w-14 rounded-full bg-primary text-primary-foreground font-bold text-xl flex items-center justify-center shadow-xs">
+            <div className="h-14 w-14 rounded-full bg-primary text-primary-foreground font-bold text-xl flex items-center justify-center">
               {initials}
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg sm:text-xl font-bold text-foreground">
                   {fullName.trim() || displayName}
                 </h2>
@@ -133,7 +133,7 @@ export function ProfileSettingsSection() {
                   variant={isSuperAdmin ? "default" : "secondary"}
                   className="text-[10px] uppercase font-bold tracking-wider"
                 >
-                  {isSuperAdmin && <Crown className="h-3 w-3 mr-1 text-amber-300" />}
+                  {isSuperAdmin && <Crown className="h-3 w-3 mr-1 text-warning" />}
                   {roleLabel}
                 </Badge>
               </div>
@@ -144,14 +144,14 @@ export function ProfileSettingsSection() {
             </div>
           </div>
 
-          {/* Greeting Live Preview Pill */}
-          <div className="self-start sm:self-auto rounded-lg border border-primary/20 bg-primary/5 px-3.5 py-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-primary flex items-center gap-1">
+          {/* Greeting Live Preview */}
+          <div className="self-start sm:self-auto rounded-lg border border-primary/20 bg-card px-3.5 py-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-deep dark:text-primary flex items-center gap-1">
               <Sparkles className="h-3 w-3" />
               Live Dashboard Greeting Preview
             </span>
             <p className="text-xs sm:text-sm font-bold text-foreground mt-0.5">
-              &ldquo;{timeGreeting}, <span className="text-primary capitalize">{previewGreetingName}</span>&rdquo;
+              &ldquo;{timeGreeting}, <span className="text-brand-deep dark:text-primary capitalize">{previewGreetingName}</span>&rdquo;
             </p>
           </div>
         </div>

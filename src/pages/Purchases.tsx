@@ -1,14 +1,14 @@
 import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { downloadCsvFile } from "@/utils/csvExport";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -37,23 +37,25 @@ import {
 import {
   ShoppingBag,
   TrendingUp,
-  TrendingDown,
   DollarSign,
   Plus,
-  Search,
-  Building,
-  Package,
   FileSpreadsheet,
-  PieChart,
   Boxes,
   Truck,
-  ArrowUpRight,
-  Filter,
-  BarChart3,
-  Lightbulb,
 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
 import { getSecureItem, setSecureItem } from "@/utils/secureStorage";
+import { MobileFAB } from "@/components/MobileFAB";
+import {
+  PageHeader,
+  PageToolbar,
+  StatCard,
+  StatCardGrid,
+  DataTableShell,
+  EmptyState,
+  useColumnVisibility,
+  type TableColumnDef,
+} from "@/components/shared";
 
 export interface StockPurchaseRecord {
   id: string;
@@ -121,14 +123,31 @@ const DEFAULT_PURCHASES: StockPurchaseRecord[] = [
   },
 ];
 
+const PURCHASE_COLUMNS: TableColumnDef[] = [
+  { id: "date", label: "Date", alwaysVisible: true },
+  { id: "vendor", label: "Vendor", alwaysVisible: true },
+  { id: "item", label: "Item", alwaysVisible: true },
+  { id: "location", label: "Location", defaultVisible: false },
+  { id: "unit_cost", label: "Unit Cost", defaultVisible: false },
+  { id: "qty", label: "Qty", alwaysVisible: true },
+  { id: "total_cost", label: "Total Spend", alwaysVisible: true },
+  { id: "retail_price", label: "Retail Price", defaultVisible: false },
+  { id: "margin", label: "Margin", alwaysVisible: true },
+  { id: "ref_account", label: "Ref & Account", defaultVisible: false },
+];
+
 export default function Purchases() {
-  const { session } = useAuth();
   const queryClient = useQueryClient();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
   const [selectedVendorFilter, setSelectedVendorFilter] = useState("all");
   const [activeTab, setActiveTab] = useState("history");
+
+  const [visibleColumns, toggleColumn] = useColumnVisibility(
+    "si_purchases_visible_columns",
+    PURCHASE_COLUMNS
+  );
 
   // New Purchase Modal state
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
@@ -176,13 +195,15 @@ export default function Purchases() {
   }, [purchases]);
 
   // Aggregate Metrics
-  const totalPurchaseSpend = useMemo(() => {
-    return purchases.reduce((acc, p) => acc + p.total_cost, 0);
-  }, [purchases]);
+  const totalPurchaseSpend = useMemo(
+    () => purchases.reduce((acc, p) => acc + p.total_cost, 0),
+    [purchases]
+  );
 
-  const totalItemsProcured = useMemo(() => {
-    return purchases.reduce((acc, p) => acc + p.quantity, 0);
-  }, [purchases]);
+  const totalItemsProcured = useMemo(
+    () => purchases.reduce((acc, p) => acc + p.quantity, 0),
+    [purchases]
+  );
 
   const averageGrossMarginPct = useMemo(() => {
     if (purchases.length === 0) return 0;
@@ -225,7 +246,6 @@ export default function Purchases() {
     });
   }, [purchases, searchQuery, selectedLocation, selectedVendorFilter]);
 
-  // Handle Inventory Selection Change
   const handleInventorySelect = (invIdStr: string) => {
     setSelectedInventoryId(invIdStr);
     const item = inventoryList.find((i: any) => i.id.toString() === invIdStr);
@@ -235,7 +255,6 @@ export default function Purchases() {
     }
   };
 
-  // Handle Add Purchase
   const handleAddPurchase = async () => {
     if (!vendorName || !itemName || !unitCost || !quantity) {
       toast.error("Please fill in supplier name, item description, cost price and quantity.");
@@ -267,14 +286,11 @@ export default function Purchases() {
     setSecureItem(STORAGE_KEY_PURCHASES, updated);
     queryClient.setQueryData(["stockPurchases"], updated);
 
-    // If an inventory item was selected, option to update actual_purchase_price in sales/inventory
     if (selectedInventoryId) {
       try {
         await supabase
           .from("inventory list")
-          .update({
-            // Optionally update price or stock if applicable
-          })
+          .update({})
           .eq("id", parseInt(selectedInventoryId, 10));
       } catch (err) {
         console.error("Error updating stock item:", err);
@@ -292,9 +308,19 @@ export default function Purchases() {
     setInvoiceRef("");
   };
 
-  // Export CSV
   const handleExportCSV = () => {
-    const headers = ["Date", "Vendor / Supplier", "Item Description", "Unit Cost", "Qty", "Total Spend", "Retail Price", "Account", "Invoice Ref", "Location"];
+    const headers = [
+      "Date",
+      "Vendor / Supplier",
+      "Item Description",
+      "Unit Cost",
+      "Qty",
+      "Total Spend",
+      "Retail Price",
+      "Account",
+      "Invoice Ref",
+      "Location",
+    ];
     const rows = filteredPurchases.map((p) => [
       p.purchase_date,
       p.vendor_name,
@@ -316,417 +342,488 @@ export default function Purchases() {
     toast.success("Purchase report exported to CSV!");
   };
 
+  const activeFilterCount =
+    (selectedLocation !== "all" ? 1 : 0) + (selectedVendorFilter !== "all" ? 1 : 0);
+
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
-    <div className="space-y-6 pb-20">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 rounded-xl border shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold tracking-tight">Stock Purchase & Procurement Analysis</h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Log vendor stock bills, track inventory replenishment costs, analyze supplier spend, and evaluate markup profit margins.
-          </p>
-        </div>
+      <div className="space-y-6 pb-24 sm:pb-12">
+        <PageHeader
+          title="Stock Purchases"
+          meta={`${purchases.length} ${purchases.length === 1 ? "order" : "orders"}`}
+          description="Log vendor stock bills, track procurement spend, and monitor markup margins."
+          primaryAction={{
+            label: "Record Purchase",
+            icon: Plus,
+            onClick: () => setIsPurchaseModalOpen(true),
+          }}
+          secondaryActions={[
+            {
+              label: "Export Purchases CSV",
+              icon: FileSpreadsheet,
+              onClick: handleExportCSV,
+            },
+          ]}
+        />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setIsPurchaseModalOpen(true)} className="gap-2 bg-primary hover:bg-primary/90">
-            <Plus className="h-4 w-4" />
-            Record Stock Purchase
-          </Button>
+        {/* KPI Cards */}
+        <StatCardGrid columns={4}>
+          <StatCard
+            label="Total Spend"
+            value={formatCurrency(totalPurchaseSpend)}
+            subtitle="Across supplier orders"
+            icon={DollarSign}
+            tone="brand"
+          />
+          <StatCard
+            label="Units Procured"
+            value={`${totalItemsProcured.toLocaleString()} units`}
+            subtitle="Physical stock acquired"
+            icon={Boxes}
+            tone="neutral"
+          />
+          <StatCard
+            label="Avg Retail Margin"
+            value={`${averageGrossMarginPct}%`}
+            subtitle="Cost vs selling price"
+            icon={TrendingUp}
+            tone="success"
+          />
+          <StatCard
+            label="Active Vendors"
+            value={`${vendorsList.length}`}
+            subtitle="Inventory suppliers"
+            icon={Truck}
+            tone="neutral"
+          />
+        </StatCardGrid>
 
-          <Button variant="outline" onClick={handleExportCSV} className="gap-2">
-            <FileSpreadsheet className="h-4 w-4" />
-            Export CSV
-          </Button>
-        </div>
-      </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList className="bg-muted/70 p-1 rounded-lg">
+            <TabsTrigger value="history" className="text-xs font-semibold px-4">
+              Purchase Log
+            </TabsTrigger>
+            <TabsTrigger value="vendors" className="text-xs font-semibold px-4">
+              Top Vendors ({vendorSpendLeaderboard.length})
+            </TabsTrigger>
+          </TabsList>
 
-      {/* Strategic Advice Banner */}
-      <Card className="bg-emerald-500/5 border-emerald-500/20">
-        <CardContent className="pt-6">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-emerald-500/10 rounded-lg text-emerald-600">
-              <Lightbulb className="h-6 w-6" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-                Why Purchase Analysis is Key to Cashflow Control
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                By recording exact purchase prices from Lagos Solar Wholesalers, Apex Electronics, and other vendors, you can identify which suppliers offer the best unit costs, track cost inflation over time, and protect your profit margin when setting retail prices.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Total Stock Purchase Spend</CardDescription>
-            <CardTitle className="text-2xl font-bold text-foreground">
-              {formatCurrency(totalPurchaseSpend)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <DollarSign className="h-3.5 w-3.5 text-primary" />
-            <span>Across all recorded supplier orders</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Units Procured & Restocked</CardDescription>
-            <CardTitle className="text-2xl font-bold text-primary">
-              {totalItemsProcured} units
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <Boxes className="h-3.5 w-3.5 text-primary" />
-            <span>Total physical stock acquired</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Average Retail Markup Margin</CardDescription>
-            <CardTitle className="text-2xl font-bold text-success">
-              {averageGrossMarginPct}% Margin
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <TrendingUp className="h-3.5 w-3.5 text-success" />
-            <span>Cost vs Retail Selling Price</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Active Suppliers & Vendors</CardDescription>
-            <CardTitle className="text-2xl font-bold text-primary">
-              {vendorsList.length} Vendors
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <Truck className="h-3.5 w-3.5 text-primary" />
-            <span>Key inventory partners</span>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Supplier Spend Leaderboard */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Truck className="h-5 w-5 text-primary" />
-            Top Supplier & Vendor Spend Leaderboard
-          </CardTitle>
-          <CardDescription className="text-xs">
-            Analysis of procurement volume and total naira spend by wholesaler / importer.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {vendorSpendLeaderboard.map((v, i) => (
-              <div key={v.name} className="p-4 border rounded-xl bg-card space-y-2">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Rank #{i + 1} Supplier
-                    </span>
-                    <h4 className="font-semibold text-foreground text-sm">{v.name}</h4>
+          <TabsContent value="history" className="space-y-4">
+            <PageToolbar
+              searchValue={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchPlaceholder="Search vendor, item, or reference..."
+              filters={
+                <div className="hidden md:flex items-center gap-2">
+                  <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                    <SelectTrigger className="h-9 min-h-0 w-[140px] text-sm bg-background">
+                      <SelectValue placeholder="All Branches" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Locations</SelectItem>
+                      <SelectItem value="Ikeja">Ikeja</SelectItem>
+                      <SelectItem value="Cement">Cement</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              }
+              activeFilterCount={activeFilterCount}
+              onClearFilters={() => {
+                setSearchQuery("");
+                setSelectedLocation("all");
+                setSelectedVendorFilter("all");
+              }}
+              filterTitle="Filter Purchases"
+              advancedFilters={
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Supplier / Vendor
+                    </Label>
+                    <Select
+                      value={selectedVendorFilter}
+                      onValueChange={setSelectedVendorFilter}
+                    >
+                      <SelectTrigger className="h-11 text-sm bg-background">
+                        <SelectValue placeholder="All Vendors" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Vendors</SelectItem>
+                        {vendorsList.map((vendor) => (
+                          <SelectItem key={vendor} value={vendor}>
+                            {vendor}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                  <Badge variant="outline" className="text-xs">
-                    {v.count} Orders
-                  </Badge>
+
+                  <div className="space-y-1.5 md:hidden">
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Branch Location
+                    </Label>
+                    <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                      <SelectTrigger className="h-11 text-sm bg-background">
+                        <SelectValue placeholder="All Locations" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Locations</SelectItem>
+                        <SelectItem value="Ikeja">Ikeja</SelectItem>
+                        <SelectItem value="Cement">Cement</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
-                <div className="pt-2 border-t flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">{v.itemsCount} units restocked</span>
-                  <span className="font-bold text-sm text-primary">{formatCurrency(v.totalSpend)}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+              }
+            />
 
-      {/* Purchase Log Table & Controls */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <CardTitle className="text-base font-bold">Stock Purchase History & Cost Log</CardTitle>
-              <CardDescription className="text-xs">
-                Detailed record of stock arrivals, purchase invoices, unit costs, and retail margins.
-              </CardDescription>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 md:w-56">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search vendor, item, ref..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 text-xs"
-                />
-              </div>
-
-              <Select value={selectedVendorFilter} onValueChange={setSelectedVendorFilter}>
-                <SelectTrigger className="w-[160px] h-9 text-xs">
-                  <SelectValue placeholder="All Vendors" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Vendors</SelectItem>
-                  {vendorsList.map((vendor) => (
-                    <SelectItem key={vendor} value={vendor}>
-                      {vendor}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger className="w-[130px] h-9 text-xs">
-                  <SelectValue placeholder="All Locations" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Locations</SelectItem>
-                  <SelectItem value="Ikeja">Ikeja</SelectItem>
-                  <SelectItem value="Cement">Cement</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          <div className="rounded-md border overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Vendor / Supplier</TableHead>
-                  <TableHead>Item Description</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead className="text-right">Unit Cost Price</TableHead>
-                  <TableHead className="text-center">Qty</TableHead>
-                  <TableHead className="text-right">Total Spend</TableHead>
-                  <TableHead className="text-right">Retail Price</TableHead>
-                  <TableHead className="text-center">Est. Margin</TableHead>
-                  <TableHead>Ref / Account</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPurchases.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={10} className="py-8 text-center text-muted-foreground">
-                      No stock purchases found matching your criteria.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredPurchases.map((purchase) => {
-                    const margin =
-                      purchase.retail_price > 0
-                        ? Math.round(((purchase.retail_price - purchase.unit_cost_price) / purchase.retail_price) * 100)
-                        : 0;
-                    return (
-                      <TableRow key={purchase.id}>
-                        <TableCell className="text-xs whitespace-nowrap font-medium">
-                          {purchase.purchase_date}
-                        </TableCell>
-                        <TableCell className="text-xs font-semibold text-foreground">
-                          {purchase.vendor_name}
-                        </TableCell>
-                        <TableCell className="text-xs font-medium text-foreground">
-                          {purchase.item_name}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge variant="outline" className="text-[10px]">
-                            {purchase.location}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs font-semibold text-right">
-                          {formatCurrency(purchase.unit_cost_price)}
-                        </TableCell>
-                        <TableCell className="text-xs font-bold text-center">
-                          {purchase.quantity}
-                        </TableCell>
-                        <TableCell className="text-xs font-bold text-right text-primary whitespace-nowrap">
-                          {formatCurrency(purchase.total_cost)}
-                        </TableCell>
-                        <TableCell className="text-xs font-semibold text-right text-emerald-600">
-                          {purchase.retail_price > 0 ? formatCurrency(purchase.retail_price) : "N/A"}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Badge className="bg-emerald-600 text-[10px]">
-                            {margin}% Gross
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          <div className="font-mono text-[11px]">{purchase.invoice_ref}</div>
-                          <div className="text-[10px]">{purchase.payment_account}</div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Record Purchase Modal */}
-      <Dialog open={isPurchaseModalOpen} onOpenChange={setIsPurchaseModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Record Stock Purchase / Vendor Bill</DialogTitle>
-            <DialogDescription>
-              Log inventory acquisitions to update cost price history and procurement spend.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Supplier / Vendor Name</label>
-              <Input
-                placeholder="e.g. Lagos Solar Wholesalers Ltd"
-                value={vendorName}
-                onChange={(e) => setVendorName(e.target.value)}
-                className="mt-1"
+            {filteredPurchases.length === 0 ? (
+              <EmptyState
+                icon={ShoppingBag}
+                title="No purchases found"
+                description="Try clearing your search or filters, or record a new vendor bill."
+                action={{
+                  label: "Record Purchase",
+                  icon: Plus,
+                  onClick: () => setIsPurchaseModalOpen(true),
+                }}
               />
-            </div>
+            ) : (
+              <DataTableShell
+                title="Purchase History"
+                count={filteredPurchases.length}
+                columns={PURCHASE_COLUMNS}
+                visibleColumns={visibleColumns}
+                onToggleColumn={toggleColumn}
+              >
+                <Table>
+                  <TableHeader className="sticky top-0 bg-card z-10 border-b border-border">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Date
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Vendor
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Item
+                      </TableHead>
+                      {visibleColumns.location && (
+                        <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Location
+                        </TableHead>
+                      )}
+                      {visibleColumns.unit_cost && (
+                        <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Unit Cost
+                        </TableHead>
+                      )}
+                      <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Qty
+                      </TableHead>
+                      <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Total Spend
+                      </TableHead>
+                      {visibleColumns.retail_price && (
+                        <TableHead className="text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Retail Price
+                        </TableHead>
+                      )}
+                      <TableHead className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Margin
+                      </TableHead>
+                      {visibleColumns.ref_account && (
+                        <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          Ref &amp; Account
+                        </TableHead>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredPurchases.map((purchase) => {
+                      const margin =
+                        purchase.retail_price > 0
+                          ? Math.round(
+                              ((purchase.retail_price - purchase.unit_cost_price) /
+                                purchase.retail_price) *
+                                100
+                            )
+                          : 0;
+                      return (
+                        <TableRow key={purchase.id} className="hover:bg-muted/40 transition-colors">
+                          <TableCell className="py-3 text-xs whitespace-nowrap font-mono text-muted-foreground">
+                            {purchase.purchase_date}
+                          </TableCell>
+                          <TableCell className="py-3 text-sm font-medium text-foreground">
+                            {purchase.vendor_name}
+                          </TableCell>
+                          <TableCell className="py-3 text-sm text-foreground">
+                            {purchase.item_name}
+                            {!visibleColumns.location && (
+                              <span className="text-[11px] text-muted-foreground block">
+                                {purchase.location}
+                              </span>
+                            )}
+                          </TableCell>
+                          {visibleColumns.location && (
+                            <TableCell className="py-3 text-xs">
+                              <Badge variant="outline">{purchase.location}</Badge>
+                            </TableCell>
+                          )}
+                          {visibleColumns.unit_cost && (
+                            <TableCell className="py-3 text-xs font-mono text-right tabular-nums">
+                              {formatCurrency(purchase.unit_cost_price)}
+                            </TableCell>
+                          )}
+                          <TableCell className="py-3 text-xs font-mono font-semibold text-center tabular-nums">
+                            {purchase.quantity}
+                          </TableCell>
+                          <TableCell className="py-3 text-sm font-mono font-semibold text-right text-foreground whitespace-nowrap tabular-nums">
+                            {formatCurrency(purchase.total_cost)}
+                          </TableCell>
+                          {visibleColumns.retail_price && (
+                            <TableCell className="py-3 text-xs font-mono text-right text-success tabular-nums">
+                              {purchase.retail_price > 0
+                                ? formatCurrency(purchase.retail_price)
+                                : "N/A"}
+                            </TableCell>
+                          )}
+                          <TableCell className="py-3 text-center">
+                            <Badge className="bg-success/15 text-success border border-success/25 hover:bg-success/20 text-[11px] font-mono">
+                              {margin}%
+                            </Badge>
+                          </TableCell>
+                          {visibleColumns.ref_account && (
+                            <TableCell className="py-3 text-xs text-muted-foreground">
+                              <div className="font-mono text-[11px]">{purchase.invoice_ref}</div>
+                              <div className="text-[11px]">{purchase.payment_account}</div>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </DataTableShell>
+            )}
+          </TabsContent>
 
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Select Showroom Item (Optional)</label>
-              <Select value={selectedInventoryId} onValueChange={handleInventorySelect}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Choose existing inventory item" />
-                </SelectTrigger>
-                <SelectContent>
-                  {inventoryList.map((item: any) => (
-                    <SelectItem key={item.id} value={item.id.toString()}>
-                      {item["Item Description"]} ({item.location})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <TabsContent value="vendors">
+            <Card className="p-6 border-border">
+              <div className="mb-4">
+                <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                  <Truck className="h-4 w-4 text-primary" />
+                  Supplier Spend Breakdown
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Procurement volume and total spend ranked by supplier.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {vendorSpendLeaderboard.map((v, i) => (
+                  <div
+                    key={v.name}
+                    className="p-4 border border-border rounded-xl bg-card space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                          Rank #{i + 1}
+                        </span>
+                        <h3 className="font-semibold text-foreground text-sm mt-0.5">{v.name}</h3>
+                      </div>
+                      <Badge variant="outline" className="text-xs font-mono">
+                        {v.count} {v.count === 1 ? "order" : "orders"}
+                      </Badge>
+                    </div>
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">
+                        {v.itemsCount.toLocaleString()} units
+                      </span>
+                      <span className="font-bold font-mono text-sm text-brand-deep dark:text-primary tabular-nums">
+                        {formatCurrency(v.totalSpend)}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Item Description / Name</label>
-              <Input
-                placeholder="e.g. 5KVA Inverter Battery Pack"
-                value={itemName}
-                onChange={(e) => setItemName(e.target.value)}
-                className="mt-1"
-              />
-            </div>
+        {/* Record Purchase Modal */}
+        <Dialog open={isPurchaseModalOpen} onOpenChange={setIsPurchaseModalOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Record Stock Purchase</DialogTitle>
+              <DialogDescription>
+                Log inventory acquisitions to track supplier spend and cost price history.
+              </DialogDescription>
+            </DialogHeader>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="space-y-4 py-2">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Unit Cost Price (₦)</label>
+                <Label className="text-xs font-medium text-muted-foreground">
+                  Supplier / Vendor Name
+                </Label>
                 <Input
-                  type="number"
-                  placeholder="320000"
-                  value={unitCost}
-                  onChange={(e) => setUnitCost(e.target.value)}
+                  placeholder="e.g. Lagos Solar Wholesalers Ltd"
+                  value={vendorName}
+                  onChange={(e) => setVendorName(e.target.value)}
                   className="mt-1"
                 />
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Qty Purchased</label>
-                <Input
-                  type="number"
-                  placeholder="10"
-                  value={quantity}
-                  onChange={(e) => setQuantity(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Retail Price (₦)</label>
-                <Input
-                  type="number"
-                  placeholder="450000"
-                  value={retailPrice}
-                  onChange={(e) => setRetailPrice(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-            </div>
 
-            <div className="p-3 bg-muted/50 rounded-lg flex items-center justify-between text-xs">
-              <span className="font-medium text-muted-foreground">Calculated Total Spend:</span>
-              <span className="font-bold text-sm text-primary">
-                {formatCurrency((parseFloat(unitCost) || 0) * (parseInt(quantity, 10) || 0))}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Payment Account Used</label>
-                <Select value={paymentAccount} onValueChange={setPaymentAccount}>
+                <Label className="text-xs font-medium text-muted-foreground">
+                  Select Showroom Item (Optional)
+                </Label>
+                <Select value={selectedInventoryId} onValueChange={handleInventorySelect}>
                   <SelectTrigger className="mt-1">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose existing inventory item" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FirstBank Main Business">FirstBank Main Business</SelectItem>
-                    <SelectItem value="GTBank Sales & POS">GTBank Sales & POS</SelectItem>
-                    <SelectItem value="Showroom Cash Till">Showroom Cash Till</SelectItem>
+                    {inventoryList.map((item: any) => (
+                      <SelectItem key={item.id} value={item.id.toString()}>
+                        {item["Item Description"]} ({item.location})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Location</label>
-                <Select value={location} onValueChange={setLocation}>
-                  <SelectTrigger className="mt-1">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Ikeja">Ikeja</SelectItem>
-                    <SelectItem value="Cement">Cement</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Supplier Invoice / Receipt No.</label>
+                <Label className="text-xs font-medium text-muted-foreground">
+                  Item Description / Name
+                </Label>
                 <Input
-                  placeholder="e.g. LSW-2026-091"
-                  value={invoiceRef}
-                  onChange={(e) => setInvoiceRef(e.target.value)}
+                  placeholder="e.g. 5KVA Inverter Battery Pack"
+                  value={itemName}
+                  onChange={(e) => setItemName(e.target.value)}
                   className="mt-1"
                 />
               </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Purchase Date</label>
-                <Input
-                  type="date"
-                  value={purchaseDate}
-                  onChange={(e) => setPurchaseDate(e.target.value)}
-                  className="mt-1"
-                />
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Unit Cost (₦)
+                  </Label>
+                  <Input
+                    type="number"
+                    placeholder="320000"
+                    value={unitCost}
+                    onChange={(e) => setUnitCost(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Qty</Label>
+                  <Input
+                    type="number"
+                    placeholder="10"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Retail Price (₦)
+                  </Label>
+                  <Input
+                    type="number"
+                    placeholder="450000"
+                    value={retailPrice}
+                    onChange={(e) => setRetailPrice(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 bg-muted/50 rounded-lg flex items-center justify-between text-xs">
+                <span className="font-medium text-muted-foreground">Calculated Total Spend:</span>
+                <span className="font-bold font-mono text-sm text-brand-deep dark:text-primary">
+                  {formatCurrency((parseFloat(unitCost) || 0) * (parseInt(quantity, 10) || 0))}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Payment Account
+                  </Label>
+                  <Select value={paymentAccount} onValueChange={setPaymentAccount}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="FirstBank Main Business">
+                        FirstBank Main Business
+                      </SelectItem>
+                      <SelectItem value="GTBank Sales & POS">GTBank Sales &amp; POS</SelectItem>
+                      <SelectItem value="Showroom Cash Till">Showroom Cash Till</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">Location</Label>
+                  <Select value={location} onValueChange={setLocation}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Ikeja">Ikeja</SelectItem>
+                      <SelectItem value="Cement">Cement</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Supplier Invoice Ref
+                  </Label>
+                  <Input
+                    placeholder="e.g. LSW-2026-091"
+                    value={invoiceRef}
+                    onChange={(e) => setInvoiceRef(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Purchase Date
+                  </Label>
+                  <Input
+                    type="date"
+                    value={purchaseDate}
+                    onChange={(e) => setPurchaseDate(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
               </div>
             </div>
-          </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsPurchaseModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleAddPurchase}>Save Stock Purchase</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsPurchaseModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleAddPurchase}>Save Stock Purchase</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <MobileFAB
+          primaryAction={{
+            label: "Record Purchase",
+            icon: Plus,
+            onClick: () => setIsPurchaseModalOpen(true),
+            shortcut: "⌘⇧N",
+          }}
+        />
+      </div>
     </RoleProtectedRoute>
   );
 }

@@ -143,7 +143,7 @@ export function LocationPerformanceTable({ searchTerm = "" }: LocationPerformanc
                       <TableRow key={item.location} className="hover:bg-muted/30">
                         <TableCell className="text-center font-medium">
                           {isTop ? (
-                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/15 text-amber-600 font-bold text-xs">
+                            <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F5A623] text-[#0F172A] font-bold text-xs">
                               <Trophy className="h-3.5 w-3.5" />
                             </span>
                           ) : (
@@ -190,7 +190,7 @@ export function LocationPerformanceTable({ searchTerm = "" }: LocationPerformanc
                       <div className="flex items-center gap-2 min-w-0">
                         <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0 ${
                           isTop 
-                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400' 
+                            ? 'bg-[#F5A623] text-[#0F172A]' 
                             : 'bg-muted text-muted-foreground font-mono'
                         }`}>
                           {isTop ? <Trophy className="h-3.5 w-3.5" /> : `#${index + 1}`}

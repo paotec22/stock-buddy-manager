@@ -200,7 +200,7 @@ export function NotificationCenter() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[calc(100vw-1.5rem)] sm:w-[400px] p-0 shadow-xl border-border rounded-xl overflow-hidden"
+        className="w-[calc(100vw-1.5rem)] sm:w-[400px] p-0 shadow-lg border-border rounded-xl overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-3.5 border-b border-border/80 bg-muted/30">
@@ -284,11 +284,11 @@ export function NotificationCenter() {
                     className={`mt-0.5 h-8 w-8 rounded-lg shrink-0 flex items-center justify-center ${
                       item.type === "stock"
                         ? item.severity === "critical"
-                          ? "bg-rose-500/10 text-rose-600"
-                          : "bg-amber-500/10 text-amber-600"
+                          ? "bg-destructive/15 text-destructive"
+                          : "bg-[#F5A623] text-[#0F172A]"
                         : item.type === "invoice"
-                        ? "bg-blue-500/10 text-blue-600"
-                        : "bg-purple-500/10 text-purple-600"
+                        ? "bg-primary/10 text-brand-deep dark:text-primary"
+                        : "bg-muted text-foreground"
                     }`}
                   >
                     {item.type === "stock" ? (

@@ -22,22 +22,22 @@ export function StatusBadge({ status, quantity, showIcon = true, size = "md", va
     "in-stock": {
       label: "In Stock",
       icon: CheckCircle2,
-      className: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25"
+      className: "bg-success/15 text-success border-success/30 dark:bg-success/20 dark:text-emerald-300 dark:border-success/35"
     },
     "low-stock": {
       label: "Low Stock",
       icon: AlertTriangle,
-      className: "bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 font-medium"
+      className: "bg-warning text-warning-foreground border-warning/80 font-semibold"
     },
     "out-of-stock": {
       label: "Out of Stock",
       icon: XCircle,
-      className: "bg-destructive/10 text-destructive border-destructive/20 dark:bg-destructive/15 dark:text-rose-300 dark:border-destructive/30"
+      className: "bg-destructive/15 text-destructive border-destructive/30 dark:bg-destructive/20 dark:text-rose-300 dark:border-destructive/35"
     },
     "normal": {
       label: "Normal",
       icon: Package,
-      className: "bg-muted/70 text-muted-foreground border-border/80"
+      className: "bg-muted text-muted-foreground border-border"
     }
   };
 

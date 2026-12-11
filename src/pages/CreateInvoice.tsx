@@ -14,7 +14,22 @@ import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { useInvoiceOperations, type NewInvoiceItem } from "@/hooks/useInvoiceOperations";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Save, Printer, Download, History, FileUp } from "lucide-react";
+import {
+  Save,
+  Printer,
+  Download,
+  History,
+  FileUp,
+  MoreHorizontal,
+  RotateCcw,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { formatCurrency } from "@/utils/formatters";
 import { getInvoiceDocumentBaseName } from "@/utils/invoicePrint";
 
@@ -222,13 +237,13 @@ const CreateInvoice = () => {
 
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
-    <div className="max-w-6xl mx-auto px-2.5 sm:px-4 md:px-6 print:px-0 space-y-3 sm:space-y-3.5 pb-16 sm:pb-10 print:space-y-2 print:pb-0 invoice-print-container">
+    <div className="max-w-5xl mx-auto px-2.5 sm:px-4 md:px-6 print:px-0 space-y-4 pb-24 sm:pb-10 print:space-y-2 print:pb-0 invoice-print-container">
       {/* Top Invoice Main Content */}
-      <div className="space-y-3 sm:space-y-3.5 print:space-y-2 print:flex-1">
-        {/* Top Invoice Config Header */}
-        <InvoiceHeader 
-          onPrint={handlePrint} 
-          onDownload={handleDownload} 
+      <div className="space-y-4 print:space-y-2 print:flex-1">
+        {/* Step 1: Document Header & Actions */}
+        <InvoiceHeader
+          onPrint={handlePrint}
+          onDownload={handleDownload}
           isSubmitting={isSubmitting}
           onSave={handleSubmit}
           onShowSavedInvoices={handleShowSavedInvoices}
@@ -241,7 +256,7 @@ const CreateInvoice = () => {
           isPaidInFull={isPaidInFull}
         />
 
-        {/* Customer Information Card */}
+        {/* Step 2: Client Details */}
         <CustomerInfo
           customerName={customerName}
           onNameChange={setCustomerName}
@@ -255,9 +270,9 @@ const CreateInvoice = () => {
           onCustomerSelect={(c) => setSelectedCustomerId(c?.id ?? null)}
         />
 
-        {/* Currency Selector Toolbar */}
-        <div className="flex flex-row items-center justify-between gap-2 bg-card px-3 py-2 sm:py-2.5 rounded-xl border border-border/80 shadow-xs print:hidden">
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        {/* Currency Bar */}
+        <div className="flex flex-row items-center justify-between gap-2 bg-card px-4 py-2.5 rounded-xl border border-border print:hidden">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Pricing Currency
           </span>
           <CurrencyChanger
@@ -266,7 +281,7 @@ const CreateInvoice = () => {
           />
         </div>
 
-        {/* Line Items Table & Summary */}
+        {/* Step 3: Line Items & Totals */}
         <InvoiceItemsTable
           items={validItems}
           setItems={setItems}
@@ -288,7 +303,6 @@ const CreateInvoice = () => {
 
       {/* Bottom Section: Printable Footer */}
       <div className="invoice-print-bottom print:mt-auto print:pt-4 space-y-3 print:space-y-2">
-        {/* Printable Footer */}
         <InvoiceFooter />
       </div>
 
@@ -310,71 +324,70 @@ const CreateInvoice = () => {
         onApplyInvoice={handlePopulateFromPdf}
       />
 
-      {/* Mobile Quick-Action Floating Dock */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border/80 px-3 py-2.5 shadow-lg print:hidden">
-        <div className="flex items-center justify-between gap-2 max-w-md mx-auto">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase">
+      {/* Mobile Sticky Totals & Save Dock */}
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-md border-t border-border px-4 py-2.5 print:hidden safe-area-bottom">
+        <div className="flex items-center justify-between gap-3 max-w-md mx-auto">
+          <div className="flex flex-col min-w-0">
+            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
               {isPaidInFull ? "Paid Total" : "Grand Total"}
             </span>
-            <span className="font-mono font-bold text-sm text-foreground">
+            <span className="font-mono font-bold text-base text-foreground tabular-nums truncate">
               {formatCurrency(calculateTotals().total_amount, selectedCurrency)}
             </span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsPdfModalOpen(true)}
-              className="!min-h-0 h-9 w-9 p-0 text-xs active:scale-95 bg-primary/10 border-primary/30 text-primary shrink-0"
-              title="Import PDF"
-            >
-              <FileUp className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleShowSavedInvoices}
-              className="!min-h-0 h-9 w-9 p-0 text-xs active:scale-95 bg-background shrink-0"
-              title="Saved Invoices & Receipts"
-            >
-              <History className="h-3.5 w-3.5 text-primary" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleDownload}
-              className="!min-h-0 h-9 w-9 p-0 text-xs active:scale-95 bg-background shrink-0"
-              title="Download PDF"
-            >
-              <Download className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handlePrint}
-              className="!min-h-0 h-9 w-9 p-0 text-xs active:scale-95 bg-background shrink-0"
-              title={isPaidInFull ? "Print Receipt" : "Print Invoice"}
-            >
-              <Printer className="h-3.5 w-3.5" />
-            </Button>
+          <div className="flex items-center gap-2 shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 rounded-lg"
+                  aria-label="More invoice options"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top" className="w-52">
+                <DropdownMenuItem onClick={handleDownload} disabled={isSubmitting}>
+                  <Download className="mr-2 h-4 w-4" />
+                  <span>Download PDF</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handlePrint} disabled={isSubmitting}>
+                  <Printer className="mr-2 h-4 w-4" />
+                  <span>{isPaidInFull ? "Print Receipt" : "Print Invoice"}</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleShowSavedInvoices}>
+                  <History className="mr-2 h-4 w-4 text-primary" />
+                  <span>Saved Invoices</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setIsPdfModalOpen(true)}>
+                  <FileUp className="mr-2 h-4 w-4 text-primary" />
+                  <span>Import PDF</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleResetForm}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                  <span>Reset Form</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Button
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              size="sm"
-              className={`!min-h-0 h-9 px-3 text-xs font-semibold text-primary-foreground shadow-xs active:scale-95 transition-transform shrink-0 ${
+              className={`h-11 px-4 text-sm font-semibold ${
                 isPaidInFull
-                  ? "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600"
-                  : "bg-primary hover:bg-primary/90"
+                  ? "bg-success hover:bg-success/90 text-white"
+                  : "bg-primary hover:bg-brand-deep text-primary-foreground"
               }`}
             >
-              <Save className="h-3.5 w-3.5 mr-1" />
-              <span>{isSubmitting ? "Saving..." : isPaidInFull ? "Receipt" : "Save"}</span>
+              <Save className="h-4 w-4 mr-1.5" />
+              <span>{isSubmitting ? "Saving..." : isPaidInFull ? "Save Receipt" : "Save"}</span>
             </Button>
           </div>
         </div>

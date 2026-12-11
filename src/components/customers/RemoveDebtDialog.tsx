@@ -305,7 +305,7 @@ export function RemoveDebtDialog({
       <DialogContent className="max-w-lg rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader className="pb-3 border-b border-border/60">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+            <div className="h-10 w-10 rounded-2xl bg-[#F5A623] flex items-center justify-center text-[#0F172A] shrink-0">
               <DollarSign className="h-5 w-5" />
             </div>
             <div>
@@ -322,12 +322,12 @@ export function RemoveDebtDialog({
 
         <div className="space-y-4 pt-2">
           {/* Outstanding Balance Banner */}
-          <div className="p-4 rounded-2xl bg-linear-to-br from-amber-500/10 via-amber-500/5 to-card border border-amber-500/30 flex items-center justify-between gap-4">
+          <div className="p-4 rounded-2xl bg-warning/15 border border-warning/40 flex items-center justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                 Current Outstanding Debt
               </span>
-              <div className="text-2xl font-black font-mono text-amber-600 dark:text-amber-400 mt-0.5 tabular-nums">
+              <div className="text-2xl font-black font-mono text-foreground mt-0.5 tabular-nums">
                 ₦{totalOutstanding.toLocaleString()}
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -419,7 +419,7 @@ export function RemoveDebtDialog({
                 htmlFor="r-writeoff"
                 className={`flex items-start justify-between p-3 rounded-xl border cursor-pointer transition-all ${
                   settlementMode === "write_off"
-                    ? "bg-amber-500/10 border-amber-500 text-amber-700 dark:text-amber-400"
+                    ? "bg-warning/15 border-warning text-foreground"
                     : "bg-card border-border/70 hover:bg-muted/40 text-foreground"
                 }`}
               >
@@ -496,7 +496,7 @@ export function RemoveDebtDialog({
               </div>
 
               {parseFloat(customAmount) > totalOutstanding && (
-                <p className="text-[11px] text-amber-600 font-medium">
+                <p className="text-[11px] text-foreground font-medium bg-warning/20 px-2.5 py-1 rounded-md">
                   Amount exceeds outstanding debt. Will be capped to ₦{totalOutstanding.toLocaleString()}.
                 </p>
               )}

@@ -17,7 +17,7 @@ export function PaymentStatusBadge({ status, className }: PaymentStatusBadgeProp
     part_paid: {
       label: "Part Paid",
       icon: Clock,
-      style: "bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 font-semibold",
+      style: "bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-semibold",
     },
     unpaid: {
       label: "Unpaid / Delayed",

@@ -10,9 +10,9 @@ export function PendingChangesIndicator() {
   if (!hasPendingOperations) return null;
 
   return (
-    <Badge 
-      variant="outline" 
-      className="bg-amber-500/10 text-amber-600 border-amber-500/30 flex items-center gap-1.5"
+    <Badge
+      variant="outline"
+      className="bg-[#F5A623] text-[#0F172A] border-[#F5A623] font-semibold flex items-center gap-1.5"
     >
       {isOnline ? (
         <RefreshCw className="h-3 w-3 animate-spin" />

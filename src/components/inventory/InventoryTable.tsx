@@ -1,6 +1,13 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { InventoryTableActions } from "./table/InventoryTableActions";
 import { InventoryItem } from "@/utils/inventoryUtils";
 import { supabase } from "@/lib/supabase";
@@ -12,6 +19,7 @@ import { InventoryMobileCard } from "./table/InventoryMobileCard";
 import { InventoryMobileRow } from "./table/InventoryMobileRow";
 import { InventoryItemEditDialog } from "./table/InventoryItemEditDialog";
 import { InventoryItemSelector } from "./table/InventoryItemSelector";
+import { DataTableShell, DataTableColumnDef, useColumnVisibility } from "@/components/shared";
 import { cn } from "@/lib/utils";
 import {
   LayoutGrid,
@@ -20,8 +28,8 @@ import {
   Trash2,
   Edit2,
   Check,
-  X,
-  Minus
+  Minus,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   Select,
@@ -38,7 +46,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
-  AlertDialogTitle
+  AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
 export interface InventoryTableProps {
@@ -49,12 +57,20 @@ export interface InventoryTableProps {
   onDelete: (item: InventoryItem) => Promise<void>;
 }
 
+const INVENTORY_COLUMNS: DataTableColumnDef[] = [
+  { id: "description", label: "Item Description", defaultVisible: true, locked: true },
+  { id: "status", label: "Status", defaultVisible: true },
+  { id: "qty", label: "Qty", defaultVisible: true },
+  { id: "price", label: "Unit Price", defaultVisible: true },
+  { id: "total", label: "Line Value", defaultVisible: false },
+];
+
 export function InventoryTable({
   items,
   onPriceEdit,
   onQuantityEdit,
   onDescriptionEdit,
-  onDelete
+  onDelete,
 }: InventoryTableProps) {
   const [editingPrice, setEditingPrice] = useState<{ [key: string]: boolean }>({});
   const [editingQuantity, setEditingQuantity] = useState<{ [key: string]: boolean }>({});
@@ -67,7 +83,11 @@ export function InventoryTable({
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<InventoryItem | null>(null);
 
-  // Sorting logic
+  const { visibleMap, toggleColumn } = useColumnVisibility(
+    "si_inventory_visible_columns",
+    INVENTORY_COLUMNS
+  );
+
   const sortedItems = useMemo(() => {
     if (sortBy === "default") return items;
 
@@ -95,16 +115,12 @@ export function InventoryTable({
   }, [items, sortBy]);
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedItems(items.map(item => item.id));
-    } else {
-      setSelectedItems([]);
-    }
+    setSelectedItems(checked ? items.map((item) => item.id) : []);
   };
 
   const toggleSelectItem = (itemId: number) => {
-    setSelectedItems(prev =>
-      prev.includes(itemId) ? prev.filter(id => id !== itemId) : [...prev, itemId]
+    setSelectedItems((prev) =>
+      prev.includes(itemId) ? prev.filter((id) => id !== itemId) : [...prev, itemId]
     );
   };
 
@@ -113,8 +129,7 @@ export function InventoryTable({
 
     setIsDeleting(true);
     try {
-      const location = items.find(item => item.id === selectedItems[0])?.location;
-
+      const location = items.find((item) => item.id === selectedItems[0])?.location;
       if (!location) {
         throw new Error("Could not determine location for bulk delete");
       }
@@ -158,26 +173,26 @@ export function InventoryTable({
 
   return (
     <div className="space-y-4 relative">
-      {/* ========================================================================= */}
-      {/* DESKTOP SELECTION BAR (hidden on mobile, mobile has floating bottom bar) */}
-      {/* ========================================================================= */}
+      {/* Desktop Selection Bar */}
       {selectedItems.length > 0 && (
-        <div className="hidden md:flex items-center justify-between bg-primary/5 p-3.5 rounded-xl border border-primary/20 shadow-xs mb-3">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-foreground">
+        <div className="hidden md:flex items-center justify-between bg-brand-tint/25 dark:bg-primary/10 px-4 py-3 rounded-xl border border-primary/40">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="font-semibold text-foreground tabular-nums">
               {selectedItems.length} item{selectedItems.length > 1 ? "s" : ""} selected
             </span>
-            <span className="text-muted-foreground">•</span>
+            <span aria-hidden="true" className="text-muted-foreground">·</span>
             <button
+              type="button"
               onClick={() => handleSelectAll(true)}
-              className="text-xs text-primary hover:underline font-medium"
+              className="text-brand-deep dark:text-primary hover:underline font-medium"
             >
               Select all ({items.length})
             </button>
-            <span className="text-muted-foreground">•</span>
+            <span aria-hidden="true" className="text-muted-foreground">·</span>
             <button
+              type="button"
               onClick={() => handleSelectAll(false)}
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline"
+              className="text-muted-foreground hover:text-foreground hover:underline"
             >
               Clear selection
             </button>
@@ -190,102 +205,90 @@ export function InventoryTable({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MOBILE CONTROLS HEADER (Sort, View Mode Toggle, and Select All Header)     */}
-      {/* ========================================================================= */}
-      <div className="md:hidden flex flex-col gap-2 pb-1">
-        <div className="flex items-center justify-between gap-1.5 bg-card border border-border/80 rounded-xl p-2 sm:p-2.5 shadow-2xs">
-          {/* Select All Toggle on Mobile */}
-          <button
-            type="button"
-            onClick={() => handleSelectAll(!allSelected)}
-            className="flex items-center gap-2 text-xs font-medium text-foreground py-1 px-2 rounded-lg hover:bg-muted transition-colors cursor-pointer touch-manipulation min-w-0"
+      {/* Mobile Controls Bar */}
+      <div className="md:hidden flex items-center justify-between gap-2 bg-card border border-border rounded-xl p-2.5">
+        <button
+          type="button"
+          onClick={() => handleSelectAll(!allSelected)}
+          className="flex items-center gap-2 text-xs font-medium text-foreground py-1.5 px-2 rounded-lg hover:bg-accent/60 min-h-[44px] min-w-0"
+        >
+          <span
+            className={cn(
+              "h-4 w-4 rounded-full flex items-center justify-center border shrink-0",
+              allSelected
+                ? "bg-primary border-primary text-primary-foreground"
+                : selectedItems.length > 0
+                  ? "bg-brand-tint/50 border-primary text-brand-deep"
+                  : "border-border bg-background"
+            )}
           >
-            <span
-              className={cn(
-                "h-4 w-4 rounded-full flex items-center justify-center transition-all duration-150 border shrink-0",
-                allSelected
-                  ? "bg-primary border-primary text-primary-foreground shadow-2xs"
-                  : selectedItems.length > 0
-                  ? "bg-primary/15 border-primary text-primary"
-                  : "border-border/90 dark:border-border/70 bg-background/60 hover:border-primary/60"
-              )}
+            {allSelected ? (
+              <Check className="h-2.5 w-2.5 stroke-[2.5]" />
+            ) : selectedItems.length > 0 ? (
+              <Minus className="h-2.5 w-2.5 stroke-[2.5]" />
+            ) : null}
+          </span>
+          <span className="truncate font-semibold">
+            {selectedItems.length > 0
+              ? `${selectedItems.length} selected`
+              : `All (${items.length})`}
+          </span>
+        </button>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="h-10 text-xs px-2.5 gap-1 bg-background border-border w-[118px]">
+              <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <SelectValue placeholder="Sort" />
+            </SelectTrigger>
+            <SelectContent align="end" className="text-xs">
+              <SelectItem value="default">Default Order</SelectItem>
+              <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+              <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+              <SelectItem value="price-desc">Price: High to Low</SelectItem>
+              <SelectItem value="price-asc">Price: Low to High</SelectItem>
+              <SelectItem value="qty-asc">Qty: Low Stock First</SelectItem>
+              <SelectItem value="qty-desc">Qty: High to Low</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/40 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileViewMode("cards")}
+              className={`p-2 rounded-md text-xs transition-colors ${
+                mobileViewMode === "cards"
+                  ? "bg-card text-foreground font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              aria-label="Card view"
             >
-              {allSelected ? (
-                <Check className="h-2.5 w-2.5 stroke-[2.5]" />
-              ) : selectedItems.length > 0 ? (
-                <Minus className="h-2.5 w-2.5 stroke-[2.5]" />
-              ) : null}
-            </span>
-            <span className="truncate font-semibold">
-              {selectedItems.length > 0
-                ? `${selectedItems.length} selected`
-                : `All (${items.length})`}
-            </span>
-          </button>
-
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            {/* Sort Selector */}
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="h-8 text-xs px-2 gap-1 bg-background border-border/80 w-[105px] sm:w-[125px]">
-                <ArrowUpDown className="h-3 w-3 text-muted-foreground shrink-0" />
-                <SelectValue placeholder="Sort" />
-              </SelectTrigger>
-              <SelectContent align="end" className="text-xs">
-                <SelectItem value="default">Default Order</SelectItem>
-                <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-                <SelectItem value="name-desc">Name (Z-A)</SelectItem>
-                <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                <SelectItem value="qty-asc">Qty: Low Stock First</SelectItem>
-                <SelectItem value="qty-desc">Qty: High to Low</SelectItem>
-              </SelectContent>
-            </Select>
-
-            {/* View Mode Toggle: Cards vs Compact List */}
-            <div className="inline-flex rounded-lg border border-border/80 p-0.5 bg-muted/40 shrink-0">
-              <button
-                type="button"
-                onClick={() => setMobileViewMode("cards")}
-                className={`p-1.5 rounded-md text-xs transition-colors touch-manipulation ${
-                  mobileViewMode === "cards"
-                    ? "bg-background text-foreground shadow-2xs font-medium"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Card View"
-                aria-label="Switch to Card View"
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setMobileViewMode("compact")}
-                className={`p-1.5 rounded-md text-xs transition-colors touch-manipulation ${
-                  mobileViewMode === "compact"
-                    ? "bg-background text-foreground shadow-2xs font-medium"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                title="Compact View"
-                aria-label="Switch to Compact View"
-              >
-                <List className="h-3.5 w-3.5" />
-              </button>
-            </div>
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileViewMode("compact")}
+              className={`p-2 rounded-md text-xs transition-colors ${
+                mobileViewMode === "compact"
+                  ? "bg-card text-foreground font-medium"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+              aria-label="Compact list view"
+            >
+              <List className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* MOBILE ITEM LIST (Optimized Touch Cards or Compact Rows)                  */}
-      {/* ========================================================================= */}
+      {/* Mobile Items List */}
       <div
         className={`md:hidden space-y-2.5 ${
-          selectedItems.length > 0 ? "pb-32" : "pb-12"
+          selectedItems.length > 0 ? "pb-28" : "pb-8"
         }`}
       >
         {sortedItems.map((item) => {
           const isSelected = selectedItems.includes(item.id);
-
           if (mobileViewMode === "compact") {
             return (
               <InventoryMobileRow
@@ -316,19 +319,17 @@ export function InventoryTable({
         })}
       </div>
 
-      {/* ========================================================================= */}
-      {/* MOBILE STICKY FLOATING SELECTION BAR                                      */}
-      {/* ========================================================================= */}
+      {/* Mobile Selection Floating Bar */}
       {selectedItems.length > 0 && (
-        <div className="md:hidden fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:left-6 sm:right-6 z-40 bg-background/95 backdrop-blur-md border border-border shadow-2xl rounded-2xl p-3 flex items-center justify-between gap-2 animate-in fade-in slide-in-from-bottom-3 duration-200">
-          <div className="flex items-center gap-2">
-            <div className="h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-xs">
-              {selectedItems.length}
-            </div>
-            <span className="text-xs font-semibold">selected</span>
+        <div className="md:hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] left-4 right-4 z-40 bg-card border border-primary/40 shadow-md rounded-xl p-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-foreground tabular-nums">
+              {selectedItems.length} selected
+            </span>
             <button
+              type="button"
               onClick={() => handleSelectAll(false)}
-              className="text-xs text-muted-foreground hover:text-foreground underline ml-1 touch-manipulation cursor-pointer"
+              className="text-brand-deep dark:text-primary underline ml-1"
             >
               Clear
             </button>
@@ -337,7 +338,7 @@ export function InventoryTable({
           <Button
             variant="destructive"
             size="sm"
-            className="h-9 text-xs font-semibold px-3.5 shadow-xs touch-manipulation cursor-pointer"
+            className="min-h-[40px] text-xs font-semibold px-3.5"
             onClick={() => setShowBulkDeleteConfirm(true)}
             disabled={isDeleting}
           >
@@ -347,241 +348,299 @@ export function InventoryTable({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* DESKTOP TABLE VIEW (Preserved & Enhanced with Clean Columns & Actions)    */}
-      {/* ========================================================================= */}
-      <div className="hidden md:block rounded-xl border border-border/80 bg-card overflow-auto shadow-[0_1px_3px_0_rgb(0_0_0/0.04)] max-h-[70vh]">
-        <Table>
-          <TableHeader className="sticky top-0 z-20 bg-muted/70 backdrop-blur-xs">
-            <TableRow className="border-b border-border/80 hover:bg-transparent">
-              <TableHead className="w-10 h-10 px-3 text-center">
-                <InventoryItemSelector
-                  checked={allSelected}
-                  indeterminate={!allSelected && selectedItems.length > 0}
-                  onToggle={() => handleSelectAll(!allSelected)}
-                  ariaLabel={allSelected ? "Deselect all items" : "Select all items"}
-                  size="sm"
-                />
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider h-10">
-                Item Description
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider h-10 w-28 text-center">
-                Status
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider h-10 w-24 text-right">
-                Qty
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider h-10 w-32 text-right">
-                Price
-              </TableHead>
-              <TableHead className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider h-10 w-20 text-right pr-4">
-                Actions
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {sortedItems.map((item) => {
-              const isSelected = selectedItems.includes(item.id);
-
-              return (
-                <TableRow
-                  key={item.id}
-                  className={`group select-none transition-colors border-b border-border/70 ${
-                    isSelected
-                      ? "bg-primary/10 hover:bg-primary/15"
-                      : "hover:bg-muted/40"
-                  }`}
-                  aria-pressed={isSelected}
-                >
-                  {/* Selection Selector */}
-                  <TableCell className="w-10 px-3 py-2.5 text-center">
+      {/* Desktop Data Table inside DataTableShell */}
+      <div className="hidden md:block">
+        <DataTableShell
+          summary={`${sortedItems.length} product${sortedItems.length === 1 ? "" : "s"}`}
+          columns={INVENTORY_COLUMNS}
+          visibleColumns={visibleMap}
+          onToggleColumn={toggleColumn}
+          headerRight={
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="h-8 text-xs w-[150px] bg-card">
+                <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground mr-1.5" />
+                <SelectValue placeholder="Sort order" />
+              </SelectTrigger>
+              <SelectContent align="end">
+                <SelectItem value="default">Default Order</SelectItem>
+                <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+                <SelectItem value="price-desc">Price: High to Low</SelectItem>
+                <SelectItem value="price-asc">Price: Low to High</SelectItem>
+                <SelectItem value="qty-asc">Qty: Low Stock First</SelectItem>
+                <SelectItem value="qty-desc">Qty: High to Low</SelectItem>
+              </SelectContent>
+            </Select>
+          }
+        >
+          <div className="max-h-[68vh] overflow-y-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-b border-border hover:bg-transparent">
+                  <TableHead className="w-10 h-11 px-3 text-center">
                     <InventoryItemSelector
-                      checked={isSelected}
-                      onToggle={() => toggleSelectItem(item.id)}
-                      ariaLabel={isSelected ? `Deselect ${item["Item Description"]}` : `Select ${item["Item Description"]}`}
+                      checked={allSelected}
+                      indeterminate={!allSelected && selectedItems.length > 0}
+                      onToggle={() => handleSelectAll(!allSelected)}
+                      ariaLabel={
+                        allSelected ? "Deselect all items" : "Select all items"
+                      }
                       size="sm"
                     />
-                  </TableCell>
-
-                  {/* Description & Thumbnail */}
-                  <TableCell className="py-2.5">
-                    <div className="flex items-center gap-3">
-                      <InventoryImageCell item={item} />
-                      {editingDescription[item.id] ? (
-                        <input
-                          type="text"
-                          defaultValue={item["Item Description"]}
-                          className="w-full px-2 py-1 text-sm border border-input rounded bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                          onBlur={(e) => {
-                            const newDescription = e.target.value.trim();
-                            if (
-                              newDescription &&
-                              newDescription !== item["Item Description"]
-                            ) {
-                              onDescriptionEdit(item, newDescription);
-                            }
-                            setEditingDescription(prev => ({
-                              ...prev,
-                              [item.id]: false
-                            }));
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.currentTarget.blur();
-                            } else if (e.key === "Escape") {
-                              setEditingDescription(prev => ({
-                                ...prev,
-                                [item.id]: false
-                              }));
-                            }
-                          }}
-                          autoFocus
-                        />
-                      ) : (
-                        <button
-                          onClick={() =>
-                            setEditingDescription(prev => ({
-                              ...prev,
-                              [item.id]: true
-                            }))
-                          }
-                          className="text-left font-medium text-sm hover:bg-muted/60 px-1.5 py-0.5 rounded transition-colors w-full truncate"
-                          title="Click to edit description"
-                        >
-                          {item["Item Description"]}
-                        </button>
-                      )}
-                    </div>
-                  </TableCell>
-
-                  {/* Status */}
-                  <TableCell className="py-2.5 text-center">
-                    <StatusBadge
-                      status={getStockStatus(item.Quantity || 0)}
-                      size="sm"
-                    />
-                  </TableCell>
-
-                  {/* Quantity */}
-                  <TableCell className="py-2.5 text-right">
-                    {editingQuantity[item.id] ? (
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        defaultValue={item.Quantity?.toString() || "0"}
-                        className="w-20 px-2 py-1 text-sm font-mono tabular-nums border border-input rounded bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring text-right"
-                        onBlur={(e) => {
-                          const newQuantity = parseInt(e.target.value) || 0;
-                          if (newQuantity !== item.Quantity) {
-                            onQuantityEdit(item, newQuantity);
-                          }
-                          setEditingQuantity(prev => ({
-                            ...prev,
-                            [item.id]: false
-                          }));
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.currentTarget.blur();
-                          } else if (e.key === "Escape") {
-                            setEditingQuantity(prev => ({
-                              ...prev,
-                              [item.id]: false
-                            }));
-                          }
-                        }}
-                        autoFocus
-                      />
-                    ) : (
-                      <button
-                        onClick={() =>
-                          setEditingQuantity(prev => ({
-                            ...prev,
-                            [item.id]: true
-                          }))
-                        }
-                        className="inline-flex items-center justify-end text-right font-mono tabular-nums text-sm font-medium hover:bg-muted/60 px-2 py-1 rounded transition-colors w-full"
-                        title="Click to edit quantity"
-                      >
-                        {item.Quantity || 0}
-                      </button>
-                    )}
-                  </TableCell>
-
-                  {/* Price */}
-                  <TableCell className="py-2.5 text-right">
-                    {editingPrice[item.id] ? (
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        defaultValue={item.Price?.toString() || "0"}
-                        className="w-24 px-2 py-1 text-sm font-mono tabular-nums border border-input rounded bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-ring text-right"
-                        onBlur={(e) => {
-                          const newPrice = parseFloat(e.target.value) || 0;
-                          if (newPrice !== item.Price) {
-                            onPriceEdit(item, newPrice);
-                          }
-                          setEditingPrice(prev => ({ ...prev, [item.id]: false }));
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.currentTarget.blur();
-                          } else if (e.key === "Escape") {
-                            setEditingPrice(prev => ({ ...prev, [item.id]: false }));
-                          }
-                        }}
-                        autoFocus
-                      />
-                    ) : (
-                      <button
-                        onClick={() =>
-                          setEditingPrice(prev => ({ ...prev, [item.id]: true }))
-                        }
-                        className="inline-flex items-center justify-end text-right font-mono tabular-nums text-sm font-semibold text-foreground hover:bg-muted/60 px-2 py-1 rounded transition-colors w-full"
-                        title="Click to edit price"
-                      >
-                        {item.Price ? formatCurrency(item.Price) : "—"}
-                      </button>
-                    )}
-                  </TableCell>
-
-                  {/* Desktop Quick Actions */}
-                  <TableCell className="py-2.5 text-right pr-4">
-                    <div className="flex items-center justify-end gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-foreground rounded-md"
-                        onClick={() => setActiveEditItem(item)}
-                        title="Edit Item"
-                      >
-                        <Edit2 className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive rounded-md"
-                        onClick={() => setItemToDelete(item)}
-                        title="Delete Item"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </TableCell>
+                  </TableHead>
+                  <TableHead className="h-11">Item Description</TableHead>
+                  {visibleMap.status && (
+                    <TableHead className="h-11 w-32 text-center">Status</TableHead>
+                  )}
+                  {visibleMap.qty && (
+                    <TableHead className="h-11 w-24 text-right">Qty</TableHead>
+                  )}
+                  {visibleMap.price && (
+                    <TableHead className="h-11 w-32 text-right">
+                      Unit Price
+                    </TableHead>
+                  )}
+                  {visibleMap.total && (
+                    <TableHead className="h-11 w-36 text-right">
+                      Line Value
+                    </TableHead>
+                  )}
+                  <TableHead className="h-11 w-16 text-right pr-4">
+                    Actions
+                  </TableHead>
                 </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+              </TableHeader>
+
+              <TableBody>
+                {sortedItems.map((item) => {
+                  const isSelected = selectedItems.includes(item.id);
+                  const lineValue = (item.Price || 0) * (item.Quantity || 0);
+
+                  return (
+                    <TableRow
+                      key={item.id}
+                      className={cn(
+                        "group select-none transition-colors border-b border-border",
+                        isSelected
+                          ? "bg-brand-tint/30 dark:bg-primary/15"
+                          : "hover:bg-accent/50"
+                      )}
+                      aria-pressed={isSelected}
+                    >
+                      <TableCell className="w-10 px-3 py-3 text-center">
+                        <InventoryItemSelector
+                          checked={isSelected}
+                          onToggle={() => toggleSelectItem(item.id)}
+                          ariaLabel={
+                            isSelected
+                              ? `Deselect ${item["Item Description"]}`
+                              : `Select ${item["Item Description"]}`
+                          }
+                          size="sm"
+                        />
+                      </TableCell>
+
+                      <TableCell className="py-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <InventoryImageCell item={item} />
+                          {editingDescription[item.id] ? (
+                            <input
+                              type="text"
+                              defaultValue={item["Item Description"]}
+                              className="w-full px-2 py-1 text-sm border border-input rounded bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                              onBlur={(e) => {
+                                const newDescription = e.target.value.trim();
+                                if (
+                                  newDescription &&
+                                  newDescription !== item["Item Description"]
+                                ) {
+                                  onDescriptionEdit(item, newDescription);
+                                }
+                                setEditingDescription((prev) => ({
+                                  ...prev,
+                                  [item.id]: false,
+                                }));
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") e.currentTarget.blur();
+                                else if (e.key === "Escape") {
+                                  setEditingDescription((prev) => ({
+                                    ...prev,
+                                    [item.id]: false,
+                                  }));
+                                }
+                              }}
+                              autoFocus
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingDescription((prev) => ({
+                                  ...prev,
+                                  [item.id]: true,
+                                }))
+                              }
+                              className="text-left font-medium text-sm text-foreground hover:text-brand-deep dark:hover:text-primary px-1.5 py-0.5 rounded transition-colors w-full truncate"
+                              title="Click to rename"
+                            >
+                              {item["Item Description"]}
+                            </button>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {visibleMap.status && (
+                        <TableCell className="py-3 text-center">
+                          <StatusBadge
+                            status={getStockStatus(item.Quantity || 0)}
+                            size="sm"
+                          />
+                        </TableCell>
+                      )}
+
+                      {visibleMap.qty && (
+                        <TableCell className="py-3 text-right">
+                          {editingQuantity[item.id] ? (
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              defaultValue={item.Quantity?.toString() || "0"}
+                              className="w-20 px-2 py-1 text-sm font-mono tabular-nums border border-input rounded bg-background text-foreground text-right"
+                              onBlur={(e) => {
+                                const newQuantity = parseInt(e.target.value) || 0;
+                                if (newQuantity !== item.Quantity) {
+                                  onQuantityEdit(item, newQuantity);
+                                }
+                                setEditingQuantity((prev) => ({
+                                  ...prev,
+                                  [item.id]: false,
+                                }));
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") e.currentTarget.blur();
+                                else if (e.key === "Escape") {
+                                  setEditingQuantity((prev) => ({
+                                    ...prev,
+                                    [item.id]: false,
+                                  }));
+                                }
+                              }}
+                              autoFocus
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingQuantity((prev) => ({
+                                  ...prev,
+                                  [item.id]: true,
+                                }))
+                              }
+                              className="inline-flex items-center justify-end text-right font-mono tabular-nums text-sm font-medium hover:text-brand-deep dark:hover:text-primary px-2 py-1 rounded transition-colors w-full"
+                              title="Click to edit quantity"
+                            >
+                              {item.Quantity || 0}
+                            </button>
+                          )}
+                        </TableCell>
+                      )}
+
+                      {visibleMap.price && (
+                        <TableCell className="py-3 text-right">
+                          {editingPrice[item.id] ? (
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              defaultValue={item.Price?.toString() || "0"}
+                              className="w-24 px-2 py-1 text-sm font-mono tabular-nums border border-input rounded bg-background text-foreground text-right"
+                              onBlur={(e) => {
+                                const newPrice = parseFloat(e.target.value) || 0;
+                                if (newPrice !== item.Price) {
+                                  onPriceEdit(item, newPrice);
+                                }
+                                setEditingPrice((prev) => ({
+                                  ...prev,
+                                  [item.id]: false,
+                                }));
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") e.currentTarget.blur();
+                                else if (e.key === "Escape") {
+                                  setEditingPrice((prev) => ({
+                                    ...prev,
+                                    [item.id]: false,
+                                  }));
+                                }
+                              }}
+                              autoFocus
+                            />
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingPrice((prev) => ({
+                                  ...prev,
+                                  [item.id]: true,
+                                }))
+                              }
+                              className="inline-flex items-center justify-end text-right font-mono tabular-nums text-sm font-semibold text-foreground hover:text-brand-deep dark:hover:text-primary px-2 py-1 rounded transition-colors w-full"
+                              title="Click to edit unit price"
+                            >
+                              {item.Price ? formatCurrency(item.Price) : "—"}
+                            </button>
+                          )}
+                        </TableCell>
+                      )}
+
+                      {visibleMap.total && (
+                        <TableCell className="py-3 text-right font-mono tabular-nums text-sm text-muted-foreground">
+                          {formatCurrency(lineValue)}
+                        </TableCell>
+                      )}
+
+                      <TableCell className="py-3 text-right pr-4">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                              aria-label={`Actions for ${item["Item Description"]}`}
+                            >
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-44">
+                            <DropdownMenuItem
+                              onClick={() => setActiveEditItem(item)}
+                            >
+                              <Edit2 className="mr-2 h-3.5 w-3.5" />
+                              <span>Edit Details</span>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => setItemToDelete(item)}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-3.5 w-3.5" />
+                              <span>Delete Item</span>
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        </DataTableShell>
       </div>
 
-      {/* ========================================================================= */}
-      {/* EDIT MODAL DIALOG (Used across both mobile & desktop)                     */}
-      {/* ========================================================================= */}
       <InventoryItemEditDialog
         item={activeEditItem}
         open={!!activeEditItem}
@@ -592,26 +651,26 @@ export function InventoryTable({
         onDelete={onDelete}
       />
 
-      {/* ========================================================================= */}
-      {/* BULK DELETE CONFIRMATION DIALOG                                           */}
-      {/* ========================================================================= */}
-      <AlertDialog open={showBulkDeleteConfirm} onOpenChange={setShowBulkDeleteConfirm}>
+      <AlertDialog
+        open={showBulkDeleteConfirm}
+        onOpenChange={setShowBulkDeleteConfirm}
+      >
         <AlertDialogContent className="max-w-sm rounded-xl p-5">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-base font-bold">
               Delete {selectedItems.length} items?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
-              Are you sure you want to permanently delete {selectedItems.length} selected items
-              from inventory? This action cannot be undone.
+              Are you sure you want to permanently delete {selectedItems.length}{" "}
+              selected items from inventory? This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row items-center justify-end gap-2 pt-2">
-            <AlertDialogCancel className="h-8.5 text-xs mt-0">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleBulkDelete}
               disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8.5 text-xs font-semibold"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting ? "Deleting..." : "Delete Items"}
             </AlertDialogAction>
@@ -619,19 +678,22 @@ export function InventoryTable({
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* ========================================================================= */}
-      {/* SINGLE ITEM DELETE CONFIRMATION DIALOG (for desktop actions)               */}
-      {/* ========================================================================= */}
-      <AlertDialog open={!!itemToDelete} onOpenChange={(open) => !open && setItemToDelete(null)}>
+      <AlertDialog
+        open={!!itemToDelete}
+        onOpenChange={(open) => !open && setItemToDelete(null)}
+      >
         <AlertDialogContent className="max-w-sm rounded-xl p-5">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base font-bold">Delete Item?</AlertDialogTitle>
+            <AlertDialogTitle className="text-base font-bold">
+              Delete Item?
+            </AlertDialogTitle>
             <AlertDialogDescription className="text-xs text-muted-foreground">
-              Are you sure you want to remove &quot;{itemToDelete?.["Item Description"]}&quot; from inventory?
+              Remove &quot;{itemToDelete?.["Item Description"]}&quot; from
+              inventory?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row items-center justify-end gap-2 pt-2">
-            <AlertDialogCancel className="h-8.5 text-xs mt-0">Cancel</AlertDialogCancel>
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={async () => {
                 if (itemToDelete) {
@@ -639,7 +701,7 @@ export function InventoryTable({
                   setItemToDelete(null);
                 }
               }}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 h-8.5 text-xs font-semibold"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete Item
             </AlertDialogAction>

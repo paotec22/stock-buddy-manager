@@ -22,6 +22,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { safeParseDate, toSafeSaleDateISO } from "@/utils/dateParsing";
+import {
+  DataTableShell,
+  useColumnVisibility,
+  type TableColumnDef,
+} from "@/components/shared";
 
 interface SalesTableProps {
   sales: Sale[];
@@ -29,15 +34,31 @@ interface SalesTableProps {
   onClearFilters?: () => void;
 }
 
+const SALES_COLUMNS: TableColumnDef[] = [
+  { id: "sale_date", label: "Date", alwaysVisible: true },
+  { id: "item_name", label: "Item", alwaysVisible: true },
+  { id: "location", label: "Branch", defaultVisible: false },
+  { id: "quantity", label: "Qty", alwaysVisible: true },
+  { id: "sale_price", label: "Unit Price", defaultVisible: false },
+  { id: "total_amount", label: "Total", alwaysVisible: true },
+  { id: "payment_status", label: "Status", alwaysVisible: true },
+  { id: "notes", label: "Notes", defaultVisible: false },
+];
+
 export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesTableProps) {
   const { session } = useAuth();
-  const [sortField, setSortField] = useState<SortField>('sale_date');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('desc');
+  const [sortField, setSortField] = useState<SortField>("sale_date");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
   const [paymentSale, setPaymentSale] = useState<Sale | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const isMobile = useIsMobile();
   const queryClient = useQueryClient();
+
+  const [visibleColumns, toggleColumn] = useColumnVisibility(
+    "si_sales_visible_columns",
+    SALES_COLUMNS
+  );
 
   // Reset to page 1 when sales list changes
   useEffect(() => {
@@ -45,107 +66,107 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
   }, [sales.length]);
 
   const { data: userRole } = useQuery({
-    queryKey: ['userRole', session?.user?.id],
+    queryKey: ["userRole", session?.user?.id],
     queryFn: async () => {
       if (!session?.user?.id) return null;
-      
+
       const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', session.user.id)
+        .from("profiles")
+        .select("role")
+        .eq("id", session.user.id)
         .maybeSingle();
-      
+
       return profile?.role;
     },
-    enabled: !!session?.user?.id
+    enabled: !!session?.user?.id,
   });
 
   const isAdmin = isAdminUser(session?.user?.email, userRole);
-  const canEditDates = isAdmin || userRole === 'uploader';
+  const canEditDates = isAdmin || userRole === "uploader";
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
-      setSortDirection(prev => prev === 'asc' ? 'desc' : 'asc');
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
     } else {
       setSortField(field);
-      setSortDirection('asc');
+      setSortDirection("asc");
     }
   };
 
   const sortedSales = useMemo(() => {
     return [...sales].sort((a, b) => {
       let comparison = 0;
-      
+
       switch (sortField) {
-        case 'sale_date': {
+        case "sale_date": {
           const timeA = safeParseDate(a.sale_date)?.getTime() || 0;
           const timeB = safeParseDate(b.sale_date)?.getTime() || 0;
           comparison = timeA - timeB;
           break;
         }
-        case 'item_name':
+        case "item_name":
           comparison = a.item_name.localeCompare(b.item_name);
           break;
-        case 'location':
+        case "location":
           comparison = a.location.localeCompare(b.location);
           break;
-        case 'quantity':
+        case "quantity":
           comparison = a.quantity - b.quantity;
           break;
-        case 'sale_price':
+        case "sale_price":
           comparison = a.sale_price - b.sale_price;
           break;
-        case 'total_amount':
+        case "total_amount":
           comparison = a.total_amount - b.total_amount;
           break;
-        case 'payment_status':
+        case "payment_status":
           comparison = a.payment_status.localeCompare(b.payment_status);
           break;
       }
-      
+
       if (comparison === 0) {
         comparison = String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
       }
-      return sortDirection === 'asc' ? comparison : -comparison;
+      return sortDirection === "asc" ? comparison : -comparison;
     });
   }, [sales, sortField, sortDirection]);
 
   const handleDateUpdate = async (saleId: string, newDate: Date) => {
     try {
       const { error } = await supabase
-        .from('sales')
+        .from("sales")
         .update({ sale_date: toSafeSaleDateISO(newDate) })
-        .eq('id', saleId);
+        .eq("id", saleId);
 
       if (error) throw error;
       toast.success("Sale date updated successfully");
-      queryClient.invalidateQueries({ queryKey: ['sales'] });
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
     } catch (error) {
-      console.error('Error updating sale date:', error);
+      console.error("Error updating sale date:", error);
       toast.error("Failed to update sale date");
     }
   };
 
   const handlePriceUpdate = async (saleId: string, newPrice: number) => {
     try {
-      const sale = sales.find(s => s.id === saleId);
+      const sale = sales.find((s) => s.id === saleId);
       if (!sale) return;
-      
+
       const newTotalAmount = newPrice * sale.quantity;
-      
+
       const { error } = await supabase
-        .from('sales')
-        .update({ 
+        .from("sales")
+        .update({
           sale_price: newPrice,
-          total_amount: newTotalAmount
+          total_amount: newTotalAmount,
         })
-        .eq('id', saleId);
+        .eq("id", saleId);
 
       if (error) throw error;
       toast.success("Sale price updated successfully");
-      queryClient.invalidateQueries({ queryKey: ['sales'] });
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
     } catch (error) {
-      console.error('Error updating sale price:', error);
+      console.error("Error updating sale price:", error);
       toast.error("Failed to update sale price");
     }
   };
@@ -157,17 +178,14 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
     }
 
     try {
-      const { error } = await supabase
-        .from('sales')
-        .delete()
-        .eq('id', saleId);
+      const { error } = await supabase.from("sales").delete().eq("id", saleId);
 
       if (error) throw error;
-      
+
       toast.success("Sale deleted successfully");
-      queryClient.invalidateQueries({ queryKey: ['sales'] });
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
     } catch (error) {
-      console.error('Error deleting sale:', error);
+      console.error("Error deleting sale:", error);
       toast.error("Failed to delete sale");
     }
   };
@@ -175,30 +193,30 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
   const handleMarkAsPaid = async (sale: Sale) => {
     try {
       const { error } = await supabase
-        .from('sales')
+        .from("sales")
         .update({
-          payment_status: 'paid',
+          payment_status: "paid",
           amount_paid: sale.total_amount,
         })
-        .eq('id', sale.id);
+        .eq("id", sale.id);
 
       if (error) throw error;
 
-      toast.success(`🎉 Recorded payment as Fully Paid for "${sale.item_name}"`);
-      queryClient.invalidateQueries({ queryKey: ['sales'] });
-      queryClient.invalidateQueries({ queryKey: ['customers'] });
-      queryClient.invalidateQueries({ queryKey: ['reports'] });
-      queryClient.invalidateQueries({ queryKey: ['profit-analysis'] });
+      toast.success(`Recorded payment as Fully Paid for "${sale.item_name}"`);
+      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["reports"] });
+      queryClient.invalidateQueries({ queryKey: ["profit-analysis"] });
     } catch (err: any) {
-      console.error('Error marking sale as paid:', err);
-      toast.error(err.message || 'Failed to record payment');
+      console.error("Error marking sale as paid:", err);
+      toast.error(err.message || "Failed to record payment");
     }
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
     }).format(amount);
   };
 
@@ -237,10 +255,17 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
           <div className="flex flex-col gap-2.5 pt-3 text-xs text-muted-foreground border-t border-border mt-3">
             <div className="flex items-center justify-between">
               <span>
-                Showing <strong className="text-foreground font-mono tabular-nums">{startIndex + 1}–{endIndex}</strong> of <strong className="text-foreground font-mono tabular-nums">{sortedSales.length}</strong>
+                Showing{" "}
+                <strong className="text-foreground font-mono tabular-nums">
+                  {startIndex + 1}–{endIndex}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-foreground font-mono tabular-nums">
+                  {sortedSales.length}
+                </strong>
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground">Rows:</span>
+                <span className="text-xs text-muted-foreground">Rows:</span>
                 <Select
                   value={pageSize.toString()}
                   onValueChange={(val) => {
@@ -248,7 +273,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-9 w-[68px] text-xs bg-background">
+                  <SelectTrigger className="h-10 w-[72px] text-xs bg-background">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -265,7 +290,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 w-9 p-0"
+                  className="h-11 w-11 p-0"
                   disabled={validCurrentPage <= 1}
                   onClick={() => setCurrentPage(1)}
                   title="First page"
@@ -275,9 +300,9 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 px-3 text-xs gap-1"
+                  className="h-11 px-3 text-xs gap-1"
                   disabled={validCurrentPage <= 1}
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Prev</span>
@@ -290,9 +315,9 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 px-3 text-xs gap-1"
+                  className="h-11 px-3 text-xs gap-1"
                   disabled={validCurrentPage >= totalPages}
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 >
                   <span>Next</span>
                   <ChevronRight className="h-4 w-4" />
@@ -300,7 +325,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-9 w-9 p-0"
+                  className="h-11 w-11 p-0"
                   disabled={validCurrentPage >= totalPages}
                   onClick={() => setCurrentPage(totalPages)}
                   title="Last page"
@@ -323,38 +348,15 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
 
   return (
     <>
-      <div className="space-y-3 animate-fade-in">
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <Table>
-              <SalesTableHeader 
-                showActions={isAdmin} 
-                sortField={sortField}
-                sortDirection={sortDirection}
-                onSort={handleSort}
-              />
-              <TableBody>
-                {paginatedSales.map((sale) => (
-                  <SalesTableRow
-                    key={sale.id}
-                    sale={sale}
-                    canEditDates={canEditDates}
-                    isAdmin={isAdmin}
-                    formatCurrency={formatCurrency}
-                    onDateUpdate={handleDateUpdate}
-                    onPriceUpdate={handlePriceUpdate}
-                    onDelete={handleDelete}
-                    onUpdatePayment={setPaymentSale}
-                    onMarkAsPaid={handleMarkAsPaid}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-
-          {/* Table Footer & Pagination */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-muted/20 text-xs text-muted-foreground">
-            <div className="flex items-center gap-2">
+      <DataTableShell
+        title="Transactions Ledger"
+        count={sortedSales.length}
+        columns={SALES_COLUMNS}
+        visibleColumns={visibleColumns}
+        onToggleColumn={toggleColumn}
+        footer={
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1.5">
               <span>Showing</span>
               <span className="font-semibold text-foreground font-mono tabular-nums">
                 {sortedSales.length > 0 ? startIndex + 1 : 0}
@@ -380,7 +382,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                     setCurrentPage(1);
                   }}
                 >
-                  <SelectTrigger className="h-7 w-[68px] text-xs bg-background">
+                  <SelectTrigger className="h-8 min-h-0 w-[68px] text-xs bg-background">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -396,7 +398,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 w-7 p-0"
+                  className="h-8 min-h-0 w-8 p-0"
                   disabled={validCurrentPage <= 1}
                   onClick={() => setCurrentPage(1)}
                   title="First page"
@@ -406,9 +408,9 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 w-7 p-0"
+                  className="h-8 min-h-0 w-8 p-0"
                   disabled={validCurrentPage <= 1}
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   title="Previous page"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -421,9 +423,9 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 w-7 p-0"
+                  className="h-8 min-h-0 w-8 p-0"
                   disabled={validCurrentPage >= totalPages}
-                  onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   title="Next page"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -431,7 +433,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-7 w-7 p-0"
+                  className="h-8 min-h-0 w-8 p-0"
                   disabled={validCurrentPage >= totalPages}
                   onClick={() => setCurrentPage(totalPages)}
                   title="Last page"
@@ -441,8 +443,35 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        }
+      >
+        <Table>
+          <SalesTableHeader
+            visibleColumns={visibleColumns}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+          />
+          <TableBody>
+            {paginatedSales.map((sale) => (
+              <SalesTableRow
+                key={sale.id}
+                sale={sale}
+                visibleColumns={visibleColumns}
+                canEditDates={canEditDates}
+                isAdmin={isAdmin}
+                formatCurrency={formatCurrency}
+                onDateUpdate={handleDateUpdate}
+                onPriceUpdate={handlePriceUpdate}
+                onDelete={handleDelete}
+                onUpdatePayment={setPaymentSale}
+                onMarkAsPaid={handleMarkAsPaid}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </DataTableShell>
+
       <UpdatePaymentModal
         open={!!paymentSale}
         onOpenChange={(open) => !open && setPaymentSale(null)}

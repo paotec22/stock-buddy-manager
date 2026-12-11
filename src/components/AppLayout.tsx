@@ -18,11 +18,11 @@ export function AppLayout({ children, className, fullWidth }: AppLayoutProps) {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col bg-background text-foreground">
-        <header className="h-16 border-b border-border/40 bg-card/60 backdrop-blur-md px-4 md:px-8 flex items-center justify-between">
+        <header className="h-16 border-b border-border bg-card px-4 md:px-8 flex items-center justify-between">
           <div className="h-8 w-36 bg-muted rounded-xl animate-pulse" />
           <div className="h-8 w-24 bg-muted rounded-xl animate-pulse" />
         </header>
-        <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-5">
+        <main className="flex-1 min-w-0 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-5">
           <div className="h-10 w-48 bg-muted rounded-xl animate-pulse" />
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="h-24 bg-muted/60 rounded-xl animate-pulse" />
@@ -48,7 +48,7 @@ export function AppLayout({ children, className, fullWidth }: AppLayoutProps) {
       <TopNavbar />
       <main
         className={cn(
-          "flex-1 print:flex-none print:w-full",
+          "flex-1 min-w-0 print:flex-none print:w-full",
           !isCreateInvoice && "pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-0",
           className
         )}

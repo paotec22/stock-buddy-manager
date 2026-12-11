@@ -115,11 +115,11 @@ export function BarcodeScannerModal({ open, onOpenChange }: BarcodeScannerModalP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden border-border rounded-2xl shadow-2xl">
+      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden border-border rounded-2xl shadow-lg">
         {/* Header */}
-        <DialogHeader className="p-5 border-b border-border/80 bg-gradient-to-r from-primary/10 via-card to-background">
+        <DialogHeader className="p-5 border-b border-border bg-brand-surface dark:bg-muted/30">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs">
+            <div className="h-9 w-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center">
               <ScanBarcode className="h-5 w-5" />
             </div>
             <div>

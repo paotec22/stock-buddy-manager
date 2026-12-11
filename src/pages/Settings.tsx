@@ -29,8 +29,10 @@ import {
   Crown,
   ShieldCheck,
   Flame,
+  Activity,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader, LoadingState } from "@/components/shared";
 
 const Settings = () => {
   const navigate = useNavigate();
@@ -148,9 +150,8 @@ const Settings = () => {
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="text-sm text-muted-foreground">Loading account settings...</span>
+      <div className="max-w-5xl mx-auto py-8">
+        <LoadingState label="Loading account settings..." />
       </div>
     );
   }
@@ -159,64 +160,43 @@ const Settings = () => {
     return null;
   }
 
+  const roleLabel = isSuperAdmin
+    ? "Super Admin"
+    : isAdmin
+      ? "Admin Area"
+      : "User Account";
+
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12">
-      {/* Header Ribbon */}
-      <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              {isSuperAdmin
-                ? "Super Admin & Settings"
-                : isAdmin
-                ? "Settings & Administration"
-                : "Profile & Account Settings"}
-            </h1>
-            {isSuperAdmin ? (
-              <Badge className="bg-primary text-primary-foreground font-bold text-[10px] uppercase tracking-wider border-0 shadow-xs flex items-center gap-1">
-                <Crown className="h-3 w-3" />
-                <span>Super Admin</span>
-              </Badge>
-            ) : isAdmin ? (
-              <Badge variant="destructive" className="text-[10px] uppercase font-bold tracking-wider">
-                Admin Area
-              </Badge>
-            ) : (
-              <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-wider">
-                User Account
-              </Badge>
-            )}
-          </div>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            {isSuperAdmin
-              ? "Full authority: manage profile, user accounts, role assignments, database purging, and backups."
-              : isAdmin
-              ? "Manage your personal profile, team user accounts, roles, and export database backups."
-              : "Update your personal details. Your name filled here is displayed on the main dashboard greeting."}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+      <PageHeader
+        title={
+          isSuperAdmin
+            ? "Super Admin & Settings"
+            : isAdmin
+            ? "Settings & Administration"
+            : "Profile & Account Settings"
+        }
+        description={
+          isSuperAdmin
+            ? "Manage profile, user accounts, role assignments, database purging, and backups."
+            : isAdmin
+            ? "Manage personal profile, team accounts, roles, and export database backups."
+            : "Update personal details used across the workspace greeting and audit logs."
+        }
+        meta={`${roleLabel} · ${displayName}`}
+        extraActions={
           <Button
+            type="button"
             variant="outline"
-            size="sm"
+            size="default"
             onClick={() => navigate("/privacy")}
-            className="text-xs h-8 gap-1.5"
+            className="gap-1.5"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+            <ShieldCheck className="h-4 w-4 text-brand-deep dark:text-primary" />
             <span>Privacy Policy</span>
           </Button>
-          <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground bg-muted/60 px-3 py-1.5 rounded-lg border border-border/60">
-            {isSuperAdmin ? (
-              <Crown className="h-3.5 w-3.5 text-primary" />
-            ) : isAdmin ? (
-              <Shield className="h-3.5 w-3.5 text-primary" />
-            ) : (
-              <User className="h-3.5 w-3.5 text-muted-foreground" />
-            )}
-            <span className="truncate max-w-[160px]">{displayName}</span>
-          </div>
-        </div>
-      </div>
+        }
+      />
 
       {/* Settings Navigation Tabs */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-6">
@@ -275,6 +255,32 @@ const Settings = () => {
         {/* 1. Profile Tab - Accessible to EVERY user */}
         <TabsContent value="profile" className="space-y-4 focus-visible:outline-none">
           <ProfileSettingsSection />
+
+          <Card>
+            <CardHeader className="p-5 pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Activity className="h-4 w-4 text-brand-deep dark:text-primary" />
+                <span>System Speed &amp; Health Pulse</span>
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Inspect live database response speed, cache state, and connectivity diagnostics.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-5 pt-0">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent("open-speed-health-modal"))
+                }
+                className="gap-2"
+              >
+                <Activity className="h-4 w-4 text-brand-deep dark:text-primary" />
+                <span>Open System Diagnostics</span>
+              </Button>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Admin-only Tabs */}

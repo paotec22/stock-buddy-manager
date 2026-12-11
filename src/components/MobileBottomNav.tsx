@@ -31,12 +31,14 @@ const INVENTORY_MANAGER_NAV_ITEMS = [
 export function MobileBottomNav() {
   const location = useLocation();
   const { isInventoryManager } = useUserRole();
-  const navItems = isInventoryManager ? INVENTORY_MANAGER_NAV_ITEMS : STANDARD_NAV_ITEMS;
+  const navItems = isInventoryManager
+    ? INVENTORY_MANAGER_NAV_ITEMS
+    : STANDARD_NAV_ITEMS;
 
   return (
     <nav
       aria-label="Primary Mobile Navigation"
-      className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border/80 bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/85 pb-[env(safe-area-inset-bottom,0px)]"
+      className="mobile-bottom-nav md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)]"
     >
       <ul className="grid grid-cols-5 h-15 items-center px-1">
         {navItems.map(({ to, label, icon: Icon, end }) => {
@@ -51,18 +53,20 @@ export function MobileBottomNav() {
                 to={to}
                 end={end}
                 className={({ isActive }) => {
-                  const active = isItemActive !== undefined ? isItemActive : isActive;
+                  const active =
+                    isItemActive !== undefined ? isItemActive : isActive;
                   return cn(
-                    "relative flex flex-col items-center justify-center h-full min-h-[44px] w-full gap-0.5 text-[11px] font-medium transition-colors select-none",
+                    "relative flex flex-col items-center justify-center h-full min-h-[44px] w-full gap-0.5 text-xs font-medium transition-colors select-none",
                     active
-                      ? "text-primary font-semibold"
-                      : "text-muted-foreground hover:text-foreground active:text-primary"
+                      ? "text-brand-deep dark:text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
                   );
                 }}
                 aria-label={label}
               >
                 {({ isActive }) => {
-                  const active = isItemActive !== undefined ? isItemActive : isActive;
+                  const active =
+                    isItemActive !== undefined ? isItemActive : isActive;
                   return (
                     <>
                       {active && (
@@ -74,17 +78,21 @@ export function MobileBottomNav() {
                       <div
                         className={cn(
                           "flex items-center justify-center px-3 py-1 rounded-full transition-colors",
-                          active && "bg-primary/10"
+                          active && "bg-brand-tint/35 dark:bg-primary/15"
                         )}
                       >
                         <Icon
                           className={cn(
                             "h-[18px] w-[18px]",
-                            active ? "text-primary stroke-[2.25]" : "text-muted-foreground"
+                            active
+                              ? "text-brand-deep dark:text-primary stroke-[2.25]"
+                              : "text-muted-foreground"
                           )}
                         />
                       </div>
-                      <span className="truncate max-w-[64px] leading-tight">{label}</span>
+                      <span className="truncate max-w-[64px] leading-tight">
+                        {label}
+                      </span>
                     </>
                   );
                 }}

@@ -274,12 +274,12 @@ export function UpdatePaymentModal({
 
           {/* Part Paid Deposit Input */}
           {status === "part_paid" && (
-            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2 animate-in fade-in duration-150">
+            <div className="p-3.5 rounded-2xl bg-warning/15 border border-warning/40 space-y-2 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-bold text-amber-900 dark:text-amber-300">
+                <Label className="text-xs font-bold text-foreground">
                   Amount Received So Far (₦)
                 </Label>
-                <span className="text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400">
+                <span className="text-[11px] font-mono font-bold text-foreground">
                   Balance: {formatCurrency(remainingBalance)}
                 </span>
               </div>
@@ -291,7 +291,7 @@ export function UpdatePaymentModal({
                 max={currentTotalAmount}
                 step="any"
                 placeholder="Enter deposit amount"
-                className="h-10 rounded-xl bg-background border-amber-500/40 font-mono text-sm font-bold"
+                className="h-10 rounded-xl bg-background border-warning/50 font-mono text-sm font-bold"
               />
             </div>
           )}

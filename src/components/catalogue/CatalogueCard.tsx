@@ -37,7 +37,7 @@ function ProductThumbnail({
 
   if (!hasImagePath || isFailed) {
     return (
-      <div className="h-full w-full flex flex-col items-center justify-center text-muted-foreground gap-1.5 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5">
+      <div className="h-full w-full flex flex-col items-center justify-center text-muted-foreground gap-1.5 bg-muted/40">
         <ImageOff className={cn("opacity-25 text-primary", iconSize === "sm" ? "h-5 w-5" : "h-8 w-8")} />
         {showLabel && (
           <span className="text-[10px] font-medium text-muted-foreground/60">No image</span>
@@ -172,8 +172,8 @@ export function GridCard({
           />
 
           {url && !isSelectMode && (
-            <div className="absolute inset-0 bg-slate-950/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-2xs">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-background/95 text-foreground shadow-lg transform translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
+            <div className="absolute inset-0 bg-slate-950/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-background/95 text-foreground shadow-sm transform translate-y-1 group-hover:translate-y-0 transition-transform duration-200">
                 <Eye className="h-3.5 w-3.5 text-primary" />
                 Quick View
               </span>
@@ -200,7 +200,7 @@ export function GridCard({
             /* Stock status badge */
             <div className="absolute top-2.5 left-2.5 z-10">
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border shadow-xs backdrop-blur-md ${stock.badgeColor}`}
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border shadow-xs ${stock.badgeColor}`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${stock.dotColor}`} />
                 {stock.label}
@@ -321,7 +321,7 @@ export function CompactCard({
           </div>
         ) : (
           <div className="absolute top-2 left-2 z-10">
-            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border backdrop-blur-md ${stock.badgeColor}`}>
+            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border ${stock.badgeColor}`}>
               <span className={`h-1 w-1 rounded-full ${stock.dotColor}`} />
               {item.Quantity ?? 0} left
             </span>

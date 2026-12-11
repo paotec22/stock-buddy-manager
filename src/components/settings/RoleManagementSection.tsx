@@ -130,7 +130,7 @@ export const RoleManagementSection = () => {
   const getRoleBadge = (email: string, role: string) => {
     if (isSuperAdminUser(email, role)) {
       return (
-        <Badge className="bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-[11px] border-0 shadow-xs">
+        <Badge className="bg-brand-deep text-white font-bold text-[11px] border-0">
           Super Admin
         </Badge>
       );
@@ -160,8 +160,8 @@ export const RoleManagementSection = () => {
               </CardDescription>
             </div>
             {isCurrentUserSuperAdmin ? (
-              <Badge className="self-start sm:self-auto bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 gap-1.5 py-1 px-2.5">
-                <Crown className="h-3.5 w-3.5 text-amber-500" />
+              <Badge className="self-start sm:self-auto bg-[#F5A623] text-[#0F172A] border border-[#F5A623] gap-1.5 py-1 px-2.5 font-semibold">
+                <Crown className="h-3.5 w-3.5 text-[#0F172A]" />
                 <span>Super Admin Privileges Active</span>
               </Badge>
             ) : (
@@ -198,7 +198,7 @@ export const RoleManagementSection = () => {
                         <div className="flex items-center gap-2">
                           <span>{profile.email}</span>
                           {isProfileSuper && (
-                            <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-wider text-amber-600 bg-amber-500/10 border-amber-500/20">
+                            <Badge variant="secondary" className="text-[10px] uppercase font-bold tracking-wider bg-[#F5A623] text-[#0F172A] border-0">
                               Owner
                             </Badge>
                           )}

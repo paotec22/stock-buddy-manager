@@ -44,10 +44,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Motorized curtain tracks, smart tubular motors, telescopic rails, roller blinds, gliders, and drapery automation.",
     icon: Blinds,
-    badgeClass: "bg-sky-500/10 text-sky-700 border-sky-500/20 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30",
-    pillActiveClass: "bg-sky-600 text-white shadow-sm font-semibold border-sky-600",
-    accentBorder: "border-sky-500/30 dark:border-sky-500/20",
-    accentColor: "text-sky-600 dark:text-sky-400",
+    badgeClass: "bg-brand-tint/45 text-brand-deep border-primary/20 dark:bg-primary/15 dark:text-primary dark:border-primary/30",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-brand-deep dark:text-primary",
     keywords: [
       "curtain",
       "track",
@@ -77,10 +77,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Luxury tempered glass touch switches, multi-gang wireless panels, smart dimmers, and DIN-rail breakers.",
     icon: ToggleLeft,
-    badgeClass: "bg-indigo-500/10 text-indigo-700 border-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30",
-    pillActiveClass: "bg-indigo-600 text-white shadow-sm font-semibold border-indigo-600",
-    accentBorder: "border-indigo-500/30 dark:border-indigo-500/20",
-    accentColor: "text-indigo-600 dark:text-indigo-400",
+    badgeClass: "bg-brand-tint/45 text-brand-deep border-primary/20 dark:bg-primary/15 dark:text-primary dark:border-primary/30",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-brand-deep dark:text-primary",
     keywords: [
       "switch",
       "switches",
@@ -107,10 +107,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Smart architectural lighting, RGB/CCT LED strip lights, smart bulbs, solar floodlights, street lamps, and power drivers.",
     icon: Lightbulb,
-    badgeClass: "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
-    pillActiveClass: "bg-amber-600 text-white shadow-sm font-semibold border-amber-600",
-    accentBorder: "border-amber-500/30 dark:border-amber-500/20",
-    accentColor: "text-amber-600 dark:text-amber-400",
+    badgeClass: "bg-brand-tint/45 text-brand-deep border-primary/20 dark:bg-primary/15 dark:text-primary dark:border-primary/30",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-brand-deep dark:text-primary",
     keywords: [
       "light",
       "lights",
@@ -140,10 +140,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Smart biometric door locks, video doorbells, PTZ cameras, motion sensors, magnetic door contacts, and alarm sirens.",
     icon: ShieldCheck,
-    badgeClass: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
-    pillActiveClass: "bg-emerald-600 text-white shadow-sm font-semibold border-emerald-600",
-    accentBorder: "border-emerald-500/30 dark:border-emerald-500/20",
-    accentColor: "text-emerald-600 dark:text-emerald-400",
+    badgeClass: "bg-brand-tint/45 text-brand-deep border-primary/20 dark:bg-primary/15 dark:text-primary dark:border-primary/30",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-brand-deep dark:text-primary",
     keywords: [
       "lock",
       "door lock",
@@ -172,10 +172,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Central Zigbee/Matter gateways, smart WiFi plugs, smart power strips, universal IR/RF blasters, and energy monitors.",
     icon: Router,
-    badgeClass: "bg-purple-500/10 text-purple-700 border-purple-500/20 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30",
-    pillActiveClass: "bg-purple-600 text-white shadow-sm font-semibold border-purple-600",
-    accentBorder: "border-purple-500/30 dark:border-purple-500/20",
-    accentColor: "text-purple-600 dark:text-purple-400",
+    badgeClass: "bg-brand-tint/45 text-brand-deep border-primary/20 dark:bg-primary/15 dark:text-primary dark:border-primary/30",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-brand-deep dark:text-primary",
     keywords: [
       "gateway",
       "gateways",
@@ -204,10 +204,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Heavy-duty ceiling/wall brackets, power supplies, connecting cables, fasteners, adapters, and genuine spare parts.",
     icon: Wrench,
-    badgeClass: "bg-teal-500/10 text-teal-700 border-teal-500/20 dark:bg-teal-500/15 dark:text-teal-300 dark:border-teal-500/30",
-    pillActiveClass: "bg-teal-600 text-white shadow-sm font-semibold border-teal-600",
-    accentBorder: "border-teal-500/30 dark:border-teal-500/20",
-    accentColor: "text-teal-600 dark:text-teal-400",
+    badgeClass: "bg-secondary text-foreground border-border",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-foreground",
     keywords: [
       "bracket",
       "brackets",
@@ -236,10 +236,10 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Additional lifestyle automation hardware, smart devices, and uncategorized inventory.",
     icon: Package,
-    badgeClass: "bg-slate-500/10 text-slate-700 border-slate-500/20 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/30",
-    pillActiveClass: "bg-slate-700 text-white shadow-sm font-semibold border-slate-700",
-    accentBorder: "border-slate-500/30 dark:border-slate-500/20",
-    accentColor: "text-slate-600 dark:text-slate-400",
+    badgeClass: "bg-secondary text-muted-foreground border-border",
+    pillActiveClass: "bg-primary text-primary-foreground font-semibold border-primary",
+    accentBorder: "border-border hover:border-primary/40",
+    accentColor: "text-muted-foreground",
     keywords: [],
   },
 ];

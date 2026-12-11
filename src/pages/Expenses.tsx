@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Table,
   TableBody,
   TableCell,
@@ -33,11 +39,10 @@ import {
   PlusCircle,
   Clock,
   Trash2,
-  Search,
   MapPin,
   TrendingDown,
-  Receipt,
   Loader2,
+  MoreHorizontal,
 } from "lucide-react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -45,6 +50,15 @@ import { supabase } from "@/lib/supabase";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { toast } from "sonner";
 import { formatCurrency } from "@/utils/formatters";
+import {
+  PageHeader,
+  PageToolbar,
+  StatCard,
+  StatCardGrid,
+  DataTableShell,
+  EmptyState,
+  LoadingState,
+} from "@/components/shared";
 
 const EXPENSE_CATEGORIES = [
   "Utilities",
@@ -78,6 +92,10 @@ interface InstallationRecord {
 
 export default function Expenses() {
   const queryClient = useQueryClient();
+  const expenseInputRef = useRef<HTMLInputElement>(null);
+
+  const [activeTab, setActiveTab] = useState<string>("record");
+  const [entryMode, setEntryMode] = useState<"expense" | "installation">("expense");
 
   // Expense form state
   const [description, setDescription] = useState("");
@@ -114,7 +132,7 @@ export default function Expenses() {
   });
 
   // Fetch recent installations
-  const { data: installations = [], isLoading: isLoadingInstallations } = useQuery({
+  const { data: installations = [] } = useQuery({
     queryKey: ["installations-records"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -270,134 +288,126 @@ export default function Expenses() {
     return matchesSearch && matchesLocation;
   });
 
+  const handleJumpToEntry = () => {
+    setActiveTab("record");
+    setTimeout(() => expenseInputRef.current?.focus(), 60);
+  };
+
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
-    <div className="space-y-6 pb-12">
-      {/* Header Ribbon */}
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Expenses & Installations
-            </h1>
-            <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider">
-              Finance
-            </Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Log company operating costs, rent, utilities, and customer installation job charges
-          </p>
-        </div>
-      </div>
+      <div className="space-y-6 pb-12">
+        <PageHeader
+          title="Expenses & Installations"
+          description="Log operating costs, utilities, rent, and customer installation charges"
+          meta="Finance"
+          primaryAction={{
+            label: "New Entry",
+            icon: <PlusCircle className="h-4 w-4" />,
+            onClick: handleJumpToEntry,
+          }}
+        />
 
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border border-border/80 bg-card shadow-xs">
-          <CardContent className="p-4 sm:p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-                This Month&apos;s Overhead
-              </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-foreground mt-1 block">
-                {formatCurrency(thisMonthTotalExpense)}
-              </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 block tabular-nums">
-                {thisMonthExpenses.length} overhead entries recorded
-              </span>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center shrink-0">
-              <TrendingDown className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
+        <StatCardGrid columns={3}>
+          <StatCard
+            label="This Month's Overhead"
+            value={formatCurrency(thisMonthTotalExpense)}
+            meta={`${thisMonthExpenses.length} entries recorded`}
+            icon={<TrendingDown className="h-4 w-4" />}
+            tone="destructive"
+          />
+          <StatCard
+            label="This Month's Installations"
+            value={formatCurrency(thisMonthTotalInstallation)}
+            meta={`${thisMonthInstallations.length} job charges recorded`}
+            icon={<Wrench className="h-4 w-4" />}
+            tone="brand"
+          />
+          <StatCard
+            label="Active Branches"
+            value={LOCATIONS.join(" · ")}
+            meta={`${LOCATIONS.length} cost centers tracked`}
+            icon={<MapPin className="h-4 w-4" />}
+            tone="neutral"
+          />
+        </StatCardGrid>
 
-        <Card className="border border-border/80 bg-card shadow-xs">
-          <CardContent className="p-4 sm:p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-                This Month&apos;s Installations
-              </span>
-              <span className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-foreground mt-1 block">
-                {formatCurrency(thisMonthTotalInstallation)}
-              </span>
-              <span className="text-[11px] text-muted-foreground mt-0.5 block tabular-nums">
-                {thisMonthInstallations.length} job charges recorded
-              </span>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-              <Wrench className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full sm:w-auto grid-cols-2 h-11 p-1 bg-muted/60 border border-border rounded-xl">
+            <TabsTrigger
+              value="record"
+              className="flex items-center gap-2 text-xs sm:text-sm font-semibold rounded-lg"
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>Record Entry</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="history"
+              className="flex items-center gap-2 text-xs sm:text-sm font-semibold rounded-lg tabular-nums"
+            >
+              <Clock className="h-4 w-4" />
+              <span>Recent Activity ({expenses.length + installations.length})</span>
+            </TabsTrigger>
+          </TabsList>
 
-        <Card className="border border-border/80 bg-card shadow-2xs">
-          <CardContent className="p-4 sm:p-5 flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block">
-                Active Branches
-              </span>
-              <div className="flex items-center gap-1.5 mt-1.5">
-                {LOCATIONS.map((loc) => (
-                  <Badge key={loc} variant="secondary" className="text-xs font-semibold">
-                    <MapPin className="h-3 w-3 mr-1" />
-                    {loc}
-                  </Badge>
-                ))}
+          {/* Tab 1: Focused Single-Card Form with Mode Switcher */}
+          <TabsContent value="record" className="focus-visible:outline-none">
+            <Card className="max-w-2xl p-5 sm:p-6 space-y-5">
+              {/* Entry type segmented switch */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
+                <div>
+                  <h2 className="text-base font-semibold text-foreground">
+                    {entryMode === "expense"
+                      ? "Log Operating Expense"
+                      : "Log Installation Charge"}
+                  </h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {entryMode === "expense"
+                      ? "Record business overheads, utilities, salaries, or local supplies."
+                      : "Record site technician labor and setup fees for client deliveries."}
+                  </p>
+                </div>
+
+                <div className="inline-flex rounded-lg border border-border bg-secondary/50 p-1 shrink-0 self-start">
+                  <button
+                    type="button"
+                    onClick={() => setEntryMode("expense")}
+                    className={cn(
+                      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5",
+                      entryMode === "expense"
+                        ? "bg-card text-foreground border border-border"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <DollarSign className="h-3.5 w-3.5" />
+                    <span>Operating Cost</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEntryMode("installation")}
+                    className={cn(
+                      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors flex items-center gap-1.5",
+                      entryMode === "installation"
+                        ? "bg-card text-foreground border border-border"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    <Wrench className="h-3.5 w-3.5" />
+                    <span>Installation</span>
+                  </button>
+                </div>
               </div>
-              <span className="text-[11px] text-muted-foreground mt-1 block">
-                Cost centers tracked
-              </span>
-            </div>
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <Receipt className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
-      {/* Main Tabs: Entry Forms vs History */}
-      <Tabs defaultValue="record" className="space-y-6">
-        <TabsList className="grid w-full sm:w-auto grid-cols-2 h-10 p-1 bg-muted/60 border border-border/80 rounded-xl">
-          <TabsTrigger
-            value="record"
-            className="flex items-center gap-2 text-xs sm:text-sm font-semibold rounded-lg data-[state=active]:shadow-xs"
-          >
-            <PlusCircle className="h-4 w-4" />
-            <span>Record Entry</span>
-          </TabsTrigger>
-          <TabsTrigger
-            value="history"
-            className="flex items-center gap-2 text-xs sm:text-sm font-semibold rounded-lg data-[state=active]:shadow-xs"
-          >
-            <Clock className="h-4 w-4" />
-            <span>Recent Activity ({expenses.length + installations.length})</span>
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Tab 1: Record Forms */}
-        <TabsContent value="record" className="space-y-6 focus-visible:outline-none">
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* New Expense Form */}
-            <Card className="border border-border bg-card shadow-xs">
-              <CardHeader className="p-5 pb-3">
-                <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-foreground">
-                  <DollarSign className="h-4.5 w-4.5 text-primary" />
-                  <span>Log Operating Expense</span>
-                </CardTitle>
-                <CardDescription>
-                  Record business overheads, utilities, salaries, or local supplies
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-5 pt-2">
+              {entryMode === "expense" ? (
                 <form onSubmit={handleExpenseSubmit} className="space-y-4">
                   <div>
                     <label
                       htmlFor="description"
-                      className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                      className="block text-xs font-medium text-muted-foreground mb-1.5"
                     >
-                      Expense Description
+                      Expense description
                     </label>
                     <Input
+                      ref={expenseInputRef}
                       id="description"
                       value={description}
                       onChange={(e) => setDescription(e.target.value)}
@@ -407,16 +417,16 @@ export default function Expenses() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="amount"
-                        className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                        className="block text-xs font-medium text-muted-foreground mb-1.5"
                       >
                         Amount (₦)
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-sm font-bold text-muted-foreground">
+                        <span className="absolute left-3 top-2.5 text-sm font-semibold text-muted-foreground">
                           ₦
                         </span>
                         <Input
@@ -436,13 +446,13 @@ export default function Expenses() {
                     <div>
                       <label
                         htmlFor="category"
-                        className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                        className="block text-xs font-medium text-muted-foreground mb-1.5"
                       >
                         Category
                       </label>
                       <Select value={category} onValueChange={setCategory}>
                         <SelectTrigger id="category" className="h-10 text-sm">
-                          <SelectValue placeholder="Select Category" />
+                          <SelectValue placeholder="Select category" />
                         </SelectTrigger>
                         <SelectContent>
                           {EXPENSE_CATEGORIES.map((cat) => (
@@ -455,17 +465,17 @@ export default function Expenses() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="location"
-                        className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                        className="block text-xs font-medium text-muted-foreground mb-1.5"
                       >
-                        Branch / Location
+                        Branch / location
                       </label>
                       <Select value={selectedLocation} onValueChange={setSelectedLocation}>
                         <SelectTrigger id="location" className="h-10 text-sm">
-                          <SelectValue placeholder="Select Branch" />
+                          <SelectValue placeholder="Select branch" />
                         </SelectTrigger>
                         <SelectContent>
                           {LOCATIONS.map((loc) => (
@@ -478,8 +488,8 @@ export default function Expenses() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-                        Expense Date
+                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                        Expense date
                       </label>
                       <Popover>
                         <PopoverTrigger asChild>
@@ -508,46 +518,39 @@ export default function Expenses() {
                     </div>
                   </div>
 
-                  <Button
-                    type="submit"
-                    disabled={isSubmittingExpense}
-                    className="w-full h-11 text-sm font-semibold shadow-xs"
-                  >
-                    {isSubmittingExpense ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        <span>Recording Expense...</span>
-                      </>
-                    ) : (
-                      <>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        <span>Save Operating Expense</span>
-                      </>
-                    )}
-                  </Button>
+                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border">
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {parseFloat(amount) > 0
+                        ? `Total to record: ${formatCurrency(parseFloat(amount))}`
+                        : "Enter details to log operating expense"}
+                    </span>
+                    <Button
+                      type="submit"
+                      disabled={isSubmittingExpense}
+                      className="min-h-[44px] px-6 text-sm font-semibold"
+                    >
+                      {isSubmittingExpense ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <span>Recording...</span>
+                        </>
+                      ) : (
+                        <>
+                          <PlusCircle className="mr-2 h-4 w-4" />
+                          <span>Save Operating Expense</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </form>
-              </CardContent>
-            </Card>
-
-            {/* New Installation Form */}
-            <Card className="border border-border bg-card shadow-xs">
-              <CardHeader className="p-5 pb-3">
-                <CardTitle className="text-base sm:text-lg flex items-center gap-2 text-foreground">
-                  <Wrench className="h-4.5 w-4.5 text-primary" />
-                  <span>Log Installation Charge</span>
-                </CardTitle>
-                <CardDescription>
-                  Record site technician labor and setup fees for delivered client systems
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-5 pt-2">
+              ) : (
                 <form onSubmit={handleInstallationSubmit} className="space-y-4">
                   <div>
                     <label
                       htmlFor="installationDescription"
-                      className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                      className="block text-xs font-medium text-muted-foreground mb-1.5"
                     >
-                      Installation Details
+                      Installation details
                     </label>
                     <Input
                       id="installationDescription"
@@ -559,16 +562,16 @@ export default function Expenses() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
                         htmlFor="installationAmount"
-                        className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5"
+                        className="block text-xs font-medium text-muted-foreground mb-1.5"
                       >
-                        Charge Amount (₦)
+                        Charge amount (₦)
                       </label>
                       <div className="relative">
-                        <span className="absolute left-3 top-2.5 text-sm font-bold text-muted-foreground">
+                        <span className="absolute left-3 top-2.5 text-sm font-semibold text-muted-foreground">
                           ₦
                         </span>
                         <Input
@@ -586,8 +589,8 @@ export default function Expenses() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
-                        Installation Date
+                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">
+                        Installation date
                       </label>
                       <Popover>
                         <PopoverTrigger asChild>
@@ -620,239 +623,117 @@ export default function Expenses() {
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-lg border border-border/70 bg-muted/30 text-xs text-muted-foreground space-y-1">
-                    <span className="font-semibold text-foreground block">Installation Notes:</span>
-                    <p>Installation charges are logged as dedicated service job records in the analytics ledger.</p>
-                  </div>
+                  <p className="text-xs text-muted-foreground bg-secondary/40 rounded-lg px-3 py-2.5">
+                    Installation charges are logged as service job records in the reports and analytics ledger.
+                  </p>
 
-                  <Button
-                    type="submit"
-                    disabled={isSubmittingInstallation}
-                    className="w-full h-11 text-sm font-semibold shadow-xs"
-                  >
-                    {isSubmittingInstallation ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        <span>Recording Installation...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Wrench className="mr-2 h-4 w-4" />
-                        <span>Save Installation Job</span>
-                      </>
-                    )}
-                  </Button>
+                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border">
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {parseFloat(installationAmount) > 0
+                        ? `Charge fee: ${formatCurrency(parseFloat(installationAmount))}`
+                        : "Enter fee and installation date"}
+                    </span>
+                    <Button
+                      type="submit"
+                      disabled={isSubmittingInstallation}
+                      className="min-h-[44px] px-6 text-sm font-semibold"
+                    >
+                      {isSubmittingInstallation ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <span>Recording...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Wrench className="mr-2 h-4 w-4" />
+                          <span>Save Installation Job</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </form>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Tab 2: Recent Records & History */}
-        <TabsContent value="history" className="space-y-4 focus-visible:outline-none">
-          <Card className="border border-border bg-card shadow-xs">
-            <CardHeader className="p-4 sm:p-5 pb-3">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <CardTitle className="text-base sm:text-lg">Recent Expenses & Activity</CardTitle>
-                  <CardDescription>
-                    Review, filter, or remove logged overhead costs and installation entries
-                  </CardDescription>
-                </div>
-                {/* Search & Location Filter */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                  <div className="relative flex-1 sm:w-56">
-                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                    <Input
-                      placeholder="Search entries..."
-                      value={searchFilter}
-                      onChange={(e) => setSearchFilter(e.target.value)}
-                      className="pl-8 h-9 text-xs"
-                    />
-                  </div>
-                  <Select value={locationFilter} onValueChange={setLocationFilter}>
-                    <SelectTrigger className="h-9 w-full sm:w-32 text-xs">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Branches</SelectItem>
-                      {LOCATIONS.map((loc) => (
-                        <SelectItem key={loc} value={loc.toLowerCase()}>
-                          {loc}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-0 sm:p-5 sm:pt-0">
-              {isLoadingExpenses ? (
-                <div className="p-8 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
-                  <span className="text-xs">Loading records...</span>
-                </div>
-              ) : filteredExpenses.length === 0 ? (
-                <div className="p-8 text-center text-muted-foreground space-y-1">
-                  <p className="text-sm font-medium">No expenses matching your criteria</p>
-                  <p className="text-xs">Log a new expense above to see it reflected in this list</p>
-                </div>
-              ) : (
-                <>
-                  {/* Mobile Card List (< sm) */}
-                  <div className="block sm:hidden divide-y divide-border/60 p-3 space-y-3">
-                    {filteredExpenses.map((expense) => (
-                      <div key={expense.id} className="pt-3 first:pt-0 space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1 min-w-0">
-                            <span className="text-xs font-semibold text-foreground block">
-                              {expense.description}
-                            </span>
-                            <span className="text-[11px] font-mono text-muted-foreground">
-                              {format(new Date(expense.expense_date), "dd MMM yyyy")}
-                            </span>
-                          </div>
-                          <span className="font-mono font-bold text-sm text-foreground shrink-0">
-                            {formatCurrency(Number(expense.amount || 0))}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <Badge variant="secondary" className="text-[11px] font-medium">
-                              {expense.category}
-                            </Badge>
-                            <Badge variant="outline" className="text-[11px]">
-                              {expense.location}
-                            </Badge>
-                          </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            disabled={deletingId === expense.id}
-                            onClick={() => handleDeleteExpense(expense.id)}
-                            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg active:scale-95"
-                            title="Delete record"
-                          >
-                            {deletingId === expense.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-3.5 w-3.5 mr-1" />
-                            )}
-                            <span>Delete</span>
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Desktop Table View (>= sm) */}
-                  <div className="hidden sm:block border-t sm:border border-border/80 sm:rounded-lg overflow-hidden">
-                    <Table>
-                      <TableHeader className="bg-muted/50">
-                        <TableRow>
-                          <TableHead className="text-xs font-semibold uppercase">Date</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase">Description</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase">Category</TableHead>
-                          <TableHead className="text-xs font-semibold uppercase">Branch</TableHead>
-                          <TableHead className="text-right text-xs font-semibold uppercase">Amount</TableHead>
-                          <TableHead className="text-center text-xs font-semibold uppercase w-[80px]">
-                            Actions
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {filteredExpenses.map((expense) => (
-                          <TableRow key={expense.id} className="hover:bg-muted/20">
-                            <TableCell className="text-xs font-mono text-muted-foreground whitespace-nowrap">
-                              {format(new Date(expense.expense_date), "dd/MM/yyyy")}
-                            </TableCell>
-                            <TableCell className="text-xs font-medium text-foreground">
-                              {expense.description}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="secondary" className="text-[11px] font-medium">
-                                {expense.category}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className="text-[11px]">
-                                {expense.location}
-                              </Badge>
-                            </TableCell>
-                            <TableCell className="text-right font-mono tabular-nums font-bold text-xs sm:text-sm text-foreground">
-                              {formatCurrency(Number(expense.amount || 0))}
-                            </TableCell>
-                            <TableCell className="text-center">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                disabled={deletingId === expense.id}
-                                onClick={() => handleDeleteExpense(expense.id)}
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                                title="Delete record"
-                              >
-                                {deletingId === expense.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                )}
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
-                </>
               )}
-            </CardContent>
-          </Card>
+            </Card>
+          </TabsContent>
 
-          {/* Installation Activity Table */}
-          {installations.length > 0 && (
-            <Card className="border border-border bg-card shadow-xs">
-              <CardHeader className="p-4 sm:p-5 pb-3">
-                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                  <Wrench className="h-4 w-4 text-primary" />
-                  <span>Recent Installation Charges</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0 sm:p-5 sm:pt-0">
+          {/* Tab 2: Recent Records & History */}
+          <TabsContent value="history" className="space-y-5 focus-visible:outline-none">
+            <PageToolbar
+              searchValue={searchFilter}
+              onSearchChange={setSearchFilter}
+              searchPlaceholder="Search expense description or category..."
+              filters={
+                <Select value={locationFilter} onValueChange={setLocationFilter}>
+                  <SelectTrigger className="h-10 w-full sm:w-40 text-xs sm:text-sm bg-card border-border">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Branches</SelectItem>
+                    {LOCATIONS.map((loc) => (
+                      <SelectItem key={loc} value={loc.toLowerCase()}>
+                        {loc}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              }
+            />
+
+            {isLoadingExpenses ? (
+              <LoadingState label="Loading expense records..." />
+            ) : filteredExpenses.length === 0 ? (
+              <EmptyState
+                icon={<TrendingDown className="h-5 w-5" />}
+                title="No matching expenses found"
+                description="Log an operating expense or clear your current branch/search filter."
+                actionLabel="Record Expense"
+                onAction={handleJumpToEntry}
+                secondaryActionLabel={
+                  searchFilter || locationFilter !== "all" ? "Reset Filters" : undefined
+                }
+                onSecondaryAction={() => {
+                  setSearchFilter("");
+                  setLocationFilter("all");
+                }}
+              />
+            ) : (
+              <DataTableShell
+                title="Operating Expenses"
+                summary={`${filteredExpenses.length} entries`}
+              >
                 {/* Mobile Card List (< sm) */}
-                <div className="block sm:hidden divide-y divide-border/60 p-3 space-y-3">
-                  {installations.map((inst) => (
-                    <div key={inst.id} className="pt-3 first:pt-0 space-y-2">
+                <div className="block sm:hidden divide-y divide-border p-4 space-y-3">
+                  {filteredExpenses.map((expense) => (
+                    <div key={expense.id} className="pt-3 first:pt-0 space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <span className="text-xs font-semibold text-foreground block">
-                            {inst.description}
+                          <span className="text-sm font-medium text-foreground block">
+                            {expense.description}
                           </span>
-                          <span className="text-[11px] font-mono text-muted-foreground">
-                            {format(new Date(inst.installation_date), "dd MMM yyyy")}
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {format(new Date(expense.expense_date), "dd MMM yyyy")} ·{" "}
+                            {expense.category} · {expense.location}
                           </span>
                         </div>
-                        <span className="font-mono font-bold text-sm text-foreground shrink-0">
-                          {formatCurrency(Number(inst.amount || 0))}
+                        <span className="font-mono tabular-nums font-semibold text-sm text-foreground shrink-0">
+                          {formatCurrency(Number(expense.amount || 0))}
                         </span>
                       </div>
-                      <div className="flex items-center justify-end pt-1">
+                      <div className="flex justify-end">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
-                          disabled={deletingId === inst.id}
-                          onClick={() => handleDeleteInstallation(inst.id)}
-                          className="h-8 px-2.5 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg active:scale-95"
-                          title="Delete installation record"
+                          disabled={deletingId === expense.id}
+                          onClick={() => handleDeleteExpense(expense.id)}
+                          className="min-h-[44px] px-3 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                         >
-                          {deletingId === inst.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          {deletingId === expense.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
                           ) : (
-                            <Trash2 className="h-3.5 w-3.5 mr-1" />
+                            <Trash2 className="h-3.5 w-3.5 mr-1.5" />
                           )}
-                          <span>Delete</span>
+                          Delete
                         </Button>
                       </div>
                     </div>
@@ -860,58 +741,181 @@ export default function Expenses() {
                 </div>
 
                 {/* Desktop Table View (>= sm) */}
-                <div className="hidden sm:block border-t sm:border border-border/80 sm:rounded-lg overflow-hidden">
+                <div className="hidden sm:block">
                   <Table>
-                    <TableHeader className="bg-muted/50">
+                    <TableHeader>
                       <TableRow>
-                        <TableHead className="text-xs font-semibold uppercase">Date</TableHead>
-                        <TableHead className="text-xs font-semibold uppercase">Description</TableHead>
-                        <TableHead className="text-right text-xs font-semibold uppercase">Fee Charged</TableHead>
-                        <TableHead className="text-center text-xs font-semibold uppercase w-[80px]">
-                          Actions
-                        </TableHead>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead>Category</TableHead>
+                        <TableHead>Branch</TableHead>
+                        <TableHead className="text-right">Amount</TableHead>
+                        <TableHead className="text-right w-[70px]">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {installations.map((inst) => (
-                        <TableRow key={inst.id} className="hover:bg-muted/20">
-                          <TableCell className="text-xs font-mono text-muted-foreground whitespace-nowrap">
-                            {format(new Date(inst.installation_date), "dd/MM/yyyy")}
+                      {filteredExpenses.map((expense) => (
+                        <TableRow key={expense.id} className="hover:bg-muted/30">
+                          <TableCell className="text-xs font-mono tabular-nums text-muted-foreground whitespace-nowrap">
+                            {format(new Date(expense.expense_date), "dd/MM/yyyy")}
                           </TableCell>
-                          <TableCell className="text-xs font-medium text-foreground">
-                            {inst.description}
+                          <TableCell className="text-sm font-medium text-foreground">
+                            {expense.description}
                           </TableCell>
-                          <TableCell className="text-right font-mono tabular-nums font-bold text-xs sm:text-sm text-foreground">
-                            {formatCurrency(Number(inst.amount || 0))}
+                          <TableCell>
+                            <Badge variant="secondary" className="text-xs font-medium">
+                              {expense.category}
+                            </Badge>
                           </TableCell>
-                          <TableCell className="text-center">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              disabled={deletingId === inst.id}
-                              onClick={() => handleDeleteInstallation(inst.id)}
-                              className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                              title="Delete installation record"
-                            >
-                              {deletingId === inst.id ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Trash2 className="h-3.5 w-3.5" />
-                              )}
-                            </Button>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {expense.location}
+                          </TableCell>
+                          <TableCell className="text-right font-mono tabular-nums font-semibold text-sm text-foreground">
+                            {formatCurrency(Number(expense.amount || 0))}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  aria-label="Expense row actions"
+                                >
+                                  {deletingId === expense.id ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  )}
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteExpense(expense.id)}
+                                  disabled={deletingId === expense.id}
+                                  className="text-destructive focus:text-destructive cursor-pointer gap-2"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <span>Delete record</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-      </Tabs>
-    </div>
+              </DataTableShell>
+            )}
+
+            {/* Installation Activity Table */}
+            {installations.length > 0 && (
+              <DataTableShell
+                title="Installation Charges"
+                summary={`${installations.length} job records`}
+              >
+                {/* Mobile Card List (< sm) */}
+                <div className="block sm:hidden divide-y divide-border p-4 space-y-3">
+                  {installations.map((inst) => (
+                    <div key={inst.id} className="pt-3 first:pt-0 space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <span className="text-sm font-medium text-foreground block">
+                            {inst.description}
+                          </span>
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {format(new Date(inst.installation_date), "dd MMM yyyy")}
+                          </span>
+                        </div>
+                        <span className="font-mono tabular-nums font-semibold text-sm text-foreground shrink-0">
+                          {formatCurrency(Number(inst.amount || 0))}
+                        </span>
+                      </div>
+                      <div className="flex justify-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={deletingId === inst.id}
+                          onClick={() => handleDeleteInstallation(inst.id)}
+                          className="min-h-[44px] px-3 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        >
+                          {deletingId === inst.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                          )}
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table View (>= sm) */}
+                <div className="hidden sm:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Description</TableHead>
+                        <TableHead className="text-right">Fee Charged</TableHead>
+                        <TableHead className="text-right w-[70px]">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {installations.map((inst) => (
+                        <TableRow key={inst.id} className="hover:bg-muted/30">
+                          <TableCell className="text-xs font-mono tabular-nums text-muted-foreground whitespace-nowrap">
+                            {format(new Date(inst.installation_date), "dd/MM/yyyy")}
+                          </TableCell>
+                          <TableCell className="text-sm font-medium text-foreground">
+                            {inst.description}
+                          </TableCell>
+                          <TableCell className="text-right font-mono tabular-nums font-semibold text-sm text-foreground">
+                            {formatCurrency(Number(inst.amount || 0))}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  aria-label="Installation row actions"
+                                >
+                                  {deletingId === inst.id ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  )}
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteInstallation(inst.id)}
+                                  disabled={deletingId === inst.id}
+                                  className="text-destructive focus:text-destructive cursor-pointer gap-2"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  <span>Delete record</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </DataTableShell>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </RoleProtectedRoute>
   );
 }

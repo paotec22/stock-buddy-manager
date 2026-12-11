@@ -127,7 +127,7 @@ export function CatalogueQuickView({
 
   return (
     <Dialog open={!!item} onOpenChange={() => onClose()}>
-      <DialogContent className="max-w-[95vw] sm:max-w-[90vw] md:max-w-3xl p-0 overflow-hidden rounded-3xl border border-border/70 bg-card/95 backdrop-blur-md shadow-2xl">
+      <DialogContent className="max-w-[95vw] sm:max-w-[90vw] md:max-w-3xl p-0 overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
         <div className="grid grid-cols-1 md:grid-cols-2 w-full max-h-[88vh] md:max-h-[78vh] overflow-y-auto md:overflow-hidden">
           {/* Left: Image Container */}
           <div className="relative aspect-square md:aspect-auto md:h-full w-full bg-slate-100 dark:bg-slate-900/40 flex items-center justify-center border-b md:border-b-0 md:border-r border-border/40 p-4 overflow-hidden">
@@ -165,7 +165,7 @@ export function CatalogueQuickView({
             {/* Stock pill overlay */}
             <div className="absolute top-4 left-4 z-10">
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-md backdrop-blur-md ${stock.badgeColor}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-sm ${stock.badgeColor}`}
               >
                 <span className={`h-2 w-2 rounded-full ${stock.dotColor}`} />
                 {stock.label}
@@ -174,8 +174,8 @@ export function CatalogueQuickView({
 
             {/* Verified badge overlay */}
             <div className="absolute bottom-4 left-4 z-10 hidden md:block">
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground/80 bg-background/90 px-2.5 py-1 rounded-lg border border-border/50 backdrop-blur-md shadow-xs">
-                <ShieldCheck className="h-3 w-3 text-emerald-500" /> Genuine Puido Product
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground bg-background/95 px-2.5 py-1 rounded-lg border border-border shadow-xs">
+                <ShieldCheck className="h-3 w-3 text-emerald-600" /> Genuine Puido Product
               </span>
             </div>
           </div>

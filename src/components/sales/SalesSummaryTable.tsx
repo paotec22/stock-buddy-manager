@@ -9,15 +9,13 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { format, getMonth, getYear } from "date-fns";
-import { 
-  CalendarRange, 
-  ChevronDown, 
-  ChevronRight, 
-  FileSpreadsheet, 
-  Receipt, 
-  BarChart3,
+import {
+  CalendarRange,
+  ChevronDown,
+  ChevronRight,
+  FileSpreadsheet,
   ArrowUpDown,
-  History
+  History,
 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
 import { downloadCsvFile } from "@/utils/csvExport";
@@ -330,56 +328,20 @@ export function SalesSummaryTable({
       aria-labelledby="monthly-branch-summary-heading"
       className="space-y-4 pt-1"
     >
-      {/* Top Navigation Banner: View switcher and Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card/70 border border-border/80 rounded-xl px-3.5 py-2.5 shadow-2xs">
-        <div className="flex items-center gap-2">
-          <CalendarRange className="h-4 w-4 text-primary shrink-0" />
-          <h2
-            id="monthly-branch-summary-heading"
-            className="text-sm sm:text-base font-bold tracking-tight text-foreground"
-          >
-            Monthly &amp; Branch Summary
-          </h2>
-          <span className="text-xs text-muted-foreground font-mono tabular-nums">
-            · {yearGroups.length} {yearGroups.length === 1 ? "year" : "years"} ({yearsLabel})
-          </span>
-        </div>
-
-        {onSwitchView && (
-          <div className="flex items-center gap-1.5 self-start sm:self-auto">
-            <span className="text-xs text-muted-foreground hidden lg:inline mr-1">Switch view:</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onSwitchView('transactions')}
-              className="h-7 sm:h-8 px-2.5 text-xs font-medium bg-background hover:bg-muted cursor-pointer gap-1.5"
-            >
-              <Receipt className="h-3.5 w-3.5 text-primary" />
-              <span>Transactions Ledger</span>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => onSwitchView('chart')}
-              className="h-7 sm:h-8 px-2 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer gap-1"
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              <span className="hidden xs:inline">Analytics</span>
-            </Button>
-          </div>
-        )}
-      </div>
-
-      {/* Section Subtitle & Interactive Controls Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-muted/20 border border-border/60 rounded-xl p-3">
+      {/* Section Summary & Interactive Controls Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-card border border-border rounded-xl p-4">
         <div>
-          <p className="text-xs sm:text-sm font-medium text-foreground">
-            Multi-year revenue matrix across branches and calendar months
-          </p>
-          <p className="text-xs text-muted-foreground mt-0.5 font-mono tabular-nums">
-            {allYearsOrderCount.toLocaleString()} total orders recorded across {branches.length} branches · Total: {formatCurrency(allYearsTotalAmount)}
+          <div className="flex items-center gap-2">
+            <CalendarRange className="h-4 w-4 text-primary shrink-0" />
+            <h2
+              id="monthly-branch-summary-heading"
+              className="text-sm sm:text-base font-semibold tracking-tight text-foreground"
+            >
+              Monthly &amp; Branch Matrix ({yearsLabel})
+            </h2>
+          </div>
+          <p className="text-xs text-muted-foreground mt-1 font-mono tabular-nums">
+            {allYearsOrderCount.toLocaleString()} orders across {branches.length} branches · Total: {formatCurrency(allYearsTotalAmount)}
           </p>
         </div>
 

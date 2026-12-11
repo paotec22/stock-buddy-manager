@@ -232,7 +232,7 @@ export function CatalogueShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[95vw] sm:max-w-2xl rounded-3xl border border-border/70 bg-card/95 backdrop-blur-md shadow-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-[95vw] sm:max-w-2xl rounded-2xl border border-border bg-card shadow-lg p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
         <DialogHeader className="space-y-1.5 pb-2 border-b border-border/40">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -661,8 +661,8 @@ export function CatalogueShareDialog({
               onClick={() => setHidePrices(!hidePrices)}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg border transition-colors ${
                 hidePrices
-                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30"
-                  : "bg-background text-foreground border-border/70"
+                  ? "bg-[#F5A623] text-[#0F172A] border-[#F5A623]"
+                  : "bg-background text-foreground border-border"
               }`}
             >
               {hidePrices ? "Prices Hidden" : "Prices Visible"}

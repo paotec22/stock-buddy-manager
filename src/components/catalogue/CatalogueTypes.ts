@@ -33,9 +33,9 @@ export function getStockStatus(qty: number): StockStatus {
   if (qty <= 10) {
     return {
       label: `Low Stock (${qty})`,
-      badgeColor: "bg-amber-500/10 text-amber-700 border-amber-500/20 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
-      dotColor: "bg-amber-500",
-      textColor: "text-amber-600 dark:text-amber-400",
+      badgeColor: "bg-[#F5A623] text-[#0F172A] border-[#F5A623]",
+      dotColor: "bg-[#0F172A]",
+      textColor: "text-foreground",
       status: "low_stock",
     };
   }

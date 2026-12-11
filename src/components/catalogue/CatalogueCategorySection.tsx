@@ -47,7 +47,7 @@ export function CatalogueCategorySection({
     >
       {/* ── Category Header Banner ── */}
       <div
-        className={`rounded-2xl border ${category.accentBorder} bg-card/90 backdrop-blur-xs p-3.5 sm:p-4 shadow-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
+        className={`rounded-2xl border ${category.accentBorder} bg-card p-3.5 sm:p-4 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3`}
       >
         <div className="flex items-start sm:items-center gap-3">
           <div

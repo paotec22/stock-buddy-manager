@@ -28,7 +28,8 @@ import {
   getItemCostCache,
   setItemCostCache,
 } from "@/utils/profitUtils";
-import { TrendingUp, FileSpreadsheet, ShieldAlert } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
+import { PageHeader } from "@/components/shared";
 
 const ProfitAnalysis = () => {
   const { session } = useAuth();
@@ -281,22 +282,24 @@ const ProfitAnalysis = () => {
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
     <div className="space-y-6 pb-12 animate-in fade-in-50 duration-300">
-      {/* ── HEADER ────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              Profit Analysis & Unit Economics
-            </h1>
-            <span className="hidden md:inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary/10 text-primary">
-              <TrendingUp className="h-3.5 w-3.5" /> Live P&L
-            </span>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-            Accurate revenue, cost of goods sold (COGS), gross margins, operating expenses, and net profitability
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Profit Analysis"
+        description="Revenue, cost of goods sold (COGS), gross margins, operating expenses, and net profitability"
+        meta="Live P&L"
+        primaryAction={{
+          label: "Export Profit CSV",
+          icon: <Download className="h-4 w-4" />,
+          onClick: handleExportCsv,
+        }}
+        secondaryActions={[
+          {
+            label: isRefreshing ? "Refreshing..." : "Refresh Data",
+            icon: <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />,
+            onClick: handleRefresh,
+            disabled: isRefreshing,
+          },
+        ]}
+      />
 
       {/* ── FILTER TOOLBAR ────────────────────────────────── */}
       <ProfitFilterToolbar
@@ -307,9 +310,6 @@ const ProfitAnalysis = () => {
         selectedLocation={selectedLocation}
         onLocationChange={setSelectedLocation}
         locations={locations}
-        onRefresh={handleRefresh}
-        isRefreshing={isRefreshing}
-        onExportCsv={handleExportCsv}
       />
 
       {/* ── AUDIT & COST WARNING BANNER ───────────────────── */}

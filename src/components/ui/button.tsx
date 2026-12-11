@@ -10,19 +10,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm",
+        default: "bg-primary text-primary-foreground font-semibold hover:bg-brand-deep",
+        destructive: "bg-destructive text-destructive-foreground font-semibold hover:bg-destructive/90",
         outline:
-          "border border-input bg-background hover:bg-muted text-foreground shadow-sm",
+          "border border-input bg-card hover:bg-accent hover:text-accent-foreground text-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-muted text-foreground hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        ghost: "hover:bg-accent hover:text-accent-foreground text-foreground",
+        link: "text-brand-deep dark:text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2 min-h-[40px] md:min-h-0",
+        default: "h-10 px-4 py-2 min-h-[44px] md:min-h-0",
         sm: "h-9 rounded-md px-3 text-xs min-h-[36px] md:min-h-0",
         lg: "h-11 rounded-md px-6 text-base min-h-[44px]",
-        icon: "h-10 w-10 min-h-[40px] min-w-[40px]",
+        icon: "h-10 w-10 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0",
         mobile: "h-11 px-4 text-sm font-medium min-h-[44px]",
       },
     },

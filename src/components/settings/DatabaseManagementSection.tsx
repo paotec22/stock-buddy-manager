@@ -151,8 +151,8 @@ export const DatabaseManagementSection = () => {
               <span>Import &amp; Replace Database</span>
             </CardTitle>
             {isSuperAdmin ? (
-              <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30 gap-1 text-[10px]">
-                <Crown className="h-3 w-3 text-amber-500" />
+              <Badge className="bg-[#F5A623] text-[#0F172A] border border-[#F5A623] gap-1 text-[10px] font-semibold">
+                <Crown className="h-3 w-3 text-[#0F172A]" />
                 <span>Super Admin Authorized</span>
               </Badge>
             ) : (
@@ -167,12 +167,12 @@ export const DatabaseManagementSection = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-amber-500/30 bg-amber-500/5 text-amber-900 dark:text-amber-300">
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
-            <AlertTitle className="text-xs font-bold uppercase tracking-wider">
+          <Alert className="border-warning/50 bg-warning/15 text-foreground">
+            <AlertTriangle className="h-4 w-4 text-foreground" />
+            <AlertTitle className="text-xs font-bold uppercase tracking-wider text-foreground">
               Destructive Database Operation
             </AlertTitle>
-            <AlertDescription className="text-xs">
+            <AlertDescription className="text-xs text-muted-foreground">
               Importing data will replace all existing sales, inventory, and expense records.
               {!isSuperAdmin && " Only the designated Super Admin (paotec22) can perform this action."}
             </AlertDescription>

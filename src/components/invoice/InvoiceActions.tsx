@@ -1,5 +1,20 @@
 import { Button } from "@/components/ui/button";
-import { Printer, Download, Save, History, RotateCcw, FileUp } from "lucide-react";
+import {
+  Printer,
+  Download,
+  Save,
+  History,
+  RotateCcw,
+  FileUp,
+  MoreHorizontal,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface InvoiceActionsProps {
   onPrint: () => void;
@@ -20,100 +35,82 @@ export const InvoiceActions = ({
   onImportPdf,
   isSubmitting,
   onReset,
-  isPaidInFull = false
+  isPaidInFull = false,
 }: InvoiceActionsProps) => {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 print:hidden w-full sm:w-auto">
-      {/* Primary Action on mobile / inline on desktop */}
-      <div className="flex items-center gap-1.5 w-full sm:w-auto">
-        <Button 
-          type="button"
-          onClick={onSave} 
-          disabled={isSubmitting}
-          size="sm"
-          className={`h-10 sm:h-9 px-3.5 sm:px-4 text-primary-foreground font-semibold shadow-xs text-xs sm:text-sm flex-1 sm:flex-initial transition-all active:scale-[0.98] ${
-            isPaidInFull 
-              ? "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600" 
-              : "bg-primary hover:bg-primary/90"
-          }`}
-        >
-          <Save className="w-4 h-4 sm:w-3.5 sm:h-3.5 mr-1.5" />
-          <span>{isSubmitting ? "Saving..." : isPaidInFull ? "Save Receipt" : "Save Invoice"}</span>
-        </Button>
+    <div className="flex items-center gap-2 print:hidden w-full sm:w-auto justify-end">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={onDownload}
+        disabled={isSubmitting}
+        className="h-11 sm:h-9 px-3 text-xs sm:text-sm"
+        title={isPaidInFull ? "Download Receipt PDF" : "Download Invoice PDF"}
+      >
+        <Download className="w-4 h-4 mr-1.5" />
+        <span>PDF</span>
+      </Button>
 
-        {onImportPdf && (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={onImportPdf}
-            disabled={isSubmitting}
-            className="h-10 sm:h-9 px-2.5 sm:px-3 bg-primary/5 border-primary/30 hover:bg-primary/10 text-primary font-medium text-xs sm:text-sm shrink-0 active:scale-[0.98]"
-            title="Import PDF to populate invoice"
+            className="h-11 sm:h-9 px-3 text-xs sm:text-sm gap-1.5"
           >
-            <FileUp className="w-4 h-4 sm:w-3.5 sm:h-3.5 sm:mr-1.5 text-primary" />
-            <span className="hidden sm:inline">Import PDF</span>
-            <span className="sm:hidden">PDF</span>
+            <MoreHorizontal className="w-4 h-4" />
+            <span>More</span>
           </Button>
-        )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuItem onClick={onPrint} disabled={isSubmitting}>
+            <Printer className="mr-2 h-4 w-4" />
+            <span>{isPaidInFull ? "Print Receipt" : "Print Invoice"}</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onShowSavedInvoices}>
+            <History className="mr-2 h-4 w-4 text-primary" />
+            <span>Saved Invoices &amp; Receipts</span>
+          </DropdownMenuItem>
+          {onImportPdf && (
+            <DropdownMenuItem onClick={onImportPdf} disabled={isSubmitting}>
+              <FileUp className="mr-2 h-4 w-4 text-primary" />
+              <span>Import from PDF</span>
+            </DropdownMenuItem>
+          )}
+          {onReset && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={onReset}
+                disabled={isSubmitting}
+                className="text-destructive focus:text-destructive focus:bg-destructive/10"
+              >
+                <RotateCcw className="mr-2 h-4 w-4" />
+                <span>Reset Form</span>
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
 
-        {onReset && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onReset}
-            disabled={isSubmitting}
-            className="h-10 sm:h-9 px-3 bg-background border-input hover:bg-muted font-medium text-xs sm:text-sm shrink-0 active:scale-[0.98]"
-            title="Reset Form"
-          >
-            <RotateCcw className="w-4 h-4 sm:w-3.5 sm:h-3.5 sm:mr-1.5 text-muted-foreground" />
-            <span className="hidden sm:inline">Reset</span>
-          </Button>
-        )}
-      </div>
-
-      {/* Secondary Actions Row - full width 3-column grid on mobile */}
-      <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto">
-        <Button 
-          type="button"
-          variant="outline" 
-          size="sm"
-          onClick={onPrint} 
-          disabled={isSubmitting}
-          className="h-10 sm:h-9 px-2 sm:px-3 bg-background border-input hover:bg-muted font-medium text-xs sm:text-sm flex items-center justify-center active:scale-[0.98]"
-          title={isPaidInFull ? "Print Official Receipt" : "Print Invoice"}
-        >
-          <Printer className="w-4 h-4 sm:w-3.5 sm:h-3.5 mr-1.5 text-foreground shrink-0" />
-          <span>{isPaidInFull ? "Receipt" : "Print"}</span>
-        </Button>
-
-        <Button 
-          type="button"
-          variant="outline" 
-          size="sm"
-          onClick={onDownload} 
-          disabled={isSubmitting}
-          className="h-10 sm:h-9 px-2 sm:px-3 bg-background border-input hover:bg-muted font-medium text-xs sm:text-sm flex items-center justify-center active:scale-[0.98]"
-          title={isPaidInFull ? "Download Receipt PDF" : "Download Invoice PDF"}
-        >
-          <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5 mr-1.5 text-foreground shrink-0" />
-          <span>PDF</span>
-        </Button>
-
-        <Button 
-          type="button"
-          variant="outline" 
-          size="sm"
-          onClick={onShowSavedInvoices}
-          className="h-10 sm:h-9 px-2 sm:px-3 bg-background border-input hover:bg-muted font-medium text-xs sm:text-sm flex items-center justify-center active:scale-[0.98]"
-          title="View Saved Invoices & Receipts"
-        >
-          <History className="w-4 h-4 sm:w-3.5 sm:h-3.5 mr-1.5 text-primary shrink-0" />
-          <span>Saved</span>
-        </Button>
-      </div>
+      <Button
+        type="button"
+        onClick={onSave}
+        disabled={isSubmitting}
+        size="sm"
+        className={`h-11 sm:h-9 px-4 text-xs sm:text-sm font-semibold flex-1 sm:flex-initial ${
+          isPaidInFull
+            ? "bg-success hover:bg-success/90 text-white"
+            : "bg-primary hover:bg-brand-deep text-primary-foreground"
+        }`}
+      >
+        <Save className="w-4 h-4 mr-1.5" />
+        <span>
+          {isSubmitting ? "Saving..." : isPaidInFull ? "Save Receipt" : "Save Invoice"}
+        </span>
+      </Button>
     </div>
   );
 };
-

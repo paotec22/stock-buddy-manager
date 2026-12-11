@@ -246,10 +246,10 @@ export function QuickExportHubModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md sm:max-w-xl p-0 overflow-hidden bg-card border-border shadow-2xl">
-        <DialogHeader className="p-5 pb-3 border-b border-border/80 bg-gradient-to-r from-muted/50 to-card">
+      <DialogContent className="max-w-md sm:max-w-xl p-0 overflow-hidden bg-card border-border shadow-lg">
+        <DialogHeader className="p-5 pb-3 border-b border-border bg-muted/30">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-primary/10 text-primary">
+            <div className="p-2 rounded-xl bg-primary/10 text-brand-deep dark:text-primary">
               <Download className="h-5 w-5" />
             </div>
             <div>
@@ -351,7 +351,7 @@ export function QuickExportHubModal({
           {/* Urgent Stock Reorders */}
           <div className="flex items-center justify-between p-3 rounded-xl border border-border/70 bg-card hover:bg-muted/40 transition-colors">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <div className="p-2 rounded-lg bg-[#F5A623] text-[#0F172A]">
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div>

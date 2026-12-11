@@ -357,7 +357,7 @@ export function SystemSpeedHealthModal({
       );
     }
     return (
-      <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 font-mono text-xs">
+      <Badge className="bg-[#F5A623] text-[#0F172A] border border-[#F5A623] font-mono text-xs font-semibold">
         ⚠ {dbLatency}ms · High Latency
       </Badge>
     );
@@ -365,11 +365,11 @@ export function SystemSpeedHealthModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md sm:max-w-xl p-0 overflow-hidden bg-card border-border shadow-2xl">
-        <DialogHeader className="p-5 pb-3 border-b border-border/80 bg-gradient-to-r from-muted/50 to-card">
+      <DialogContent className="max-w-md sm:max-w-xl p-0 overflow-hidden bg-card border-border shadow-lg">
+        <DialogHeader className="p-5 pb-3 border-b border-border bg-muted/30">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-primary/10 text-primary">
+              <div className="p-2 rounded-xl bg-primary/10 text-brand-deep dark:text-primary">
                 <Gauge className="h-5 w-5" />
               </div>
               <div>
@@ -450,7 +450,7 @@ export function SystemSpeedHealthModal({
               <div className="text-lg font-bold text-foreground flex items-center gap-1.5 font-mono">
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    isOnline ? "bg-emerald-500 animate-pulse" : "bg-amber-500"
+                    isOnline ? "bg-emerald-600" : "bg-[#F5A623]"
                   }`}
                 />
                 <span className="text-sm font-semibold">{isOnline ? "Online" : "Offline"}</span>
@@ -490,10 +490,10 @@ export function SystemSpeedHealthModal({
           </div>
 
           {/* Turbo Speed Mode Switch */}
-          <div className="flex items-center justify-between p-3.5 rounded-xl border border-border/70 bg-gradient-to-r from-card to-muted/20">
+          <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-muted/20">
             <div className="space-y-0.5 pr-4">
               <div className="flex items-center gap-1.5">
-                <Flame className="h-4 w-4 text-amber-500" />
+                <Flame className="h-4 w-4 text-primary" />
                 <Label htmlFor="turbo-mode-switch" className="text-xs font-semibold text-foreground cursor-pointer">
                   Turbo / Ultra-Low Latency Mode
                 </Label>

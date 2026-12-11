@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -15,7 +14,6 @@ import {
   LayoutDashboard,
   Package,
   TrendingUp,
-  DollarSign,
   PieChart,
   FileText,
   Settings,
@@ -29,8 +27,6 @@ import {
   Wrench,
   Search,
   ChevronDown,
-  Shield,
-  UserCheck,
   User,
   ScanBarcode,
   Zap,
@@ -38,6 +34,7 @@ import {
   ShoppingBag,
   Scale,
   Wallet,
+  Download,
 } from "lucide-react";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
@@ -52,7 +49,9 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { NotificationCenter } from "./notifications/NotificationCenter";
 
 const BarcodeScannerModal = lazy(() =>
-  import("./inventory/BarcodeScannerModal").then((m) => ({ default: m.BarcodeScannerModal }))
+  import("./inventory/BarcodeScannerModal").then((m) => ({
+    default: m.BarcodeScannerModal,
+  }))
 );
 
 interface GroupDropdownItemProps {
@@ -84,22 +83,22 @@ function GroupDropdownItem({
         cn(
           "flex items-start gap-3 rounded-lg p-2.5 transition-colors duration-150 select-none group",
           isActive
-            ? "bg-primary/10 text-primary font-medium"
-            : "hover:bg-muted/80 text-foreground"
+            ? "bg-brand-tint/30 text-brand-deep dark:bg-primary/15 dark:text-primary font-semibold"
+            : "hover:bg-accent/70 text-foreground"
         )
       }
     >
       <div
         className={cn(
-          "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground transition-colors",
-          "group-hover:border-primary/40 group-hover:text-primary group-hover:bg-background"
+          "mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors",
+          "group-hover:border-primary/40 group-hover:text-brand-deep dark:group-hover:text-primary"
         )}
       >
         <Icon className="h-4 w-4" />
       </div>
-      <div className="flex flex-col gap-0.5 leading-none">
+      <div className="flex flex-col gap-0.5 leading-none min-w-0">
         <span className="text-xs font-semibold tracking-tight">{title}</span>
-        <span className="text-[11px] text-muted-foreground line-clamp-1">
+        <span className="text-xs text-muted-foreground line-clamp-1">
           {description}
         </span>
       </div>
@@ -123,7 +122,9 @@ function MobileNavItem({
   end?: boolean;
 }) {
   const location = useLocation();
-  const isDashboardActive = to === "/" && (location.pathname === "/" || location.pathname === "/dashboard");
+  const isDashboardActive =
+    to === "/" &&
+    (location.pathname === "/" || location.pathname === "/dashboard");
   return (
     <NavLink
       to={to}
@@ -132,15 +133,15 @@ function MobileNavItem({
       data-tour={tourId}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-xs font-medium transition-colors duration-150 min-h-[42px]",
-          (isActive || isDashboardActive)
-            ? "bg-primary text-primary-foreground font-semibold shadow-2xs"
-            : "text-muted-foreground hover:text-foreground hover:bg-muted/70 active:bg-muted"
+          "flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors duration-150 min-h-[44px]",
+          isActive || isDashboardActive
+            ? "bg-primary text-primary-foreground font-semibold"
+            : "text-foreground/80 hover:text-foreground hover:bg-accent/70"
         )
       }
     >
       <Icon className="h-4 w-4 shrink-0" />
-      <span>{children}</span>
+      <span className="truncate">{children}</span>
     </NavLink>
   );
 }
@@ -163,7 +164,12 @@ export function TopNavbar() {
       ) {
         return;
       }
-      if ((e.key === "b" || e.key === "B") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (
+        (e.key === "b" || e.key === "B") &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
         e.preventDefault();
         setBarcodeScannerOpen(true);
       }
@@ -172,29 +178,34 @@ export function TopNavbar() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const { userRole, isSuperAdmin, isAdmin, isInventoryManager, isUploader } = useUserRole();
+  const { userRole, isSuperAdmin, isAdmin, isInventoryManager } =
+    useUserRole();
 
   if (!session) return null;
 
-  // Check active module groups
+  const isDashboardActive =
+    location.pathname === "/" || location.pathname === "/dashboard";
+
   const isStockActive =
     location.pathname === "/inventory" ||
     location.pathname.startsWith("/inventory/") ||
-    location.pathname === "/catalogue" ||
-    location.pathname === "/marketing";
+    location.pathname === "/catalogue";
 
-  const isCommerceActive =
+  const isSalesActive =
     location.pathname === "/create-invoice" ||
     location.pathname === "/sales" ||
     location.pathname === "/customers" ||
     location.pathname === "/purchases" ||
     location.pathname === "/request";
 
-  const isFinancialsActive =
+  const isMoneyActive =
     location.pathname === "/profit-analysis" ||
     location.pathname === "/expenses" ||
     location.pathname === "/reconciliation" ||
     location.pathname === "/reports";
+
+  const isToolsActive =
+    location.pathname === "/marketing" || location.pathname === "/settings";
 
   const handleSignOut = async () => {
     try {
@@ -212,64 +223,68 @@ export function TopNavbar() {
 
   const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
   const closeMobile = () => setMobileOpen(false);
-
-  const openSearch = () => {
+  const openSearch = () =>
     window.dispatchEvent(new CustomEvent("open-command-palette"));
-  };
+  const openSpeedHealth = () =>
+    window.dispatchEvent(new CustomEvent("open-speed-health-modal"));
 
   const roleLabel = getRoleLabel(session?.user?.email, userRole);
-  const isDashboardActive = location.pathname === "/" || location.pathname === "/dashboard";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/80 print:hidden">
-      <div className="flex h-14 items-center px-4 md:px-6 w-full max-w-7xl mx-auto justify-between gap-2">
-        {/* Left: Brand / Logo */}
-        <div className="flex items-center gap-3 shrink-0">
-          <NavLink
-            to="/"
-            className="flex items-center group select-none"
-          >
-            <SIManagerLogo variant="auto" size="sm" />
-          </NavLink>
-        </div>
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card print:hidden">
+      <div className="flex h-14 items-center justify-between gap-4 px-4 md:px-6 w-full max-w-7xl mx-auto">
+        {/* Left: Brand Lockup */}
+        <NavLink
+          to="/"
+          className="flex items-center shrink-0 select-none rounded-md"
+        >
+          <SIManagerLogo variant="auto" size="sm" />
+        </NavLink>
 
-        {/* Center: Modern Segmented Dropdown Navigation (Desktop) */}
-        <nav className="hidden md:flex items-center gap-1.5">
-          {/* Dashboard Direct Nav */}
+        {/* Center: 5 Labelled Section Controls */}
+        <nav
+          aria-label="Primary Navigation"
+          className="hidden md:flex items-center gap-1 lg:gap-1.5"
+        >
+          {/* 1. Overview */}
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 outline-none select-none whitespace-nowrap shrink-0",
-                (isActive || isDashboardActive)
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0",
+                isActive || isDashboardActive
+                  ? "bg-brand-tint/35 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold"
+                  : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
               )
             }
           >
-            <LayoutDashboard className="h-3.5 w-3.5" />
-            <span>Dashboard</span>
+            <LayoutDashboard className="h-4 w-4 shrink-0" />
+            <span>Overview</span>
           </NavLink>
 
-          {/* Stock & Catalog Dropdown */}
+          {/* 2. Stock */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 className={cn(
-                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 outline-none select-none whitespace-nowrap shrink-0",
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0",
                   isStockActive
-                    ? "bg-primary text-primary-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                    ? "bg-brand-tint/35 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
                 )}
               >
-                <Package className="h-3.5 w-3.5" />
-                <span>Stock & Catalog</span>
-                <ChevronDown className="h-3 w-3 opacity-70 ml-0.5" />
+                <Package className="h-4 w-4 shrink-0" />
+                <span>Stock</span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-70" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64 p-1.5 shadow-md">
+            <DropdownMenuContent align="start" className="w-64 p-1.5">
+              <DropdownMenuLabel className="text-xs font-medium text-muted-foreground px-2.5 py-1">
+                Stock &amp; Showroom
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
               <GroupDropdownItem
                 to="/inventory"
                 end
@@ -281,259 +296,312 @@ export function TopNavbar() {
               <GroupDropdownItem
                 to="/inventory/accessories"
                 icon={Wrench}
-                title="Accessories (Spares)"
-                description="Spare parts & unpriced hardware"
+                title="Accessories"
+                description="Spare parts & auxiliary hardware"
               />
               <GroupDropdownItem
                 to="/catalogue"
                 icon={ImageIcon}
                 title="Product Catalogue"
-                description="Visual showroom & customer share link"
+                description="Showroom & customer share link"
                 tourId="sidebar-catalogue"
-              />
-              <GroupDropdownItem
-                to="/marketing"
-                icon={Sparkles}
-                title="AI Marketing Agent"
-                description="Generate social campaigns from inventory"
               />
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Commerce & Sales Dropdown */}
+          {/* 3. Sales & Customers */}
           {!isInventoryManager && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 outline-none select-none whitespace-nowrap shrink-0",
-                    isCommerceActive
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                    "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0",
+                    isSalesActive
+                      ? "bg-brand-tint/35 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
                   )}
                 >
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  <span>Commerce</span>
-                  <ChevronDown className="h-3 w-3 opacity-70 ml-0.5" />
+                  <TrendingUp className="h-4 w-4 shrink-0" />
+                  <span>Sales</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 p-1.5 shadow-md">
+              <DropdownMenuContent align="start" className="w-64 p-1.5">
+                <DropdownMenuLabel className="text-xs font-medium text-muted-foreground px-2.5 py-1">
+                  Sales &amp; Customers
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <GroupDropdownItem
                   to="/create-invoice"
                   icon={FileSpreadsheet}
                   title="Create Invoice"
-                  description="Invoicing, receipts & balance tracking"
+                  description="Invoices, receipts & balances"
                 />
                 <GroupDropdownItem
                   to="/sales"
                   icon={TrendingUp}
                   title="Sales History"
-                  description="Logged transactions & daily cash records"
+                  description="Logged transactions & branch totals"
                   tourId="sidebar-sales"
                 />
                 <GroupDropdownItem
                   to="/customers"
                   icon={Users}
                   title="Customers"
-                  description="Client phone directory & order history"
+                  description="Client directory & order history"
                 />
                 <GroupDropdownItem
                   to="/purchases"
                   icon={ShoppingBag}
                   title="Purchases"
-                  description="Supplier restock & procurement orders"
+                  description="Supplier restock & procurement"
                 />
                 <GroupDropdownItem
                   to="/request"
                   icon={ClipboardList}
                   title="Stock Requests"
-                  description="Branch transfers & requisition queue"
+                  description="Branch transfers & requisitions"
                 />
               </DropdownMenuContent>
             </DropdownMenu>
           )}
 
-          {/* Financials & Reports Dropdown */}
+          {/* 4. Money */}
           {!isInventoryManager && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   className={cn(
-                    "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold tracking-tight transition-colors duration-150 outline-none select-none whitespace-nowrap shrink-0",
-                    isFinancialsActive
-                      ? "bg-primary text-primary-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/80"
+                    "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0",
+                    isMoneyActive
+                      ? "bg-brand-tint/35 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold"
+                      : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
                   )}
                 >
-                  <PieChart className="h-3.5 w-3.5" />
-                  <span>Financials</span>
-                  <ChevronDown className="h-3 w-3 opacity-70 ml-0.5" />
+                  <PieChart className="h-4 w-4 shrink-0" />
+                  <span>Money</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 p-1.5 shadow-md">
+              <DropdownMenuContent align="start" className="w-64 p-1.5">
+                <DropdownMenuLabel className="text-xs font-medium text-muted-foreground px-2.5 py-1">
+                  Money &amp; Reports
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <GroupDropdownItem
                   to="/profit-analysis"
                   icon={PieChart}
                   title="Profit Analysis"
-                  description="Gross & net margins, COGS breakdown"
+                  description="Margins & cost breakdown"
                 />
                 <GroupDropdownItem
                   to="/expenses"
                   icon={Wallet}
                   title="Expenses & Installations"
-                  description="Operating expenses & installation fees"
+                  description="Operating costs & field fees"
                 />
                 <GroupDropdownItem
                   to="/reconciliation"
                   icon={Scale}
                   title="Reconciliation"
-                  description="Cash ledger & payment verification"
+                  description="Cash ledger & statement matching"
                 />
                 <GroupDropdownItem
                   to="/reports"
                   icon={FileText}
-                  title="Business Reports"
-                  description="Monthly summaries & analytical KPIs"
+                  title="Reports"
+                  description="Monthly summaries & KPIs"
                   tourId="sidebar-reports"
                 />
               </DropdownMenuContent>
             </DropdownMenu>
           )}
+
+          {/* 5. Tools */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className={cn(
+                  "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0",
+                  isToolsActive
+                    ? "bg-brand-tint/35 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-accent/60"
+                )}
+              >
+                <Sparkles className="h-4 w-4 shrink-0" />
+                <span>Tools</span>
+                <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-64 p-1.5">
+              <DropdownMenuLabel className="text-xs font-medium text-muted-foreground px-2.5 py-1">
+                Tools &amp; Workspace
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <GroupDropdownItem
+                to="/marketing"
+                icon={Sparkles}
+                title="AI Marketing Agent"
+                description="Generate social posts from inventory"
+              />
+              <DropdownMenuItem
+                onClick={() => setBarcodeScannerOpen(true)}
+                className="flex items-start gap-3 rounded-lg p-2.5 cursor-pointer"
+              >
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+                  <ScanBarcode className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col gap-0.5 leading-none">
+                  <span className="text-xs font-semibold">
+                    Barcode Scanner
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Scan SKU or barcode (B)
+                  </span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => navigate("/?export=true")}
+                className="flex items-start gap-3 rounded-lg p-2.5 cursor-pointer"
+              >
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+                  <Download className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col gap-0.5 leading-none">
+                  <span className="text-xs font-semibold">Quick Export Hub</span>
+                  <span className="text-xs text-muted-foreground">
+                    Download CSV &amp; JSON backups
+                  </span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={openSpeedHealth}
+                className="flex items-start gap-3 rounded-lg p-2.5 cursor-pointer"
+              >
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
+                  <Zap className="h-4 w-4" />
+                </div>
+                <div className="flex flex-col gap-0.5 leading-none">
+                  <span className="text-xs font-semibold">
+                    Speed &amp; Health Pulse
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    Latency &amp; cache diagnostics
+                  </span>
+                </div>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <GroupDropdownItem
+                to="/settings"
+                icon={Settings}
+                title="Settings"
+                description="Profile, users, roles & system"
+              />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </nav>
 
-        {/* Right Section: Command Bar + Utilities + User Dropdown */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          {/* Quick Search / Command Palette Trigger */}
+        {/* Right: Quick Search + Alerts + Theme + User Account */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={openSearch}
-            className="hidden sm:flex items-center gap-2 h-8 px-2.5 rounded-lg border border-border/80 bg-muted/40 hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs transition-colors shadow-2xs group cursor-pointer whitespace-nowrap shrink-0"
+            className="hidden sm:flex items-center gap-2 h-9 px-2.5 rounded-lg border border-border bg-background hover:bg-accent/60 text-muted-foreground hover:text-foreground text-xs transition-colors whitespace-nowrap shrink-0"
             title="Search or press Cmd+K"
           >
-            <Search className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground" />
-            <span className="hidden lg:inline font-normal text-xs">Quick Search...</span>
-            <kbd className="pointer-events-none inline-flex h-4.5 select-none items-center rounded border border-border bg-card px-1 font-mono text-[10px] font-medium text-muted-foreground shadow-2xs">
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden lg:inline">Search...</span>
+            <kbd className="pointer-events-none inline-flex h-5 select-none items-center rounded border border-border bg-card px-1.5 font-mono text-[11px] font-medium text-muted-foreground">
               ⌘K
             </kbd>
           </button>
 
-          {/* Mobile search icon button */}
           <Button
             variant="ghost"
             size="icon"
             onClick={openSearch}
-            className="sm:hidden h-9 w-9 text-muted-foreground rounded-lg"
-            aria-label="Search"
+            className="sm:hidden text-muted-foreground"
+            aria-label="Open quick search"
           >
             <Search className="h-4 w-4" />
           </Button>
 
-          {/* Quick Barcode & SKU Scanner */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setBarcodeScannerOpen(true)}
-            aria-label="Scan Barcode or SKU"
-            title="Scan Barcode / SKU (Press B)"
-            className="h-9 w-9 md:h-8 md:w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          >
-            <ScanBarcode className="h-4 w-4" />
-          </Button>
-
-          {/* Quick Speed & Health Diagnostics (Desktop; also accessible inside Mobile Drawer) */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => window.dispatchEvent(new CustomEvent("open-speed-health-modal"))}
-            aria-label="System Speed & Health"
-            title="System Speed & Operational Pulse"
-            className="hidden sm:inline-flex h-8 w-8 rounded-lg text-success hover:text-success hover:bg-success/10"
-          >
-            <Zap className="h-4 w-4" />
-          </Button>
-
-          {/* Operational Alerts & Notifications Bell */}
           <NotificationCenter />
 
-          {/* Direct 1-Click Theme Toggle (Desktop; also in Mobile Drawer Footer) */}
           <Button
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            className="hidden sm:inline-flex h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+            className="hidden sm:inline-flex text-muted-foreground hover:text-foreground"
           >
             {theme === "dark" ? (
-              <Sun className="h-4 w-4 text-[#F5A623]" />
+              <Sun className="h-4 w-4 text-warning" />
             ) : (
               <Moon className="h-4 w-4" />
             )}
           </Button>
 
-          {/* User Account & Role Dropdown (Desktop) */}
+          {/* Desktop User Account Menu */}
           <div className="hidden md:block">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="flex items-center gap-2 pl-2 pr-1.5 py-1 rounded-lg border border-border/70 hover:bg-muted/60 transition-colors text-left select-none cursor-pointer"
+                  className="flex items-center gap-2 pl-2 pr-2 py-1.5 rounded-lg border border-border hover:bg-accent/60 transition-colors text-left select-none"
                 >
-                  <div className="h-6 w-6 rounded-full bg-primary/15 text-primary font-bold text-xs flex items-center justify-center">
+                  <div className="h-6 w-6 rounded-full bg-brand-tint/50 text-brand-deep dark:bg-primary/20 dark:text-primary font-semibold text-xs flex items-center justify-center shrink-0">
                     {initials}
                   </div>
-                  <div className="flex flex-col items-start leading-none">
-                    <span className="text-[11px] font-medium text-foreground max-w-[110px] truncate capitalize">
-                      {displayName}
-                    </span>
-                    <span className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">
-                      {roleLabel}
-                    </span>
-                  </div>
-                  <ChevronDown className="h-3 w-3 text-muted-foreground ml-0.5" />
+                  <span className="text-xs font-medium text-foreground max-w-[100px] truncate capitalize hidden lg:inline">
+                    {displayName}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-lg">
-                <div className="px-2 py-1.5">
+              <DropdownMenuContent align="end" className="w-56 p-1.5">
+                <div className="px-2.5 py-2">
                   <p className="text-xs font-semibold text-foreground truncate capitalize">
                     {displayName}
                   </p>
-                  <p className="text-[11px] text-muted-foreground truncate font-mono">
+                  <p className="text-xs text-muted-foreground truncate font-mono mt-0.5">
                     {session.user.email}
                   </p>
-                  <div className="flex items-center gap-1.5 mt-1">
-                    <Badge
-                      variant={isSuperAdmin ? "default" : isAdmin ? "destructive" : "secondary"}
-                      className={cn(
-                        "text-[10px] px-1.5 py-0 h-4 uppercase font-bold",
-                        isSuperAdmin && "bg-primary text-primary-foreground border-0"
-                      )}
-                    >
-                      {roleLabel}
-                    </Badge>
-                  </div>
+                  <p className="text-xs font-medium text-brand-deep dark:text-primary mt-1">
+                    {roleLabel}
+                  </p>
                 </div>
 
                 <DropdownMenuSeparator />
 
-                {/* My Profile Settings - Available to EVERY user */}
                 <DropdownMenuItem onClick={() => navigate("/settings")}>
-                  <User className="mr-2 h-4 w-4 text-primary" />
+                  <User className="mr-2 h-4 w-4" />
                   <span>Profile Settings</span>
                 </DropdownMenuItem>
 
                 {isAdmin && (
-                  <DropdownMenuItem onClick={() => navigate("/settings?tab=users")}>
+                  <DropdownMenuItem
+                    onClick={() => navigate("/settings?tab=users")}
+                  >
                     <Settings className="mr-2 h-4 w-4" />
-                    <span>{isSuperAdmin ? "Super Admin System" : "Admin Administration"}</span>
+                    <span>
+                      {isSuperAdmin ? "System Administration" : "User Management"}
+                    </span>
                   </DropdownMenuItem>
                 )}
+
+                <DropdownMenuItem onClick={openSpeedHealth}>
+                  <Zap className="mr-2 h-4 w-4" />
+                  <span>Speed &amp; Health Pulse</span>
+                </DropdownMenuItem>
 
                 <DropdownMenuItem onClick={toggleTheme}>
                   {theme === "dark" ? (
                     <>
-                      <Sun className="mr-2 h-4 w-4 text-amber-400" />
+                      <Sun className="mr-2 h-4 w-4 text-warning" />
                       <span>Light Mode</span>
                     </>
                   ) : (
@@ -557,42 +625,42 @@ export function TopNavbar() {
             </DropdownMenu>
           </div>
 
-          {/* Mobile Sheet Trigger */}
+          {/* Mobile Drawer Trigger */}
           <div className="flex md:hidden items-center">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8"
                   aria-label="Open navigation menu"
                 >
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] p-0 flex flex-col">
-                {/* Mobile Drawer Header */}
-                <div className="flex items-center justify-between px-4 py-3.5 border-b border-border/80">
-                  <div className="flex items-center gap-2.5">
+              <SheetContent
+                side="right"
+                className="w-[300px] p-0 flex flex-col"
+              >
+                <div className="flex items-center justify-between px-4 py-4 border-b border-border">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <SIManagerMark size={28} variant="auto" />
-                    <div>
+                    <div className="min-w-0">
                       <span className="font-bold text-sm block leading-none">
                         SI Manager
                       </span>
-                      <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                      <span className="text-xs text-muted-foreground block mt-1 truncate">
                         {roleLabel}
                       </span>
                     </div>
                   </div>
-                  <Badge variant="outline" className="text-[10px] uppercase font-bold">
-                    {roleLabel}
-                  </Badge>
                 </div>
 
-                {/* Mobile Navigation Categorized List */}
-                <div className="flex-1 overflow-y-auto p-3 space-y-4">
-                  {/* Overview Group */}
+                <div className="flex-1 overflow-y-auto p-3 space-y-5">
+                  {/* 1. Overview */}
                   <div className="space-y-1">
+                    <p className="px-3 text-xs font-semibold text-muted-foreground">
+                      Overview
+                    </p>
                     <MobileNavItem
                       to="/"
                       icon={LayoutDashboard}
@@ -603,11 +671,11 @@ export function TopNavbar() {
                     </MobileNavItem>
                   </div>
 
-                  {/* Stock Group */}
+                  {/* 2. Stock */}
                   <div className="space-y-1">
-                    <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Stock & Catalog
-                    </span>
+                    <p className="px-3 text-xs font-semibold text-muted-foreground">
+                      Stock
+                    </p>
                     <MobileNavItem
                       to="/inventory"
                       icon={Package}
@@ -622,7 +690,7 @@ export function TopNavbar() {
                       icon={Wrench}
                       onClick={closeMobile}
                     >
-                      Accessories (Spares)
+                      Accessories
                     </MobileNavItem>
                     <MobileNavItem
                       to="/catalogue"
@@ -632,21 +700,14 @@ export function TopNavbar() {
                     >
                       Product Catalogue
                     </MobileNavItem>
-                    <MobileNavItem
-                      to="/marketing"
-                      icon={Sparkles}
-                      onClick={closeMobile}
-                    >
-                      AI Marketing Agent
-                    </MobileNavItem>
                   </div>
 
-                  {/* Commerce Group */}
+                  {/* 3. Sales & Customers */}
                   {!isInventoryManager && (
                     <div className="space-y-1">
-                      <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Commerce & Sales
-                      </span>
+                      <p className="px-3 text-xs font-semibold text-muted-foreground">
+                        Sales &amp; Customers
+                      </p>
                       <MobileNavItem
                         to="/create-invoice"
                         icon={FileSpreadsheet}
@@ -686,12 +747,12 @@ export function TopNavbar() {
                     </div>
                   )}
 
-                  {/* Financials Group */}
+                  {/* 4. Money */}
                   {!isInventoryManager && (
                     <div className="space-y-1">
-                      <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Financials & Reports
-                      </span>
+                      <p className="px-3 text-xs font-semibold text-muted-foreground">
+                        Money
+                      </p>
                       <MobileNavItem
                         to="/profit-analysis"
                         icon={PieChart}
@@ -704,7 +765,7 @@ export function TopNavbar() {
                         icon={Wallet}
                         onClick={closeMobile}
                       >
-                        Expenses & Installations
+                        Expenses &amp; Installations
                       </MobileNavItem>
                       <MobileNavItem
                         to="/reconciliation"
@@ -724,62 +785,70 @@ export function TopNavbar() {
                     </div>
                   )}
 
-                  {/* Account & Settings */}
+                  {/* 5. Tools & Account */}
                   <div className="space-y-1">
-                    <span className="px-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Account &amp; Settings
-                    </span>
+                    <p className="px-3 text-xs font-semibold text-muted-foreground">
+                      Tools &amp; Settings
+                    </p>
+                    <MobileNavItem
+                      to="/marketing"
+                      icon={Sparkles}
+                      onClick={closeMobile}
+                    >
+                      AI Marketing Agent
+                    </MobileNavItem>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMobile();
+                        setBarcodeScannerOpen(true);
+                      }}
+                      className="w-full flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent/70 min-h-[44px] text-left"
+                    >
+                      <ScanBarcode className="h-4 w-4 shrink-0" />
+                      <span>Barcode Scanner</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeMobile();
+                        openSpeedHealth();
+                      }}
+                      className="w-full flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground/80 hover:text-foreground hover:bg-accent/70 min-h-[44px] text-left"
+                    >
+                      <Zap className="h-4 w-4 shrink-0" />
+                      <span>Speed &amp; System Pulse</span>
+                    </button>
                     <MobileNavItem
                       to="/settings"
                       icon={User}
                       onClick={closeMobile}
                     >
-                      Profile Settings
+                      Settings
                     </MobileNavItem>
-                    {isAdmin && (
-                      <MobileNavItem
-                        to="/settings?tab=users"
-                        icon={Settings}
-                        onClick={closeMobile}
-                      >
-                        {isSuperAdmin ? "Super Admin System" : "Admin Administration"}
-                      </MobileNavItem>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeMobile();
-                        window.dispatchEvent(new CustomEvent("open-speed-health-modal"));
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-success hover:bg-success/10 transition-colors cursor-pointer text-left"
-                    >
-                      <Zap className="h-4 w-4 shrink-0" />
-                      <span>Speed &amp; System Pulse</span>
-                    </button>
                   </div>
                 </div>
 
-                {/* Mobile Drawer Footer */}
-                <div className="border-t border-border/80 p-3 bg-muted/20 space-y-2">
+                <div className="border-t border-border p-3 bg-muted/30 space-y-2">
                   <div className="flex items-center justify-between px-2 py-1">
                     <div className="flex flex-col max-w-[180px] leading-tight">
                       <span className="text-xs font-semibold text-foreground truncate capitalize">
                         {displayName}
                       </span>
-                      <span className="text-[10px] text-muted-foreground font-mono truncate">
+                      <span className="text-xs text-muted-foreground font-mono truncate">
                         {session.user.email}
                       </span>
                     </div>
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={toggleTheme}
-                      className="h-7 px-2 text-xs"
+                      className="min-h-[44px] md:min-h-0"
                     >
                       {theme === "dark" ? (
-                        <Sun className="h-3.5 w-3.5 text-amber-400 mr-1" />
+                        <Sun className="h-4 w-4 text-warning mr-1.5" />
                       ) : (
-                        <Moon className="h-3.5 w-3.5 mr-1" />
+                        <Moon className="h-4 w-4 mr-1.5" />
                       )}
                       <span>{theme === "dark" ? "Light" : "Dark"}</span>
                     </Button>
@@ -790,7 +859,7 @@ export function TopNavbar() {
                       closeMobile();
                       handleSignOut();
                     }}
-                    className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 h-9 text-xs font-semibold"
+                    className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 min-h-[44px] text-sm font-medium"
                   >
                     <LogOut className="h-4 w-4 mr-2" />
                     <span>Sign Out</span>
@@ -801,9 +870,13 @@ export function TopNavbar() {
           </div>
         </div>
       </div>
+
       {barcodeScannerOpen && (
         <Suspense fallback={null}>
-          <BarcodeScannerModal open={barcodeScannerOpen} onOpenChange={setBarcodeScannerOpen} />
+          <BarcodeScannerModal
+            open={barcodeScannerOpen}
+            onOpenChange={setBarcodeScannerOpen}
+          />
         </Suspense>
       )}
     </header>

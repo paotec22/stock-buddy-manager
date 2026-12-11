@@ -186,7 +186,7 @@ export function CatalogueFilters({
               variant="outline"
               size="sm"
               onClick={() => setMobileSearchOpen(true)}
-              className="h-11 px-2 rounded-xl border-border/70 bg-card/80 backdrop-blur-xs flex items-center justify-center gap-1.5 text-xs font-semibold hover:border-primary/40 hover:text-primary transition-all active:scale-[0.98]"
+              className="min-h-[44px] px-2 rounded-xl border-border bg-card flex items-center justify-center gap-1.5 text-xs font-semibold hover:border-primary/40 hover:text-brand-deep dark:hover:text-primary transition-colors"
             >
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="truncate">Search</span>
@@ -199,13 +199,13 @@ export function CatalogueFilters({
               variant="outline"
               size="sm"
               onClick={onToggleFiltersOpen}
-              className={`h-11 px-2 rounded-xl border-border/70 backdrop-blur-xs flex items-center justify-center gap-1.5 text-xs font-semibold transition-all active:scale-[0.98] ${
+              className={`min-h-[44px] px-2 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
                 filtersOpen || activeFilterCount > 0
-                  ? "bg-primary/10 border-primary text-primary font-bold shadow-xs"
-                  : "bg-card/80 text-foreground hover:border-primary/40"
+                  ? "bg-brand-tint/35 dark:bg-primary/15 border-primary text-brand-deep dark:text-primary font-bold"
+                  : "bg-card border-border text-foreground hover:border-primary/40"
               }`}
             >
-              <SlidersHorizontal className={`h-4 w-4 shrink-0 ${filtersOpen || activeFilterCount > 0 ? "text-primary" : "text-muted-foreground"}`} />
+              <SlidersHorizontal className={`h-4 w-4 shrink-0 ${filtersOpen || activeFilterCount > 0 ? "text-brand-deep dark:text-primary" : "text-muted-foreground"}`} />
               <span className="truncate">Filter</span>
               {activeFilterCount > 0 && (
                 <span className="h-5 min-w-5 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
@@ -221,29 +221,26 @@ export function CatalogueFilters({
               variant="outline"
               size="sm"
               onClick={onToggleGroupByCategory}
-              className={`h-11 px-2 rounded-xl border-border/70 backdrop-blur-xs flex items-center justify-center gap-1 text-xs font-semibold transition-all active:scale-[0.98] ${
+              className={`min-h-[44px] px-2 rounded-xl border flex items-center justify-center gap-1 text-xs font-semibold transition-colors ${
                 groupByCategory
-                  ? "bg-primary/10 border-primary/40 text-primary font-bold shadow-xs"
-                  : "bg-card/80 text-muted-foreground hover:text-foreground"
+                  ? "bg-brand-tint/35 dark:bg-primary/15 border-primary/50 text-brand-deep dark:text-primary font-bold"
+                  : "bg-card border-border text-muted-foreground hover:text-foreground"
               }`}
               title={groupByCategory ? "Category grouping enabled" : "Enable category grouping"}
             >
-              <FolderTree className={`h-4 w-4 shrink-0 ${groupByCategory ? "text-primary" : "text-muted-foreground"}`} />
+              <FolderTree className={`h-4 w-4 shrink-0 ${groupByCategory ? "text-brand-deep dark:text-primary" : "text-muted-foreground"}`} />
               <span className="truncate">Group</span>
-              {groupByCategory && (
-                <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-              )}
             </Button>
 
             {/* Compact View Switcher */}
-            <div className="flex rounded-xl border border-border/70 bg-card/80 backdrop-blur-xs p-0.5 h-11 items-center justify-between">
+            <div className="flex rounded-xl border border-border bg-card p-0.5 min-h-[44px] items-center justify-between">
               <button
                 type="button"
                 title="Grid view"
                 onClick={() => onViewChange("grid")}
-                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-all ${
+                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-colors ${
                   view === "grid"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    ? "bg-primary text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -253,9 +250,9 @@ export function CatalogueFilters({
                 type="button"
                 title="Compact grid"
                 onClick={() => onViewChange("compact")}
-                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-all ${
+                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-colors ${
                   view === "compact"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    ? "bg-primary text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -265,9 +262,9 @@ export function CatalogueFilters({
                 type="button"
                 title="List view"
                 onClick={() => onViewChange("list")}
-                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-all ${
+                className={`flex-1 h-9 rounded-lg flex items-center justify-center transition-colors ${
                   view === "list"
-                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                    ? "bg-primary text-primary-foreground font-semibold"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -288,7 +285,7 @@ export function CatalogueFilters({
             placeholder="Search products by title, model, or SKU..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="bg-card/75 backdrop-blur-xs pl-9 pr-8 h-10 border-border/70 focus-visible:ring-primary/20 rounded-xl text-sm transition-all"
+            className="bg-card pl-9 pr-8 h-10 border-border focus-visible:ring-primary/20 rounded-xl text-sm transition-colors"
           />
           {search && (
             <button
@@ -316,29 +313,26 @@ export function CatalogueFilters({
                 ? "Category section grouping enabled"
                 : "Enable category section grouping"
             }
-            className={`h-10 px-3 rounded-xl border-border/70 transition-all flex items-center gap-1.5 shrink-0 ${
+            className={`h-10 px-3 rounded-xl border transition-colors flex items-center gap-1.5 shrink-0 ${
               groupByCategory
-                ? "bg-primary/10 border-primary/40 text-primary font-bold shadow-xs hover:bg-primary/15"
-                : "bg-card/75 text-muted-foreground hover:text-foreground"
+                ? "bg-brand-tint/35 dark:bg-primary/15 border-primary/50 text-brand-deep dark:text-primary font-semibold"
+                : "bg-card border-border text-muted-foreground hover:text-foreground"
             }`}
           >
-            <FolderTree className={`h-4 w-4 ${groupByCategory ? "text-primary" : "text-muted-foreground"}`} />
+            <FolderTree className={`h-4 w-4 ${groupByCategory ? "text-brand-deep dark:text-primary" : "text-muted-foreground"}`} />
             <span className="text-xs font-semibold">Group by Category</span>
-            {groupByCategory && (
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            )}
           </Button>
 
           {/* View toggle (Grid / Compact / List) */}
-          <div className="flex rounded-xl border border-border/70 bg-card/75 backdrop-blur-xs p-0.5 h-10 items-center shrink-0">
+          <div className="flex rounded-xl border border-border bg-card p-0.5 h-10 items-center shrink-0">
             <button
               id="view-grid-btn"
               type="button"
               title="Standard Grid"
               onClick={() => onViewChange("grid")}
-              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-all ${
+              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-colors ${
                 view === "grid"
-                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -349,9 +343,9 @@ export function CatalogueFilters({
               type="button"
               title="Compact Grid"
               onClick={() => onViewChange("compact")}
-              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-all ${
+              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-colors ${
                 view === "compact"
-                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -362,9 +356,9 @@ export function CatalogueFilters({
               type="button"
               title="List View"
               onClick={() => onViewChange("list")}
-              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-all ${
+              className={`h-9 px-2.5 rounded-lg flex items-center justify-center transition-colors ${
                 view === "list"
-                  ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                  ? "bg-primary text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
@@ -377,16 +371,16 @@ export function CatalogueFilters({
             id="toggle-filters-btn"
             variant="outline"
             onClick={onToggleFiltersOpen}
-            className={`h-10 px-3.5 rounded-xl border-border/70 bg-card/75 backdrop-blur-xs transition-all flex items-center gap-2 shrink-0 ${
+            className={`h-10 px-3.5 rounded-xl border bg-card transition-colors flex items-center gap-2 shrink-0 ${
               filtersOpen || activeFilterCount > 0
-                ? "border-primary text-primary bg-primary/5"
-                : ""
+                ? "border-primary text-brand-deep dark:text-primary bg-brand-tint/30 dark:bg-primary/15"
+                : "border-border"
             }`}
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span className="text-xs sm:text-sm font-semibold">Filters</span>
             {activeFilterCount > 0 && (
-              <span className="h-5 min-w-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+              <span className="h-5 min-w-5 px-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center tabular-nums">
                 {activeFilterCount}
               </span>
             )}
@@ -394,16 +388,15 @@ export function CatalogueFilters({
         </div>
       </div>
 
-      {/* ── Category Navigation Pills (Horizontally Scrollable) ── */}
+      {/* ── Category Navigation Tabs (Horizontally Scrollable) ── */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 no-scrollbar scroll-smooth">
-        {/* All Categories Pill / Back to All */}
         <button
           type="button"
           onClick={() => onCategoryChange("all")}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 border ${
+          className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border ${
             selectedCategory === "all"
-              ? "bg-primary text-primary-foreground border-primary shadow-xs"
-              : "bg-primary/10 text-primary border-primary/30 hover:bg-primary/20"
+              ? "bg-primary text-primary-foreground border-primary"
+              : "bg-card text-brand-deep dark:text-primary border-border hover:bg-secondary"
           }`}
           title={selectedCategory !== "all" ? "Return to all categories directory" : "Browse all categories"}
         >
@@ -414,20 +407,19 @@ export function CatalogueFilters({
           )}
           <span>All Categories</span>
           <span
-            className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+            className={`text-[11px] font-mono tabular-nums ${
               selectedCategory === "all"
-                ? "bg-primary-foreground/20 text-primary-foreground font-bold"
-                : "bg-primary/20 text-primary font-bold"
+                ? "text-primary-foreground/90 font-bold"
+                : "text-muted-foreground font-semibold"
             }`}
           >
             {categoryCounts.all || totalAllCount}
           </span>
         </button>
 
-        {/* Individual Category Pills */}
         {PRODUCT_CATEGORIES.map((cat) => {
           const count = categoryCounts[cat.id] || 0;
-          if (count === 0 && selectedCategory !== cat.id) return null; // Only show categories with inventory unless selected
+          if (count === 0 && selectedCategory !== cat.id) return null;
           const Icon = cat.icon;
           const isSelected = selectedCategory === cat.id;
 
@@ -436,19 +428,19 @@ export function CatalogueFilters({
               key={cat.id}
               type="button"
               onClick={() => onCategoryChange(isSelected ? "all" : cat.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-2 border ${
+              className={`px-3 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shrink-0 flex items-center gap-2 border ${
                 isSelected
                   ? cat.pillActiveClass
-                  : "bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted/80 border-border/70"
+                  : "bg-card text-muted-foreground hover:text-foreground hover:bg-secondary/60 border-border"
               }`}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
               <span>{cat.shortName}</span>
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
+                className={`text-[11px] font-mono tabular-nums ${
                   isSelected
-                    ? "bg-white/20 text-white font-bold"
-                    : "bg-muted text-muted-foreground"
+                    ? "text-primary-foreground/90 font-bold"
+                    : "text-muted-foreground"
                 }`}
               >
                 {count}
@@ -460,11 +452,11 @@ export function CatalogueFilters({
 
       {/* ── Collapsible Detailed Filter Panel (Hidden when not in use) ── */}
       {filtersOpen && (
-        <div className="rounded-2xl border border-border/70 bg-card/95 p-4 space-y-4 shadow-sm backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200">
-          <div className="flex items-center justify-between pb-2 border-b border-border/40">
+        <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-border">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-primary" />
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+              <SlidersHorizontal className="h-4 w-4 text-brand-deep dark:text-primary" />
+              <span className="text-xs font-semibold text-foreground">
                 Filter &amp; Refine Products
               </span>
             </div>
@@ -481,7 +473,7 @@ export function CatalogueFilters({
 
           {/* Quick Filter Chips inside Filters Panel */}
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-medium text-muted-foreground block">
               Quick Stock &amp; Photo Filters
             </span>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
@@ -491,10 +483,10 @@ export function CatalogueFilters({
                   onStockFilterChange("all");
                   onOnlyWithImagesChange(false);
                 }}
-                className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 ${
                   stockFilter === "all" && !onlyWithImages
-                    ? "bg-primary text-primary-foreground shadow-xs font-semibold"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
+                    ? "bg-primary text-primary-foreground font-semibold"
+                    : "bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground border border-border"
                 }`}
               >
                 All Items
@@ -505,13 +497,12 @@ export function CatalogueFilters({
                 onClick={() =>
                   onStockFilterChange(stockFilter === "in_stock" ? "all" : "in_stock")
                 }
-                className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 ${
                   stockFilter === "in_stock"
-                    ? "bg-emerald-600 text-white shadow-xs font-semibold"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
+                    ? "bg-success text-white font-semibold"
+                    : "bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground border border-border"
                 }`}
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
                 In Stock
               </button>
 
@@ -520,13 +511,12 @@ export function CatalogueFilters({
                 onClick={() =>
                   onStockFilterChange(stockFilter === "low_stock" ? "all" : "low_stock")
                 }
-                className={`px-3 py-1.5 rounded-xl font-medium transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap shrink-0 ${
                   stockFilter === "low_stock"
-                    ? "bg-[#F5A623] text-[#0F172A] shadow-xs font-semibold"
-                    : "bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground border border-border/50"
+                    ? "bg-[#F5A623] text-[#0F172A] font-semibold"
+                    : "bg-secondary/70 text-muted-foreground hover:bg-secondary hover:text-foreground border border-border"
                 }`}
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${stockFilter === "low_stock" ? "bg-[#0F172A]" : "bg-[#F5A623]"}`} />
                 Low Stock (≤10)
               </button>
 

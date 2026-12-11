@@ -152,7 +152,7 @@ export const InvoiceItemsTable = ({
     }
     if (amountPaid > 0 && balance > 0) {
       return (
-        <Badge variant="outline" className="bg-amber-500/15 text-amber-800 border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30 flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
+        <Badge variant="outline" className="bg-[#F5A623] text-[#0F172A] border-[#F5A623] flex items-center gap-1 font-semibold text-[11px] py-0 px-2">
           <AlertCircle className="h-3 w-3" />
           Partially Paid
         </Badge>

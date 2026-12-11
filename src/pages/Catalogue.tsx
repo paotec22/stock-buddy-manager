@@ -14,11 +14,9 @@ import {
   preloadImageUrls,
   optimizeExistingInventoryImage,
 } from "@/lib/inventoryImages";
-import { CompanyLogo } from "@/components/CompanyLogo";
 import {
   Printer,
   Sparkles,
-  Loader2,
   Share2,
   Package,
   CheckSquare,
@@ -26,7 +24,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { MobileFAB } from "@/components/MobileFAB";
-import { Share2 as ShareIcon, Printer as PrintIcon, Sparkles as SparklesIcon } from "lucide-react";
+import { Share2 as ShareIcon } from "lucide-react";
+import { PageHeader, EmptyState } from "@/components/shared";
 
 // Modular catalogue components
 import {
@@ -93,7 +92,7 @@ export default function Catalogue() {
 
   // Share link builder modal
   const [shareOpen, setShareOpen] = useState(false);
-  const [includePricesInShare, setIncludePricesInShare] = useState<boolean>(true);
+  const includePricesInShare = true;
 
   // Batch selection state for custom share and multi-item quotation
   const [isSelectMode, setIsSelectMode] = useState(false);
@@ -563,103 +562,48 @@ export default function Catalogue() {
         location={location}
       />
 
-      {/* ── EXECUTIVE SCREEN HEADER ───────────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-card p-4 sm:p-6 shadow-xs print:hidden flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 min-w-0">
-          <CompanyLogo variant="auto" compact className="shrink-0" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground">
-                Product Catalogue
-              </h1>
-              <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-                {location} Showroom
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Browse inventory, create sales quotes, or export print-ready PDF catalogues.
-            </p>
-          </div>
-        </div>
-
-        {/* Action buttons */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 relative z-10 w-full md:w-auto md:items-center shrink-0">
-          <Button
-            variant={isSelectMode ? "default" : "outline"}
-            size="sm"
-            onClick={() => {
+      <PageHeader
+        title="Product Catalogue"
+        description="Browse showroom stock, build custom client proposals, or export print-ready PDFs."
+        meta={
+          isSelectMode
+            ? `${location} Showroom · ${selectedItemIds.size} selected`
+            : `${location} Showroom`
+        }
+        className="print:hidden"
+        primaryAction={{
+          label: "Share Showroom",
+          icon: <Share2 className="h-4 w-4" />,
+          onClick: () => setShareOpen(true),
+        }}
+        secondaryActions={[
+          {
+            label: preparingPrint ? "Preparing PDF..." : "Print / Export PDF",
+            icon: <Printer className="h-4 w-4" />,
+            onClick: handlePrint,
+            disabled: preparingPrint,
+          },
+          {
+            label: isSelectMode
+              ? `Exit Select Mode (${selectedItemIds.size})`
+              : "Select Multiple Products",
+            icon: <CheckSquare className="h-4 w-4" />,
+            onClick: () => {
               setIsSelectMode((v) => !v);
               if (isSelectMode) setSelectedItemIds(new Set());
-            }}
-            title="Toggle batch selection mode to quote or share multiple products"
-            className={`h-10 sm:h-9 rounded-xl font-semibold transition-all px-3 text-xs flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98] ${
-              isSelectMode
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "hover:bg-primary/5 hover:text-primary border-border/80"
-            }`}
-          >
-            <CheckSquare className="h-4 w-4 mr-1.5 shrink-0" />
-            <span className="truncate tabular-nums">
-              {isSelectMode ? `Selected (${selectedItemIds.size})` : "Select Mode"}
-            </span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleOptimizeImages}
-            disabled={optimizing}
-            title="Optimize image sizes for faster browsing"
-            className="h-10 sm:h-9 rounded-xl hover:bg-primary/5 hover:text-primary border-border/80 font-semibold transition-all px-3 text-xs flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
-          >
-            {optimizing ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin text-primary mr-1.5 shrink-0" />
-                <span className="text-primary text-xs tabular-nums">
-                  {optimizeProgress.done}/{optimizeProgress.total}
-                </span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4 text-primary mr-1.5 shrink-0" />
-                <span>Optimize</span>
-              </>
-            )}
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShareOpen(true)}
-            title="Share interactive catalogue link with clients"
-            className="h-10 sm:h-9 rounded-xl hover:bg-primary/5 hover:text-primary border-border/80 font-semibold transition-all px-3 text-xs flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
-          >
-            <Share2 className="h-4 w-4 text-primary mr-1.5 shrink-0" />
-            <span>Share Showroom</span>
-          </Button>
-
-          <Button
-            variant="default"
-            size="sm"
-            onClick={handlePrint}
-            disabled={preparingPrint}
-            title="Print or export to PDF"
-            className="h-10 sm:h-9 rounded-xl font-semibold bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs transition-all px-3.5 text-xs flex items-center justify-center whitespace-nowrap shrink-0 active:scale-[0.98]"
-          >
-            {preparingPrint ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin mr-1.5 shrink-0" />
-                <span>Preparing...</span>
-              </>
-            ) : (
-              <>
-                <Printer className="h-4 w-4 mr-1.5 shrink-0" />
-                <span>Print PDF</span>
-              </>
-            )}
-          </Button>
-        </div>
-      </div>
+            },
+          },
+          {
+            label: optimizing
+              ? `Optimizing (${optimizeProgress.done}/${optimizeProgress.total})...`
+              : "Optimize Product Images",
+            icon: <Sparkles className="h-4 w-4" />,
+            onClick: handleOptimizeImages,
+            disabled: optimizing,
+            separatorBefore: true,
+          },
+        ]}
+      />
 
       {/* ── INTERACTIVE STATS BAR ────────────────────────────────────────── */}
       {stats && !isLoading && (
@@ -746,26 +690,14 @@ export default function Catalogue() {
           </div>
         )
       ) : filtered.length === 0 ? (
-        /* Empty State */
-        <div className="flex flex-col items-center justify-center py-16 text-center gap-3 bg-card rounded-3xl border border-dashed border-border/80 p-8 print:hidden">
-          <div className="h-16 w-16 rounded-2xl bg-muted/70 flex items-center justify-center text-muted-foreground">
-            <Package className="h-8 w-8 opacity-40" />
-          </div>
-          <div>
-            <h3 className="font-bold text-base text-foreground">No matching products found</h3>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm">
-              We couldn&apos;t find any inventory matching your current search and filter settings.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={clearFilters}
-            className="rounded-xl px-4 mt-2 font-medium"
-          >
-            Reset all filters
-          </Button>
-        </div>
+        <EmptyState
+          icon={<Package className="h-5 w-5" />}
+          title="No matching products found"
+          description="We couldn't find any inventory matching your current search and filter settings."
+          actionLabel="Reset All Filters"
+          onAction={clearFilters}
+          className="print:hidden"
+        />
       ) : showCategoryDirectory ? (
         /* ── Initial Category Hub: Shows categories first for intuitive mobile browsing ── */
         <div className="print:hidden">
@@ -967,10 +899,6 @@ export default function Catalogue() {
           onClick: () => setShareOpen(true),
           shortcut: "⌘S",
         }}
-        secondaryActions={[
-          { label: "Print", icon: PrintIcon, onClick: handlePrint },
-          { label: "Optimize", icon: SparklesIcon, onClick: handleOptimizeImages },
-        ]}
         tourId="fab"
       />
     </div>

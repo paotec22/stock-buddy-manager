@@ -1,12 +1,11 @@
 import { useState, useMemo } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { parseBankStatementCsv } from "@/utils/csvImport";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +26,17 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Table,
   TableBody,
   TableCell,
@@ -41,22 +51,28 @@ import {
   AlertTriangle,
   Upload,
   Plus,
-  RefreshCw,
-  Search,
   ArrowDownRight,
-  ArrowUpRight,
-  FileSpreadsheet,
   Building2,
   CreditCard,
   Wallet,
-  DollarSign,
   HelpCircle,
   Clock,
   Sparkles,
+  MoreHorizontal,
+  Link2,
 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
 import { getSecureItem, setSecureItem } from "@/utils/secureStorage";
 import { resolveSaleItemDisplay } from "@/utils/salesItemResolver";
+import { cn } from "@/lib/utils";
+import {
+  PageHeader,
+  PageToolbar,
+  StatCard,
+  StatCardGrid,
+  DataTableShell,
+  EmptyState,
+} from "@/components/shared";
 
 // Types
 export interface CompanyAccount {
@@ -95,7 +111,7 @@ export interface UnreconciledSale {
   customer_name?: string;
 }
 
-// Local storage helpers for mock persistence if backend table isn't migrated
+// Local storage helpers for persistence when backend table isn't migrated
 const STORAGE_KEY_ACCOUNTS = "si_manager_company_accounts";
 const STORAGE_KEY_BANK_TXNS = "si_manager_bank_transactions";
 
@@ -130,7 +146,6 @@ const DEFAULT_ACCOUNTS: CompanyAccount[] = [
 ];
 
 export default function Reconciliation() {
-  const { session } = useAuth();
   const queryClient = useQueryClient();
 
   // State
@@ -168,16 +183,14 @@ export default function Reconciliation() {
   const { data: accounts = DEFAULT_ACCOUNTS } = useQuery<CompanyAccount[]>({
     queryKey: ["companyAccounts"],
     queryFn: async () => {
-      const data = getSecureItem<CompanyAccount[]>(STORAGE_KEY_ACCOUNTS, DEFAULT_ACCOUNTS);
-      return data;
+      return getSecureItem<CompanyAccount[]>(STORAGE_KEY_ACCOUNTS, DEFAULT_ACCOUNTS);
     },
   });
 
   // 2. Fetch Bank Transactions
-  const { data: bankTransactions = [], refetch: refetchTxns } = useQuery<BankTransaction[]>({
+  const { data: bankTransactions = [] } = useQuery<BankTransaction[]>({
     queryKey: ["bankTransactions"],
     queryFn: async () => {
-      // Generate initial demo bank statement records
       const initialTxns: BankTransaction[] = [
         {
           id: "txn_101",
@@ -277,15 +290,9 @@ export default function Reconciliation() {
       .reduce((acc, t) => acc + t.amount, 0);
   }, [bankTransactions]);
 
-  const unreconciledBankTxns = useMemo(() => {
-    return bankTransactions.filter((t) => !t.reconciled);
-  }, [bankTransactions]);
-
-  const accountBalancesSum = useMemo(() => {
-    return accounts.reduce((acc, a) => acc + a.current_balance, 0);
-  }, [accounts]);
-
   const reconciliationGap = totalSalesRecorded - totalBankDeposits;
+  const reconciledRatioPct =
+    totalBankDeposits > 0 ? Math.round((reconciledDeposits / totalBankDeposits) * 100) : 100;
 
   // Filtered Bank Transactions
   const filteredTxns = useMemo(() => {
@@ -354,7 +361,6 @@ export default function Reconciliation() {
     setSecureItem(STORAGE_KEY_BANK_TXNS, updatedTxns);
     queryClient.setQueryData(["bankTransactions"], updatedTxns);
 
-    // Update account balance
     if (acc) {
       const balanceDelta = txnType === "deposit" ? amountNum : -amountNum;
       const updatedAccounts = accounts.map((a) =>
@@ -418,7 +424,6 @@ export default function Reconciliation() {
     const updated = bankTransactions.map((txn) => {
       if (txn.reconciled) return txn;
 
-      // Find an unreconciled sale with exact/similar amount
       const matchingSale = recordedSales.find(
         (sale) => Math.abs((sale.amount_paid || sale.total_amount) - txn.amount) < 5
       );
@@ -481,242 +486,211 @@ export default function Reconciliation() {
 
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "user"]}>
-    <div className="space-y-6 pb-20">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card p-6 rounded-xl border shadow-sm">
-        <div>
-          <div className="flex items-center gap-2">
-            <Landmark className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold tracking-tight">Bank & Account Reconciliation</h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track and reconcile your bank statement deposits, POS settlements, and cash tills directly against recorded sales and expenses.
-          </p>
-        </div>
+      <div className="space-y-6 pb-20">
+        <PageHeader
+          title="Bank & Account Reconciliation"
+          description="Match bank statement deposits, POS settlements, and cash tills against recorded sales"
+          primaryAction={{
+            label: "Auto-Reconcile",
+            icon: <Sparkles className="h-4 w-4" />,
+            onClick: handleAutoReconcile,
+          }}
+          secondaryActions={[
+            {
+              label: "Log Statement Line",
+              icon: <Plus className="h-4 w-4" />,
+              onClick: () => setIsTxnModalOpen(true),
+            },
+            {
+              label: "Import Bank CSV",
+              icon: <Upload className="h-4 w-4" />,
+              onClick: () => setIsImportModalOpen(true),
+            },
+            {
+              label: "Add Business Account",
+              icon: <Building2 className="h-4 w-4" />,
+              onClick: () => setIsAccountModalOpen(true),
+            },
+          ]}
+          extraActions={
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button type="button" variant="outline" size="default" className="gap-1.5">
+                  <HelpCircle className="h-4 w-4 text-brand-deep dark:text-primary" />
+                  <span>Guide</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-4 space-y-2">
+                <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
+                  <Scale className="h-4 w-4 text-brand-deep dark:text-primary" />
+                  <span>How Bank Reconciliation Works</span>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Recording a sale confirms what was sold; reconciliation verifies that funds actually landed in your FirstBank, GTBank, or POS settlement account to catch missing receipts or uncollected transfers.
+                </p>
+              </PopoverContent>
+            </Popover>
+          }
+        />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={handleAutoReconcile} className="bg-primary hover:bg-primary/90 gap-2">
-            <Sparkles className="h-4 w-4" />
-            Auto-Reconcile
-          </Button>
-
-          <Button variant="outline" onClick={() => setIsTxnModalOpen(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Log Statement Line
-          </Button>
-
-          <Button variant="outline" onClick={() => setIsImportModalOpen(true)} className="gap-2">
-            <Upload className="h-4 w-4" />
-            Import CSV
-          </Button>
-
-          <Button variant="secondary" onClick={() => setIsAccountModalOpen(true)} className="gap-2">
-            <Building2 className="h-4 w-4" />
-            Add Account
-          </Button>
-        </div>
-      </div>
-
-      {/* Advice & Guidance Box */}
-      <Card className="bg-primary/5 border-primary/20">
-        <CardContent className="pt-6">
-          <div className="flex items-start gap-4">
-            <div className="p-3 bg-primary/10 rounded-lg text-primary">
-              <Scale className="h-6 w-6" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-                How Bank Reconciliation Protects Your Business Revenue
-              </h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Recording a sale in your POS/Sales ledger only confirms that a customer bought products. <strong>Account reconciliation</strong> verifies that the money actually landed safely inside your FirstBank, GTBank, or POS account. This helps identify missing transfer receipts, uncollected POS payments, delayed cash deposits, and unaccounted bank charges.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* KPI Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Total Recorded Sales Ledger</CardDescription>
-            <CardTitle className="text-2xl font-bold text-foreground">
-              {formatCurrency(totalSalesRecorded)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <CreditCard className="h-3.5 w-3.5 text-primary" />
-            <span>Sales recorded in system</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Bank Statement Deposits</CardDescription>
-            <CardTitle className="text-2xl font-bold text-emerald-600">
-              {formatCurrency(totalBankDeposits)}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <ArrowDownRight className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Actual funds in accounts</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Reconciled Cash / Bank Ratio</CardDescription>
-            <CardTitle className="text-2xl font-bold text-primary">
-              {totalBankDeposits > 0
-                ? `${Math.round((reconciledDeposits / totalBankDeposits) * 100)}%`
-                : "100%"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-            <span>{formatCurrency(reconciledDeposits)} verified</span>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-sm">
-          <CardHeader className="pb-2">
-            <CardDescription className="text-xs font-medium">Variance / Gap to Reconcile</CardDescription>
-            <CardTitle className="text-2xl font-bold">
-              {reconciliationGap > 0 ? (
-                <span className="inline-block px-2 py-0.5 rounded-md bg-[#F5A623] text-[#0F172A]">
-                  {formatCurrency(Math.abs(reconciliationGap))}
-                </span>
+        {/* 4 Summary KPIs */}
+        <StatCardGrid columns={4}>
+          <StatCard
+            label="Total Recorded Sales"
+            value={formatCurrency(totalSalesRecorded)}
+            meta="Sales ledger total"
+            icon={<CreditCard className="h-4 w-4" />}
+            tone="neutral"
+          />
+          <StatCard
+            label="Bank Statement Deposits"
+            value={formatCurrency(totalBankDeposits)}
+            meta="Funds received in accounts"
+            icon={<ArrowDownRight className="h-4 w-4" />}
+            tone="success"
+          />
+          <StatCard
+            label="Reconciled Ratio"
+            value={`${reconciledRatioPct}%`}
+            meta={`${formatCurrency(reconciledDeposits)} verified`}
+            icon={<CheckCircle2 className="h-4 w-4" />}
+            tone="brand"
+          />
+          <StatCard
+            label="Variance to Reconcile"
+            value={formatCurrency(Math.abs(reconciliationGap))}
+            meta={reconciliationGap > 0 ? "Sales awaiting bank credit" : "Accounts balanced"}
+            icon={
+              reconciliationGap > 0 ? (
+                <AlertTriangle className="h-4 w-4" />
               ) : (
-                <span className="text-success">{formatCurrency(Math.abs(reconciliationGap))}</span>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
-            {reconciliationGap > 0 ? (
-              <>
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-[#F5A623] text-[#0F172A]">
-                  <AlertTriangle className="h-3 w-3" />
-                </span>
-                <span>Sales awaiting bank deposit</span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                <span>Accounts perfectly balanced</span>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                <CheckCircle2 className="h-4 w-4" />
+              )
+            }
+            tone={reconciliationGap > 0 ? "warning" : "success"}
+          />
+        </StatCardGrid>
 
-      {/* Business Accounts List Cards */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold tracking-tight flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-primary" />
-            Connected Company Accounts & Tills
-          </h2>
-          <Button variant="ghost" size="sm" onClick={() => setIsAccountModalOpen(true)} className="gap-1 text-xs">
-            <Plus className="h-3.5 w-3.5" />
-            Add New Account
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {accounts.map((acc) => (
-            <Card
-              key={acc.id}
-              className={`cursor-pointer transition-all border ${
-                selectedAccountId === acc.id ? "ring-2 ring-primary border-primary bg-primary/5" : "hover:border-primary/50"
-              }`}
-              onClick={() => setSelectedAccountId(selectedAccountId === acc.id ? "all" : acc.id)}
+        {/* Connected Business Accounts */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
+              Connected Company Accounts
+            </h2>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setIsAccountModalOpen(true)}
+              className="gap-1 text-xs"
             >
-              <CardContent className="p-4 space-y-3">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <Badge variant={acc.type === "bank" ? "default" : acc.type === "pos" ? "secondary" : "outline"} className="capitalize mb-1">
-                      {acc.type.replace("_", " ")}
-                    </Badge>
-                    <h3 className="font-semibold text-foreground text-base">{acc.name}</h3>
-                    <p className="text-xs text-muted-foreground">{acc.bank_name} • {acc.account_number}</p>
-                  </div>
-                  <div className="p-2 rounded-full bg-muted">
-                    {acc.type === "bank" ? (
-                      <Landmark className="h-5 w-5 text-primary" />
-                    ) : acc.type === "pos" ? (
-                      <CreditCard className="h-5 w-5 text-primary" />
-                    ) : (
-                      <Wallet className="h-5 w-5 text-success" />
-                    )}
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Current Balance</span>
-                  <span className="font-bold text-base text-foreground">{formatCurrency(acc.current_balance)}</span>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Table Tabs & Filters */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-3">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full md:w-auto">
-              <TabsList className="grid grid-cols-2 w-full md:w-auto">
-                <TabsTrigger value="reconciliation">
-                  Bank Statement Lines ({filteredTxns.length})
-                </TabsTrigger>
-                <TabsTrigger value="unreconciled_sales">
-                  Unreconciled Sales ({recordedSales.length})
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 md:w-64">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search ref, desc, amount..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 text-xs"
-                />
-              </div>
-
-              <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
-                <SelectTrigger className="w-[180px] h-9 text-xs">
-                  <SelectValue placeholder="All Accounts" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Accounts</SelectItem>
-                  {accounts.map((acc) => (
-                    <SelectItem key={acc.id} value={acc.id}>
-                      {acc.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+              <Plus className="h-3.5 w-3.5" />
+              Add Account
+            </Button>
           </div>
-        </CardHeader>
 
-        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {accounts.map((acc) => {
+              const isSelected = selectedAccountId === acc.id;
+              return (
+                <Card
+                  key={acc.id}
+                  onClick={() => setSelectedAccountId(isSelected ? "all" : acc.id)}
+                  className={cn(
+                    "cursor-pointer transition-colors p-5 space-y-3",
+                    isSelected
+                      ? "border-primary bg-brand-tint/20 dark:bg-primary/10"
+                      : "hover:border-primary/40"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-xs font-medium text-muted-foreground capitalize">
+                        {acc.type.replace("_", " ")} · {acc.bank_name}
+                      </span>
+                      <h3 className="font-semibold text-foreground text-base mt-0.5 truncate">
+                        {acc.name}
+                      </h3>
+                      <p className="text-xs font-mono text-muted-foreground mt-0.5 tabular-nums">
+                        {acc.account_number}
+                      </p>
+                    </div>
+                    <div className="h-9 w-9 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+                      {acc.type === "bank" ? (
+                        <Landmark className="h-4 w-4 text-brand-deep dark:text-primary" />
+                      ) : acc.type === "pos" ? (
+                        <CreditCard className="h-4 w-4 text-brand-deep dark:text-primary" />
+                      ) : (
+                        <Wallet className="h-4 w-4 text-success" />
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-border flex items-center justify-between">
+                    <span className="text-xs text-muted-foreground">Current Balance</span>
+                    <span className="font-bold font-mono tabular-nums text-base text-foreground">
+                      {formatCurrency(acc.current_balance)}
+                    </span>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Main Ledger Tabs & Toolbar */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <TabsList className="grid grid-cols-2 w-full lg:w-auto h-10 p-1 bg-muted/60 border border-border rounded-xl">
+              <TabsTrigger value="reconciliation" className="text-xs sm:text-sm font-semibold tabular-nums">
+                Bank Statement Lines ({filteredTxns.length})
+              </TabsTrigger>
+              <TabsTrigger value="unreconciled_sales" className="text-xs sm:text-sm font-semibold tabular-nums">
+                Unreconciled Sales ({recordedSales.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <PageToolbar
+              searchValue={searchQuery}
+              onSearchChange={setSearchQuery}
+              searchPlaceholder="Search ref, desc, amount..."
+              filters={
+                <Select value={selectedAccountId} onValueChange={setSelectedAccountId}>
+                  <SelectTrigger className="w-full sm:w-[190px] h-10 text-xs sm:text-sm bg-card border-border">
+                    <SelectValue placeholder="All Accounts" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Accounts</SelectItem>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        {acc.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              }
+            />
+          </div>
+
           <TabsContent value="reconciliation" className="mt-0">
             {filteredTxns.length === 0 ? (
-              <div className="py-12 text-center text-muted-foreground space-y-3">
-                <Landmark className="h-10 w-10 mx-auto text-muted-foreground/50" />
-                <p className="text-sm">No bank statement lines recorded for this filter.</p>
-                <Button size="sm" variant="outline" onClick={() => setIsTxnModalOpen(true)}>
-                  Log First Bank Line
-                </Button>
-              </div>
+              <EmptyState
+                icon={<Landmark className="h-5 w-5" />}
+                title="No bank statement lines found"
+                description="Log a statement entry manually or import bank statement rows to begin reconciling."
+                actionLabel="Log Statement Line"
+                onAction={() => setIsTxnModalOpen(true)}
+                secondaryActionLabel={selectedAccountId !== "all" || searchQuery ? "Reset Filters" : undefined}
+                onSecondaryAction={() => {
+                  setSelectedAccountId("all");
+                  setSearchQuery("");
+                }}
+              />
             ) : (
-              <div className="rounded-md border overflow-x-auto">
+              <DataTableShell
+                title="Statement Transactions"
+                summary={`${filteredTxns.length} lines`}
+              >
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -731,392 +705,423 @@ export default function Reconciliation() {
                   </TableHeader>
                   <TableBody>
                     {filteredTxns.map((txn) => (
-                      <TableRow key={txn.id} className={txn.reconciled ? "bg-emerald-500/5" : ""}>
-                        <TableCell className="text-xs whitespace-nowrap font-medium">
+                      <TableRow key={txn.id} className="hover:bg-muted/30">
+                        <TableCell className="text-xs font-mono tabular-nums whitespace-nowrap text-muted-foreground">
                           {txn.transaction_date}
                         </TableCell>
-                        <TableCell className="text-xs whitespace-nowrap font-medium">
+                        <TableCell className="text-xs whitespace-nowrap font-medium text-foreground">
                           {txn.account_name}
                         </TableCell>
                         <TableCell className="text-xs">
                           <div className="font-semibold text-foreground">{txn.reference}</div>
-                          <div className="text-muted-foreground text-[11px] truncate max-w-[240px]">
+                          <div className="text-muted-foreground truncate max-w-[240px]">
                             {txn.description}
                           </div>
                         </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge variant="outline" className="text-[10px]">
-                            {txn.payment_method}
-                          </Badge>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {txn.payment_method}
                         </TableCell>
                         <TableCell
-                          className={`text-xs font-bold text-right whitespace-nowrap ${
-                            txn.type === "deposit" ? "text-emerald-600" : "text-rose-600"
-                          }`}
+                          className={cn(
+                            "text-sm font-mono tabular-nums font-semibold text-right whitespace-nowrap",
+                            txn.type === "deposit" ? "text-success" : "text-destructive"
+                          )}
                         >
                           {txn.type === "deposit" ? "+" : "-"}
                           {formatCurrency(txn.amount)}
                         </TableCell>
                         <TableCell className="text-center">
                           {txn.reconciled ? (
-                            <Badge className="bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/25 gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Reconciled
+                            <Badge className="bg-success/15 hover:bg-success/20 text-success border border-success/25 gap-1 text-xs">
+                              <CheckCircle2 className="h-3 w-3" /> Reconciled
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 gap-1 text-[10px] font-semibold">
+                            <Badge className="bg-[#F5A623] hover:bg-[#F5A623] text-[#0F172A] border-0 gap-1 text-xs font-semibold">
                               <Clock className="h-3 w-3" /> Pending Match
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-right whitespace-nowrap space-x-2">
-                          {!txn.reconciled && (
-                            <Button
-                              size="xs"
-                              variant="default"
-                              onClick={() => setSelectedTxnToMatch(txn)}
-                              className="h-7 text-xs gap-1"
-                            >
-                              Match Sale
-                            </Button>
-                          )}
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            onClick={() => toggleReconcile(txn.id)}
-                            className="h-7 text-xs"
-                          >
-                            {txn.reconciled ? "Unmatch" : "Mark Reconciled"}
-                          </Button>
+                        <TableCell className="text-right whitespace-nowrap">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                aria-label="Statement line actions"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {!txn.reconciled && (
+                                <DropdownMenuItem
+                                  onClick={() => setSelectedTxnToMatch(txn)}
+                                  className="cursor-pointer gap-2"
+                                >
+                                  <Link2 className="h-3.5 w-3.5" />
+                                  <span>Match with Sale</span>
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem
+                                onClick={() => toggleReconcile(txn.id)}
+                                className="cursor-pointer gap-2"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <span>{txn.reconciled ? "Mark Unreconciled" : "Mark Reconciled"}</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
-              </div>
+              </DataTableShell>
             )}
           </TabsContent>
 
           <TabsContent value="unreconciled_sales" className="mt-0">
-            <div className="rounded-md border overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Sale Date</TableHead>
-                    <TableHead>Item / Notes</TableHead>
-                    <TableHead>Payment Status</TableHead>
-                    <TableHead className="text-right">Total Amount</TableHead>
-                    <TableHead className="text-right">Amount Paid</TableHead>
-                    <TableHead className="text-center">Reconciliation Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recordedSales.map((sale) => {
-                    const isMatchedInBank = bankTransactions.some((t) => t.matched_sale_id === sale.id || (t.reconciled && Math.abs(t.amount - (sale.amount_paid || sale.total_amount)) < 5));
-                    return (
-                      <TableRow key={sale.id}>
-                        <TableCell className="text-xs whitespace-nowrap font-medium">
-                          {sale.sale_date ? format(new Date(sale.sale_date), "yyyy-MM-dd") : "N/A"}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <div className="font-medium text-foreground">{sale.item_name}</div>
-                          {sale.notes && <div className="text-[11px] text-muted-foreground">{sale.notes}</div>}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge
-                            variant={
-                              sale.payment_status === "paid"
-                                ? "default"
-                                : sale.payment_status === "part_paid"
-                                ? "secondary"
-                                : "destructive"
-                            }
-                            className="text-[10px] capitalize"
-                          >
-                            {sale.payment_status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs font-medium text-right">
-                          {formatCurrency(sale.total_amount)}
-                        </TableCell>
-                        <TableCell className="text-xs font-bold text-right text-emerald-600">
-                          {formatCurrency(sale.amount_paid || sale.total_amount)}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {isMatchedInBank ? (
-                            <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 dark:border-emerald-500/25 gap-1 text-[10px]">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Bank Deposit Verified
+            {recordedSales.length === 0 ? (
+              <EmptyState
+                icon={<CreditCard className="h-5 w-5" />}
+                title="No recorded sales found"
+                description="Sales logged in the ledger will appear here for verification against bank deposits."
+              />
+            ) : (
+              <DataTableShell
+                title="Sales Ledger Verification"
+                summary={`${recordedSales.length} sales`}
+              >
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Sale Date</TableHead>
+                      <TableHead>Item / Notes</TableHead>
+                      <TableHead>Payment Status</TableHead>
+                      <TableHead className="text-right">Total Amount</TableHead>
+                      <TableHead className="text-right">Amount Paid</TableHead>
+                      <TableHead className="text-center">Verification</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {recordedSales.map((sale) => {
+                      const isMatchedInBank = bankTransactions.some(
+                        (t) =>
+                          t.matched_sale_id === sale.id ||
+                          (t.reconciled &&
+                            Math.abs(t.amount - (sale.amount_paid || sale.total_amount)) < 5)
+                      );
+                      return (
+                        <TableRow key={sale.id} className="hover:bg-muted/30">
+                          <TableCell className="text-xs font-mono tabular-nums whitespace-nowrap text-muted-foreground">
+                            {sale.sale_date ? format(new Date(sale.sale_date), "yyyy-MM-dd") : "N/A"}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <div className="font-medium text-foreground">{sale.item_name}</div>
+                            {sale.notes && (
+                              <div className="text-muted-foreground truncate max-w-[260px]">
+                                {sale.notes}
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <Badge
+                              variant={
+                                sale.payment_status === "paid"
+                                  ? "default"
+                                  : sale.payment_status === "part_paid"
+                                  ? "secondary"
+                                  : "destructive"
+                              }
+                              className="text-xs capitalize"
+                            >
+                              {sale.payment_status}
                             </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-amber-800 dark:text-amber-300 border-amber-500/30 bg-amber-500/15 dark:bg-amber-500/20 gap-1 text-[10px] font-semibold">
-                              <AlertTriangle className="h-3 w-3" /> Awaiting Bank Credit
-                            </Badge>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
+                          </TableCell>
+                          <TableCell className="text-sm font-mono tabular-nums text-right">
+                            {formatCurrency(sale.total_amount)}
+                          </TableCell>
+                          <TableCell className="text-sm font-mono tabular-nums font-semibold text-right text-success">
+                            {formatCurrency(sale.amount_paid || sale.total_amount)}
+                          </TableCell>
+                          <TableCell className="text-center">
+                            {isMatchedInBank ? (
+                              <Badge className="bg-success/15 text-success border border-success/25 gap-1 text-xs">
+                                <CheckCircle2 className="h-3 w-3" /> Verified
+                              </Badge>
+                            ) : (
+                              <Badge className="bg-[#F5A623] hover:bg-[#F5A623] text-[#0F172A] border-0 gap-1 text-xs font-semibold">
+                                <AlertTriangle className="h-3 w-3" /> Awaiting Credit
+                              </Badge>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </DataTableShell>
+            )}
           </TabsContent>
-        </CardContent>
-      </Card>
+        </Tabs>
 
-      {/* Add Account Modal */}
-      <Dialog open={isAccountModalOpen} onOpenChange={setIsAccountModalOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle>Add Business Account or Cash Till</DialogTitle>
-            <DialogDescription>
-              Add a bank account, POS merchant account, or physical cash till to reconcile against sales.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Account Name</label>
-              <Input
-                placeholder="e.g. FirstBank Main Operating"
-                value={newAccName}
-                onChange={(e) => setNewAccName(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Bank / Merchant Name</label>
-              <Input
-                placeholder="e.g. First Bank, GTBank, Moniepoint"
-                value={newBankName}
-                onChange={(e) => setNewBankName(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Account / Terminal Number</label>
-              <Input
-                placeholder="e.g. 3081234567 or POS-8812"
-                value={newAccNumber}
-                onChange={(e) => setNewAccNumber(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Account Type</label>
-              <Select value={newAccType} onValueChange={(val: any) => setNewAccType(val)}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bank">Commercial Bank Account</SelectItem>
-                  <SelectItem value="pos">POS Terminal Merchant Account</SelectItem>
-                  <SelectItem value="cash_till">Physical Cash Till / Petty Cash</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Opening Balance (₦)</label>
-              <Input
-                type="number"
-                placeholder="0.00"
-                value={newAccBalance}
-                onChange={(e) => setNewAccBalance(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAccountModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleAddAccount}>Save Account</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Log Bank Transaction Modal */}
-      <Dialog open={isTxnModalOpen} onOpenChange={setIsTxnModalOpen}>
-        <DialogContent className="sm:max-w-[450px]">
-          <DialogHeader>
-            <DialogTitle>Log Bank Statement Line</DialogTitle>
-            <DialogDescription>
-              Manually record a bank transfer deposit, POS credit, or expense debit from your statement.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Select Company Account</label>
-              <Select value={txnAccId} onValueChange={setTxnAccId}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Choose account" />
-                </SelectTrigger>
-                <SelectContent>
-                  {accounts.map((acc) => (
-                    <SelectItem key={acc.id} value={acc.id}>
-                      {acc.name} ({acc.bank_name})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+        {/* Add Account Modal */}
+        <Dialog open={isAccountModalOpen} onOpenChange={setIsAccountModalOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Add Business Account or Cash Till</DialogTitle>
+              <DialogDescription>
+                Add a bank account, POS merchant account, or physical cash till to reconcile against sales.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Transaction Type</label>
-                <Select value={txnType} onValueChange={(v: any) => setTxnType(v)}>
+                <label className="text-xs font-medium text-muted-foreground">Account Name</label>
+                <Input
+                  placeholder="e.g. FirstBank Main Operating"
+                  value={newAccName}
+                  onChange={(e) => setNewAccName(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Bank / Merchant Name</label>
+                <Input
+                  placeholder="e.g. First Bank, GTBank, Moniepoint"
+                  value={newBankName}
+                  onChange={(e) => setNewBankName(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Account / Terminal Number</label>
+                <Input
+                  placeholder="e.g. 3081234567 or POS-8812"
+                  value={newAccNumber}
+                  onChange={(e) => setNewAccNumber(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Account Type</label>
+                <Select value={newAccType} onValueChange={(val: "bank" | "pos" | "cash_till") => setNewAccType(val)}>
                   <SelectTrigger className="mt-1">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="deposit">Deposit / Credit (+)</SelectItem>
-                    <SelectItem value="withdrawal">Withdrawal / Debit (-)</SelectItem>
+                    <SelectItem value="bank">Commercial Bank Account</SelectItem>
+                    <SelectItem value="pos">POS Terminal Merchant Account</SelectItem>
+                    <SelectItem value="cash_till">Physical Cash Till / Petty Cash</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Amount (₦)</label>
+                <label className="text-xs font-medium text-muted-foreground">Opening Balance (₦)</label>
                 <Input
                   type="number"
                   placeholder="0.00"
-                  value={txnAmount}
-                  onChange={(e) => setTxnAmount(e.target.value)}
-                  className="mt-1"
+                  value={newAccBalance}
+                  onChange={(e) => setNewAccBalance(e.target.value)}
+                  className="mt-1 font-mono tabular-nums"
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsAccountModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleAddAccount}>Save Account</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Log Bank Transaction Modal */}
+        <Dialog open={isTxnModalOpen} onOpenChange={setIsTxnModalOpen}>
+          <DialogContent className="sm:max-w-[450px]">
+            <DialogHeader>
+              <DialogTitle>Log Bank Statement Line</DialogTitle>
+              <DialogDescription>
+                Manually record a bank transfer deposit, POS credit, or expense debit from your statement.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
               <div>
-                <label className="text-xs font-medium text-muted-foreground">Transaction Date</label>
-                <Input
-                  type="date"
-                  value={txnDate}
-                  onChange={(e) => setTxnDate(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">Payment Channel</label>
-                <Select value={txnMethod} onValueChange={setTxnMethod}>
+                <label className="text-xs font-medium text-muted-foreground">Select Company Account</label>
+                <Select value={txnAccId} onValueChange={setTxnAccId}>
                   <SelectTrigger className="mt-1">
-                    <SelectValue />
+                    <SelectValue placeholder="Choose account" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Bank Transfer">Bank Transfer (NIP)</SelectItem>
-                    <SelectItem value="POS">POS Terminal Card</SelectItem>
-                    <SelectItem value="Cash">Cash Deposit</SelectItem>
-                    <SelectItem value="Cheque">Cheque</SelectItem>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        {acc.name} ({acc.bank_name})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Bank Reference No. / Session ID</label>
-              <Input
-                placeholder="e.g. NIP/FT/2026100299"
-                value={txnRef}
-                onChange={(e) => setTxnRef(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Statement Description / Narration</label>
-              <Input
-                placeholder="e.g. Transfer from JOHN DOE for solar inverter"
-                value={txnDesc}
-                onChange={(e) => setTxnDesc(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsTxnModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleAddTxn}>Save Statement Line</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* CSV Import Modal */}
-      <Dialog open={isImportModalOpen} onOpenChange={setIsImportModalOpen}>
-        <DialogContent className="sm:max-w-[500px]">
-          <DialogHeader>
-            <DialogTitle>Import Bank Statement (CSV / Text)</DialogTitle>
-            <DialogDescription>
-              Paste bank statement lines exported from online banking. Format: <code>Date, Amount, Description, Reference</code>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Select Target Account</label>
-              <Select value={importAccountId} onValueChange={setImportAccountId}>
-                <SelectTrigger className="mt-1">
-                  <SelectValue placeholder="Choose account" />
-                </SelectTrigger>
-                <SelectContent>
-                  {accounts.map((acc) => (
-                    <SelectItem key={acc.id} value={acc.id}>
-                      {acc.name} ({acc.bank_name})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-muted-foreground">Paste Statement Text / CSV Lines</label>
-              <textarea
-                rows={6}
-                placeholder={`2026-10-02, 150000, Transfer from Client A, NIP100291\n2026-10-01, 85000, POS Merchant Settlement, POS8821`}
-                value={csvText}
-                onChange={(e) => setCsvText(e.target.value)}
-                className="w-full mt-1 p-2 text-xs font-mono rounded-md border bg-muted/40 focus:outline-none focus:ring-1 focus:ring-primary"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsImportModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleImportCSV}>Import Lines</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Match Txn Modal */}
-      <Dialog open={!!selectedTxnToMatch} onOpenChange={(open) => !open && setSelectedTxnToMatch(null)}>
-        <DialogContent className="sm:max-w-[550px]">
-          <DialogHeader>
-            <DialogTitle>Match Deposit with Recorded Sale</DialogTitle>
-            <DialogDescription>
-              Select the sales record that corresponds to bank deposit of{" "}
-              <strong>{selectedTxnToMatch ? formatCurrency(selectedTxnToMatch.amount) : "₦0"}</strong> on{" "}
-              {selectedTxnToMatch?.transaction_date}.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 py-2 max-h-[350px] overflow-y-auto">
-            {recordedSales.map((sale) => (
-              <div
-                key={sale.id}
-                className="p-3 border rounded-lg hover:border-primary cursor-pointer flex items-center justify-between transition-colors bg-card"
-                onClick={() => handleMatchWithSale(sale.id)}
-              >
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="font-semibold text-xs text-foreground">{sale.item_name}</div>
-                  <div className="text-[11px] text-muted-foreground">
-                    Date: {sale.sale_date} • Status: {sale.payment_status}
-                  </div>
+                  <label className="text-xs font-medium text-muted-foreground">Transaction Type</label>
+                  <Select value={txnType} onValueChange={(v: "deposit" | "withdrawal") => setTxnType(v)}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="deposit">Deposit / Credit (+)</SelectItem>
+                      <SelectItem value="withdrawal">Withdrawal / Debit (-)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-                <div className="text-right">
-                  <div className="font-bold text-sm text-emerald-600">
-                    {formatCurrency(sale.amount_paid || sale.total_amount)}
-                  </div>
-                  <Button size="xs" variant="secondary" className="h-6 text-[10px] mt-1">
-                    Select & Match
-                  </Button>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">Amount (₦)</label>
+                  <Input
+                    type="number"
+                    placeholder="0.00"
+                    value={txnAmount}
+                    onChange={(e) => setTxnAmount(e.target.value)}
+                    className="mt-1 font-mono tabular-nums"
+                  />
                 </div>
               </div>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">Transaction Date</label>
+                  <Input
+                    type="date"
+                    value={txnDate}
+                    onChange={(e) => setTxnDate(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-muted-foreground">Payment Channel</label>
+                  <Select value={txnMethod} onValueChange={setTxnMethod}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Bank Transfer">Bank Transfer (NIP)</SelectItem>
+                      <SelectItem value="POS">POS Terminal Card</SelectItem>
+                      <SelectItem value="Cash">Cash Deposit</SelectItem>
+                      <SelectItem value="Cheque">Cheque</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Bank Reference No. / Session ID</label>
+                <Input
+                  placeholder="e.g. NIP/FT/2026100299"
+                  value={txnRef}
+                  onChange={(e) => setTxnRef(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Statement Description / Narration</label>
+                <Input
+                  placeholder="e.g. Transfer from JOHN DOE for solar inverter"
+                  value={txnDesc}
+                  onChange={(e) => setTxnDesc(e.target.value)}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsTxnModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleAddTxn}>Save Statement Line</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* CSV Import Modal */}
+        <Dialog open={isImportModalOpen} onOpenChange={setIsImportModalOpen}>
+          <DialogContent className="sm:max-w-[500px]">
+            <DialogHeader>
+              <DialogTitle>Import Bank Statement (CSV / Text)</DialogTitle>
+              <DialogDescription>
+                Paste bank statement lines exported from online banking. Format: <code>Date, Amount, Description, Reference</code>
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Select Target Account</label>
+                <Select value={importAccountId} onValueChange={setImportAccountId}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue placeholder="Choose account" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {accounts.map((acc) => (
+                      <SelectItem key={acc.id} value={acc.id}>
+                        {acc.name} ({acc.bank_name})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-muted-foreground">Paste Statement Text / CSV Lines</label>
+                <textarea
+                  rows={6}
+                  placeholder={`2026-10-02, 150000, Transfer from Client A, NIP100291\n2026-10-01, 85000, POS Merchant Settlement, POS8821`}
+                  value={csvText}
+                  onChange={(e) => setCsvText(e.target.value)}
+                  className="w-full mt-1 p-2 text-xs font-mono rounded-md border bg-muted/40 focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsImportModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={handleImportCSV}>Import Lines</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Match Txn Modal */}
+        <Dialog open={!!selectedTxnToMatch} onOpenChange={(open) => !open && setSelectedTxnToMatch(null)}>
+          <DialogContent className="sm:max-w-[550px]">
+            <DialogHeader>
+              <DialogTitle>Match Deposit with Recorded Sale</DialogTitle>
+              <DialogDescription>
+                Select the sales record that corresponds to bank deposit of{" "}
+                <strong>{selectedTxnToMatch ? formatCurrency(selectedTxnToMatch.amount) : "₦0"}</strong> on{" "}
+                {selectedTxnToMatch?.transaction_date}.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 py-2 max-h-[350px] overflow-y-auto">
+              {recordedSales.map((sale) => (
+                <div
+                  key={sale.id}
+                  className="p-3 border rounded-lg hover:border-primary cursor-pointer flex items-center justify-between transition-colors bg-card"
+                  onClick={() => handleMatchWithSale(sale.id)}
+                >
+                  <div>
+                    <div className="font-semibold text-xs text-foreground">{sale.item_name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Date: {sale.sale_date} · Status: {sale.payment_status}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold font-mono tabular-nums text-sm text-success">
+                      {formatCurrency(sale.amount_paid || sale.total_amount)}
+                    </div>
+                    <Button size="sm" variant="secondary" className="h-7 text-xs mt-1">
+                      Select & Match
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
     </RoleProtectedRoute>
   );
 }

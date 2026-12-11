@@ -501,7 +501,7 @@ export default function PublicCatalogue() {
       </div>
 
       {/* ── SCREEN SHOWROOM HEADER ───────────────────────────────────────── */}
-      <header className="border-b border-border/50 bg-background/90 backdrop-blur-md sticky top-0 z-30 print:hidden shadow-2xs">
+      <header className="border-b border-border bg-background/95 sticky top-0 z-30 print:hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8 py-3 flex items-center justify-between gap-3">
           {/* Brand & Showroom Identity */}
           <div className="flex items-center gap-3 min-w-0">
@@ -511,12 +511,12 @@ export default function PublicCatalogue() {
               className="shrink-0"
             />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-foreground truncate">
                   Puido Store Showroom
                 </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 dark:bg-emerald-500/15 px-2 py-0.5 rounded-full border border-emerald-500/20 dark:border-emerald-500/25">
-                  <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> Verified Inventory
+                <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-success">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Verified Inventory
                 </span>
               </div>
               <p className="hidden md:block text-xs text-muted-foreground truncate">
@@ -533,7 +533,7 @@ export default function PublicCatalogue() {
                 value={selectedCurrency}
                 onValueChange={(val) => setSelectedCurrency(val as CurrencyCode)}
               >
-                <SelectTrigger className="h-8.5 w-24 sm:w-28 text-xs bg-muted/40 border-border/70 font-semibold">
+                <SelectTrigger className="h-9 w-24 sm:w-28 text-xs bg-card border-border font-semibold">
                   <SelectValue placeholder="Currency" />
                 </SelectTrigger>
                 <SelectContent align="end">
@@ -551,10 +551,10 @@ export default function PublicCatalogue() {
               asChild
               variant="outline"
               size="sm"
-              className="hidden lg:flex h-8.5 px-3 text-xs font-semibold gap-1.5 border-border/70 bg-card hover:bg-muted"
+              className="hidden lg:flex h-9 px-3 text-xs font-semibold gap-1.5 border-border bg-card hover:bg-muted"
             >
               <a href={`tel:${BUSINESS_PHONE}`}>
-                <Phone className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Phone className="h-3.5 w-3.5 text-success" />
                 <span>Call Store</span>
               </a>
             </Button>
@@ -563,7 +563,7 @@ export default function PublicCatalogue() {
             <Button
               asChild
               size="sm"
-              className="h-8.5 px-3 text-xs font-semibold gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+              className="h-9 px-3 text-xs font-semibold gap-1.5 bg-success hover:bg-success/90 text-white"
             >
               <a
                 href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -584,7 +584,7 @@ export default function PublicCatalogue() {
               variant="outline"
               size="icon"
               onClick={() => window.print()}
-              className="h-8.5 w-8.5 rounded-lg border-border/70 hover:bg-muted"
+              className="h-9 w-9 rounded-lg border-border hover:bg-muted"
               title="Print catalogue or Save as PDF"
             >
               <Printer className="h-4 w-4 text-muted-foreground" />
@@ -594,10 +594,10 @@ export default function PublicCatalogue() {
             <button
               type="button"
               onClick={() => setBasketOpen(true)}
-              className="relative p-2 rounded-lg border border-border/70 bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
+              className="relative p-2 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
               title="View your enquiry basket"
             >
-              <ShoppingBag className="h-4 w-4 text-primary" />
+              <ShoppingBag className="h-4 w-4 text-brand-deep dark:text-primary" />
               {basketItemCount > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 h-4.5 min-w-4.5 px-1 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center font-mono">
                   {basketItemCount}
@@ -610,15 +610,15 @@ export default function PublicCatalogue() {
 
       {/* ── PROPOSAL BANNER (When shared with custom title or specific items) ── */}
       {proposalTitle && (
-        <div className="bg-gradient-to-r from-primary/10 via-background to-secondary/10 border-b border-border/60 py-4 px-4 sm:px-6 md:px-8 print:hidden">
+        <div className="bg-brand-surface dark:bg-secondary/40 border-b border-border py-4 px-4 sm:px-6 md:px-8 print:hidden">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-primary bg-primary/15 px-2 py-0.5 rounded-md">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="font-semibold text-brand-deep dark:text-primary">
                   Curated Client Proposal
                 </span>
-                <span className="text-xs text-muted-foreground">·</span>
-                <span className="text-xs text-muted-foreground">Puido Smart Solutions</span>
+                <span aria-hidden="true">·</span>
+                <span>Puido Smart Solutions</span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                 {proposalTitle}
@@ -630,7 +630,7 @@ export default function PublicCatalogue() {
                 variant="outline"
                 size="sm"
                 onClick={() => setActiveIdsFilter(null)}
-                className="self-start sm:self-auto h-8 text-xs font-semibold rounded-xl border-border/70 gap-1.5 bg-background"
+                className="self-start sm:self-auto h-9 text-xs font-semibold rounded-xl border-border gap-1.5 bg-card"
               >
                 <span>View Full Showroom ({items.length}+ items)</span>
                 <ExternalLink className="h-3 w-3" />
@@ -874,18 +874,18 @@ export default function PublicCatalogue() {
           aria-label="Enquiry basket notification"
           className="fixed bottom-4 sm:bottom-6 right-4 sm:right-6 z-40 animate-fade-in print:hidden"
         >
-          <div className="bg-card/95 backdrop-blur-md border border-border/80 shadow-2xl rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 max-w-md">
-            <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="bg-card border border-border shadow-md rounded-2xl p-2.5 sm:p-3 flex items-center gap-3 max-w-md">
+            <div className="h-10 w-10 rounded-xl bg-brand-tint/45 dark:bg-primary/15 text-brand-deep dark:text-primary flex items-center justify-center shrink-0">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div className="min-w-0 pr-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-bold text-foreground">
+                <span className="text-xs font-bold text-foreground tabular-nums">
                   {basketItemCount} Item{basketItemCount === 1 ? "" : "s"} in Enquiry
                 </span>
               </div>
               {!hidePricesParam && (
-                <p className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <p className="text-xs font-mono font-bold text-success tabular-nums">
                   {formatPrice(basketTotalNgn)}
                 </p>
               )}
@@ -895,14 +895,14 @@ export default function PublicCatalogue() {
                 size="sm"
                 variant="outline"
                 onClick={() => setBasketOpen(true)}
-                className="h-8.5 text-xs font-semibold px-2.5 rounded-xl"
+                className="h-9 text-xs font-semibold px-2.5 rounded-xl"
               >
                 Review
               </Button>
               <Button
                 size="sm"
                 onClick={handleSendWhatsAppEnquiry}
-                className="h-8.5 text-xs font-semibold px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
+                className="h-9 text-xs font-semibold px-3 rounded-xl bg-success hover:bg-success/90 text-white gap-1.5"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span>Send WhatsApp</span>
@@ -1079,7 +1079,7 @@ export default function PublicCatalogue() {
 
       {/* ── LIGHTBOX QUICK VIEW MODAL ────────────────────────────────────── */}
       <Dialog open={!!selectedItem} onOpenChange={(open) => !open && setSelectedItem(null)}>
-        <DialogContent className="max-w-md sm:max-w-2xl p-0 overflow-hidden bg-card border-border/70 rounded-3xl shadow-2xl">
+        <DialogContent className="max-w-md sm:max-w-2xl p-0 overflow-hidden bg-card border-border rounded-2xl">
           {selectedItem && (
             <div>
               <div className="grid grid-cols-1 sm:grid-cols-2">
@@ -1206,7 +1206,7 @@ function ProductCard({
   const isLoaded = Boolean(item.image && loadedSrc === item.image);
 
   return (
-    <div className="group rounded-2xl border border-border/70 bg-card overflow-hidden hover:border-primary/40 hover:shadow-lg transition-all duration-300 flex flex-col justify-between">
+    <div className="group rounded-xl border border-border bg-card overflow-hidden hover:border-primary/40 transition-colors flex flex-col justify-between">
       <div>
         {/* Media Container with Quick View */}
         <div
@@ -1224,7 +1224,7 @@ function ProductCard({
               <img
                 src={item.image}
                 alt={item.description}
-                className={`h-full w-full object-cover group-hover:scale-105 transition-all duration-500 ${
+                className={`h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 ${
                   isLoaded ? "opacity-100" : "opacity-0"
                 }`}
                 loading={priority ? "eager" : "lazy"}
@@ -1235,9 +1235,9 @@ function ProductCard({
                 onLoad={() => setLoadedSrc(item.image)}
                 onError={() => setErrorSrc(item.image)}
               />
-              <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-2xs">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white/95 text-slate-900 shadow-md">
-                  <Eye className="h-3.5 w-3.5 text-primary" /> Quick View
+              <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-slate-900">
+                  <Eye className="h-3.5 w-3.5 text-brand-deep" /> Quick View
                 </span>
               </div>
             </>
@@ -1250,7 +1250,7 @@ function ProductCard({
 
           {/* In-basket indicator */}
           {inBasketQty > 0 && (
-            <span className="absolute top-2.5 right-2.5 h-6 px-2 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center gap-1 shadow-sm font-mono">
+            <span className="absolute top-2.5 right-2.5 h-6 px-2 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center gap-1 font-mono tabular-nums">
               <Check className="h-3 w-3" /> {inBasketQty} in quote
             </span>
           )}
@@ -1260,13 +1260,13 @@ function ProductCard({
         <div className="p-3 sm:p-3.5 space-y-1.5">
           <h3
             onClick={onQuickView}
-            className="font-semibold text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.3rem] text-foreground group-hover:text-primary transition-colors cursor-pointer"
+            className="font-semibold text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.3rem] text-foreground group-hover:text-brand-deep dark:group-hover:text-primary transition-colors cursor-pointer"
           >
             {item.description}
           </h3>
 
           <div className="pt-0.5">
-            <span className="text-sm sm:text-base font-black text-primary font-mono tracking-tight">
+            <span className="text-sm sm:text-base font-bold text-brand-deep dark:text-primary font-mono tabular-nums tracking-tight">
               {formattedPrice}
             </span>
           </div>
@@ -1279,7 +1279,7 @@ function ProductCard({
           type="button"
           onClick={onAddToBasket}
           size="sm"
-          className="flex-1 h-8 text-xs font-semibold rounded-xl gap-1 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="flex-1 min-h-[38px] text-xs font-semibold rounded-lg gap-1 bg-primary text-primary-foreground hover:bg-brand-deep"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add to Quote</span>
