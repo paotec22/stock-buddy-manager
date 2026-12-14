@@ -43,26 +43,26 @@ export function TotalSalesSummary() {
 
   if (isLoading) {
     return (
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold mb-4">Current Year Sales Summary</h2>
-        <div>Loading sales data...</div>
+      <Card className="p-4">
+        <h2 className="text-base font-semibold mb-2">Current Year Sales Summary</h2>
+        <div className="text-sm text-muted-foreground">Loading sales data...</div>
       </Card>
     );
   }
 
   if (error) {
     return (
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold mb-4">Current Year Sales Summary</h2>
-        <div className="text-red-500">Error loading sales data. Please try again later.</div>
+      <Card className="p-4">
+        <h2 className="text-base font-semibold mb-2">Current Year Sales Summary</h2>
+        <div className="text-sm text-destructive">Error loading sales data. Please try again later.</div>
       </Card>
     );
   }
 
   return (
-    <div className="rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-[0_1px_3px_0_rgb(0_0_0/0.04)] mb-4 transition-all duration-200">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-        <div className="space-y-1.5">
+    <div className="rounded-xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-[0_1px_3px_0_rgb(0_0_0/0.04)] mb-3 transition-all duration-200">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Year-to-Date Revenue ({totalSales?.year})
@@ -80,7 +80,7 @@ export function TotalSalesSummary() {
             </button>
           </div>
           <div className="flex items-baseline gap-2">
-            <h2 className="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-foreground tabular-nums">
+            <h2 className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground tabular-nums">
               {showValue ? formatCurrency(totalSales?.totalAmount || 0) : "••••••••"}
             </h2>
           </div>
@@ -90,8 +90,8 @@ export function TotalSalesSummary() {
         </div>
 
         <div className="hidden sm:flex flex-col items-end justify-between self-stretch">
-          <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 dark:text-emerald-400">
-            <TrendingUp className="h-5 w-5" />
+          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 dark:text-emerald-400">
+            <TrendingUp className="h-4 w-4" />
           </div>
           <span className="text-[11px] text-muted-foreground font-mono">Fiscal Year {totalSales?.year}</span>
         </div>

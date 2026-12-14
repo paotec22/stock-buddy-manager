@@ -46,21 +46,21 @@ export function StatCard({
   const content = (
     <Card
       className={cn(
-        "p-5 text-left",
+        "p-3 sm:p-4 text-left",
         isInteractive &&
           "cursor-pointer transition-colors hover:border-primary/50 focus-visible:outline-none",
         active && "border-primary bg-brand-tint/20 dark:bg-primary/10",
         className
       )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-muted-foreground truncate">
+      <div className="flex items-center justify-between gap-1.5">
+        <p className="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">
           {label}
         </p>
         {icon && (
           <div
             className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+              "flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md [&>svg]:h-3.5 [&>svg]:w-3.5",
               ICON_TONE_CLASSES[tone]
             )}
             aria-hidden="true"
@@ -71,7 +71,7 @@ export function StatCard({
       </div>
 
       <div
-        className="mt-2 text-lg sm:text-xl font-bold tracking-tight text-foreground tabular-nums leading-tight break-words"
+        className="mt-1 sm:mt-1.5 text-base sm:text-lg font-bold tracking-tight text-foreground tabular-nums leading-tight break-words"
         title={typeof value === "string" || typeof value === "number" ? String(value) : undefined}
       >
         {value}
@@ -80,12 +80,12 @@ export function StatCard({
       {meta && (
         <div
           className={cn(
-            "mt-2.5 flex items-center gap-1.5 text-xs",
+            "mt-1 sm:mt-1.5 flex items-center gap-1 text-[11px] sm:text-xs",
             META_TONE_CLASSES[tone]
           )}
         >
           {tone === "warning" ? (
-            <div className="inline-flex items-center rounded bg-warning px-1.5 py-0.5 text-xs font-semibold text-warning-foreground">
+            <div className="inline-flex items-center rounded bg-warning px-1.5 py-0.5 text-[11px] font-semibold text-warning-foreground truncate max-w-full">
               {meta}
             </div>
           ) : (
@@ -124,10 +124,10 @@ export function StatCardGrid({
 }: StatCardGridProps) {
   const colClass =
     columns === 2
-      ? "grid-cols-1 sm:grid-cols-2"
+      ? "grid-cols-2"
       : columns === 3
-        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+        ? "grid-cols-2 lg:grid-cols-3"
+        : "grid-cols-2 lg:grid-cols-4";
 
-  return <div className={cn("grid gap-4", colClass, className)}>{children}</div>;
+  return <div className={cn("grid gap-2.5 sm:gap-3.5", colClass, className)}>{children}</div>;
 }

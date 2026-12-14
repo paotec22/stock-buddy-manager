@@ -606,8 +606,8 @@ export default function Purchases() {
           </TabsContent>
 
           <TabsContent value="vendors">
-            <Card className="p-6 border-border">
-              <div className="mb-4">
+            <Card className="p-4 sm:p-5 border-border">
+              <div className="mb-3">
                 <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
                   <Truck className="h-4 w-4 text-primary" />
                   Supplier Spend Breakdown
@@ -616,11 +616,11 @@ export default function Purchases() {
                   Procurement volume and total spend ranked by supplier.
                 </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {vendorSpendLeaderboard.map((v, i) => (
                   <div
                     key={v.name}
-                    className="p-4 border border-border rounded-xl bg-card space-y-2"
+                    className="p-3.5 border border-border rounded-xl bg-card space-y-1.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>

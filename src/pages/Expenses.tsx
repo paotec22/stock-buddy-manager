@@ -351,7 +351,7 @@ export default function Expenses() {
 
           {/* Tab 1: Focused Single-Card Form with Mode Switcher */}
           <TabsContent value="record" className="focus-visible:outline-none">
-            <Card className="max-w-2xl p-5 sm:p-6 space-y-5">
+            <Card className="max-w-2xl p-4 sm:p-5 space-y-4">
               {/* Entry type segmented switch */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
                 <div>

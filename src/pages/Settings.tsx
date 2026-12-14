@@ -305,10 +305,10 @@ const Settings = () => {
             <TabsContent value="reset" className="space-y-4 focus-visible:outline-none">
               {!isSuperAdmin ? (
                 <Card className="border border-muted bg-card shadow-xs">
-                  <CardHeader className="p-6">
+                  <CardHeader className="p-4 sm:p-5">
                     <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-full bg-[#F5A623] text-[#0F172A] flex items-center justify-center">
-                        <Lock className="h-5 w-5" />
+                      <div className="h-9 w-9 rounded-full bg-[#F5A623] text-[#0F172A] flex items-center justify-center shrink-0">
+                        <Lock className="h-4 w-4" />
                       </div>
                       <div>
                         <CardTitle className="text-base sm:text-lg">
@@ -320,7 +320,7 @@ const Settings = () => {
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="p-6 pt-0 space-y-3">
+                  <CardContent className="p-4 pt-0 sm:p-5 sm:pt-0 space-y-3">
                     <Alert className="border-[#F5A623] bg-[#F5A623] text-[#0F172A]">
                       <AlertTriangle className="h-4 w-4 text-[#0F172A]" />
                       <AlertTitle className="text-xs font-bold uppercase tracking-wider text-[#0F172A]">

@@ -162,7 +162,7 @@ const Dashboard = () => {
   const hasPendingInstallations = (data?.pendingInstallationsCount || 0) > 0;
 
   return (
-    <div className="space-y-6 animate-fade-in pb-6">
+    <div className="space-y-4 sm:space-y-5 animate-fade-in pb-4">
       {/* 1. UNIFIED HEADER */}
       <PageHeader
         title={`${greeting}, ${displayName}`}
@@ -381,29 +381,29 @@ const Dashboard = () => {
       </StatCardGrid>
 
       {/* 3. TREND CHART + NEEDS ATTENTION */}
-      <div className="grid gap-6 lg:grid-cols-12 items-start">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12 items-start">
         {/* Main Chart (8 columns) */}
         <Card className="lg:col-span-8">
-          <CardHeader className="p-5 sm:p-6 pb-3 flex flex-row items-center justify-between gap-2 space-y-0">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5 flex flex-row items-center justify-between gap-2 space-y-0">
             <div>
               <CardTitle className="text-base font-semibold">
                 Revenue &amp; Cost Trajectory
               </CardTitle>
-              <CardDescription className="text-xs mt-1">
+              <CardDescription className="text-xs mt-0.5">
                 Sales revenue compared against operating expenditures ({RANGE_LABELS[timeRange]})
               </CardDescription>
             </div>
           </CardHeader>
-          <CardContent className="p-5 sm:p-6 pt-2">
+          <CardContent className="p-3.5 sm:p-4 pt-2">
             {isLoading ? (
-              <Skeleton className="h-[260px] w-full rounded-lg" />
+              <Skeleton className="h-[220px] sm:h-[245px] w-full rounded-lg" />
             ) : (data?.chartData || []).length === 0 ? (
-              <div className="h-[260px] flex flex-col items-center justify-center text-muted-foreground text-sm">
+              <div className="h-[220px] sm:h-[245px] flex flex-col items-center justify-center text-muted-foreground text-sm">
                 <Activity className="h-7 w-7 mb-2 opacity-40" />
                 <span>No transactions recorded for this timeframe</span>
               </div>
             ) : (
-              <div className="h-[260px] w-full">
+              <div className="h-[220px] sm:h-[245px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
                     data={data?.chartData || []}
@@ -490,12 +490,12 @@ const Dashboard = () => {
 
         {/* Needs Attention Panel (4 columns): Runway + Pending Installations + Collections */}
         <Card className="lg:col-span-4">
-          <CardHeader className="p-5 sm:p-6 pb-3 flex flex-row items-center justify-between gap-2 space-y-0">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5 flex flex-row items-center justify-between gap-2 space-y-0">
             <div>
               <CardTitle className="text-base font-semibold">
                 Needs Attention
               </CardTitle>
-              <CardDescription className="text-xs mt-1">
+              <CardDescription className="text-xs mt-0.5">
                 Stock runway, pending tasks &amp; collection status
               </CardDescription>
             </div>
@@ -506,7 +506,7 @@ const Dashboard = () => {
             )}
           </CardHeader>
 
-          <CardContent className="p-5 sm:p-6 pt-1 space-y-5">
+          <CardContent className="p-3.5 sm:p-4 pt-1 space-y-4">
             {/* Pending Installation Alert — Solid #F5A623 Amber fill with #0F172A Dark Ink text */}
             {hasPendingInstallations && (
               <div className="p-3.5 rounded-lg bg-warning text-warning-foreground flex items-start gap-3">
@@ -654,12 +654,12 @@ const Dashboard = () => {
       {/* 4. RECENT ACTIVITY (INVOICES & SALES IN ONE TABBED PANEL) */}
       <Card>
         <Tabs defaultValue="sales" className="w-full">
-          <CardHeader className="p-5 sm:p-6 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0 border-b border-border">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 space-y-0 border-b border-border">
             <div>
               <CardTitle className="text-base font-semibold">
                 Recent Activity
               </CardTitle>
-              <CardDescription className="text-xs mt-1">
+              <CardDescription className="text-xs mt-0.5">
                 Latest recorded sales transactions and issued customer invoices
               </CardDescription>
             </div>
@@ -673,7 +673,7 @@ const Dashboard = () => {
             </TabsList>
           </CardHeader>
 
-          <CardContent className="p-5 sm:p-6">
+          <CardContent className="p-3.5 sm:p-4">
             <TabsContent value="sales" className="mt-0 space-y-3">
               {isLoading ? (
                 <div className="space-y-2">
