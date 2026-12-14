@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase";
 
 type Message = {
   id: string;
@@ -34,13 +35,13 @@ export const Chatbot: React.FC = () => {
     const allMessages = [...messages, { id: Date.now().toString(), from: "user" as const, text: userMessage }];
     
     try {
-      const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/chat-agent`;
+      const CHAT_URL = `${SUPABASE_URL}/functions/v1/chat-agent`;
       
       const response = await fetch(CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         },
         body: JSON.stringify({ 
           messages: allMessages.map(m => ({ 

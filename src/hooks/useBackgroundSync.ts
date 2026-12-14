@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useOnlineStatus } from './useOnlineStatus';
 import { getSyncQueue, removeSyncOperation, SyncOperation, STORES } from '@/lib/indexedDB';
 import { supabase } from '@/lib/supabase';
 import { toast } from 'sonner';
-import { usePullSync } from './usePullSync';
+import { usePullSync, isTransientNetworkError } from './usePullSync';
 
 export type SyncStatus = 'idle' | 'syncing' | 'pulling' | 'success' | 'error';
 
@@ -20,6 +20,7 @@ export function useBackgroundSync() {
   const [syncProgress, setSyncProgress] = useState<SyncProgress>({ total: 0, completed: 0, failed: 0 });
   const [lastSyncTime, setLastSyncTime] = useState<Date | null>(null);
   const [showBanner, setShowBanner] = useState(false);
+  const isSyncingRef = useRef(false);
 
   // Process a single sync operation (push to server)
   const processOperation = async (operation: SyncOperation): Promise<boolean> => {
@@ -67,21 +68,27 @@ export function useBackgroundSync() {
 
       return true;
     } catch (error) {
-      console.error('Sync operation failed:', error);
+      if (isTransientNetworkError(error)) {
+        console.warn('Sync operation deferred — network unreachable');
+      } else {
+        console.error('Sync operation failed:', error);
+      }
       return false;
     }
   };
 
   // Push pending local changes to server
   const pushPendingOperations = useCallback(async (): Promise<{ completed: number; failed: number }> => {
-    const queue = await getSyncQueue();
-    
-    if (queue.length === 0) {
-      console.log('No pending operations to push');
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
       return { completed: 0, failed: 0 };
     }
 
-    console.log(`Pushing ${queue.length} pending operations to server`);
+    const queue = await getSyncQueue();
+    
+    if (queue.length === 0) {
+      return { completed: 0, failed: 0 };
+    }
+
     setSyncProgress({ total: queue.length, completed: 0, failed: 0 });
 
     let completed = 0;
@@ -105,20 +112,20 @@ export function useBackgroundSync() {
 
   // Full sync: push local changes, then pull server data
   const syncAll = useCallback(async () => {
-    console.log('Starting full sync (push + pull)...');
+    if (isSyncingRef.current) {
+      return;
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      return;
+    }
+
+    isSyncingRef.current = true;
     setShowBanner(true);
     setSyncStatus('syncing');
 
     try {
       // Step 1: Push any pending local changes first
       const { completed: pushCompleted, failed: pushFailed } = await pushPendingOperations();
-      
-      if (pushCompleted > 0) {
-        console.log(`Pushed ${pushCompleted} local changes`);
-      }
-      if (pushFailed > 0) {
-        console.warn(`Failed to push ${pushFailed} local changes`);
-      }
 
       // Step 2: Pull latest data from server
       setSyncStatus('pulling');
@@ -143,29 +150,40 @@ export function useBackgroundSync() {
       } else if (pushFailed > 0) {
         setSyncStatus('error');
         toast.warning(`Sync completed with ${pushFailed} failed operations`);
+      } else if (pullResult.isNetworkError) {
+        setSyncStatus('error');
+        toast.warning('Connection unstable — retry when ready');
       } else {
         setSyncStatus('error');
         toast.error('Failed to sync data from server');
       }
     } catch (error) {
-      console.error('Sync error:', error);
+      if (isTransientNetworkError(error)) {
+        console.warn('Sync interrupted by network instability');
+        toast.warning('Connection unstable — retry when ready');
+      } else {
+        console.error('Sync error:', error);
+        toast.error('Sync failed');
+      }
       setSyncStatus('error');
-      toast.error('Sync failed');
+    } finally {
+      isSyncingRef.current = false;
+      // Hide banner after delay
+      setTimeout(() => {
+        setShowBanner(false);
+        setSyncStatus('idle');
+        resetWasOffline();
+      }, 4000);
     }
-
-    // Hide banner after delay
-    setTimeout(() => {
-      setShowBanner(false);
-      setSyncStatus('idle');
-      resetWasOffline();
-    }, 4000);
   }, [pushPendingOperations, pullAllData, resetWasOffline]);
 
-  // Trigger sync when coming back online
+  // Trigger sync shortly after coming back online so DNS/TLS settles first
   useEffect(() => {
     if (isOnline && wasOffline) {
-      console.log('Back online - triggering full sync');
-      syncAll();
+      const timer = setTimeout(() => {
+        syncAll();
+      }, 1200);
+      return () => clearTimeout(timer);
     }
   }, [isOnline, wasOffline, syncAll]);
 
@@ -184,19 +202,25 @@ export function useBackgroundSync() {
       toast.error('Cannot sync while offline');
       return;
     }
+    if (isSyncingRef.current) {
+      return;
+    }
     
+    isSyncingRef.current = true;
     setShowBanner(true);
     setSyncStatus('pulling');
     
-    const result = await pullAllData();
-    
-    setLastSyncTime(new Date());
-    setSyncStatus(result.success ? 'success' : 'error');
-    
-    setTimeout(() => {
-      setShowBanner(false);
-      setSyncStatus('idle');
-    }, 3000);
+    try {
+      const result = await pullAllData();
+      setLastSyncTime(new Date());
+      setSyncStatus(result.success ? 'success' : 'error');
+    } finally {
+      isSyncingRef.current = false;
+      setTimeout(() => {
+        setShowBanner(false);
+        setSyncStatus('idle');
+      }, 3000);
+    }
   }, [isOnline, pullAllData]);
 
   return {

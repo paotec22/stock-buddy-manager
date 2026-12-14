@@ -6,7 +6,7 @@ import { useSyncQueue } from "./useSyncQueue";
 import { STORES } from "@/lib/indexedDB";
 
 export function useOfflineInventoryOperations(refetch: () => void) {
-  const isOnline = useOnlineStatus();
+  const { isOnline } = useOnlineStatus();
   const { queueOperation, getPendingCount } = useSyncQueue();
 
   const handlePriceEdit = async (item: InventoryItem, newPrice: number) => {
