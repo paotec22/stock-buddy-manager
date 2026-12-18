@@ -2,26 +2,43 @@ import { supabase } from "./supabase";
 
 export const INVENTORY_IMAGES_BUCKET = "inventory-images";
 
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
+function sanitizeStorageSegment(raw: number | string): string {
+  const cleaned = String(raw)
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!cleaned) {
+    throw new Error("Invalid inventory item identifier for image upload");
+  }
+  return cleaned;
+}
+
 /**
- * Compress + resize an image file in the browser before upload.
+ * Compress + resize a raster image file in the browser before upload.
  * Converts to WebP (falls back to JPEG) at a max dimension so
  * uploads stay small and catalogue pages load fast.
  */
 async function compressImage(
   file: File,
+  verifiedMimeType: string,
+  verifiedExt: string,
   { maxDim = 1200, quality = 0.82 }: { maxDim?: number; quality?: number } = {}
 ): Promise<{ blob: Blob; ext: string; contentType: string }> {
-  // Skip compression for SVGs (already lightweight vector) and GIFs (would lose animation).
-  if (file.type === "image/svg+xml" || file.type === "image/gif") {
-    const ext = file.type === "image/svg+xml" ? "svg" : "gif";
-    return { blob: file, ext, contentType: file.type };
+  // Skip compression for GIFs so animations are preserved.
+  if (verifiedMimeType === "image/gif") {
+    return { blob: file, ext: "gif", contentType: "image/gif" };
   }
 
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) {
-    // Fallback: upload original if the browser can't decode it
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    return { blob: file, ext, contentType: file.type || "image/jpeg" };
+    return { blob: file, ext: verifiedExt, contentType: verifiedMimeType };
   }
 
   const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
@@ -33,7 +50,8 @@ async function compressImage(
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) {
-    return { blob: file, ext: "jpg", contentType: file.type || "image/jpeg" };
+    bitmap.close?.();
+    return { blob: file, ext: verifiedExt, contentType: verifiedMimeType };
   }
   ctx.drawImage(bitmap, 0, 0, w, h);
   bitmap.close?.();
@@ -51,29 +69,31 @@ async function compressImage(
     ext = "jpg";
   }
   if (!blob) {
-    return { blob: file, ext: "jpg", contentType: file.type || "image/jpeg" };
+    return { blob: file, ext: verifiedExt, contentType: verifiedMimeType };
   }
   // If compression made the file bigger (rare, e.g. tiny inputs), keep original.
   if (blob.size > file.size && file.size < 200 * 1024) {
-    return { blob: file, ext: file.name.split(".").pop()?.toLowerCase() || "jpg", contentType: file.type };
+    return { blob: file, ext: verifiedExt, contentType: verifiedMimeType };
   }
   return { blob, ext, contentType };
 }
 
 /**
  * Upload an inventory item image and return the storage path stored in `image_url`.
- * Images are compressed to WebP (max 1200px) client-side before upload.
+ * Only safe raster formats (JPEG, PNG, WebP, GIF, AVIF) are accepted; SVGs are blocked.
  */
 export async function uploadInventoryImage(file: File, itemId: number | string): Promise<string> {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Please choose an image file");
+  const verifiedExt = ALLOWED_IMAGE_TYPES[file.type];
+  if (!verifiedExt) {
+    throw new Error("Please choose a valid raster image file (JPEG, PNG, WebP, GIF, or AVIF). SVG files are not allowed.");
   }
   if (file.size > 10 * 1024 * 1024) {
     throw new Error("Image must be 10MB or smaller");
   }
 
-  const { blob, ext, contentType } = await compressImage(file);
-  const path = `${itemId}/${Date.now()}.${ext}`;
+  const safeItemId = sanitizeStorageSegment(itemId);
+  const { blob, ext, contentType } = await compressImage(file, file.type, verifiedExt);
+  const path = `${safeItemId}/${Date.now()}.${ext}`;
 
   const { error } = await supabase.storage
     .from(INVENTORY_IMAGES_BUCKET)
@@ -252,12 +272,17 @@ export async function optimizeExistingInventoryImage(
   const oldSize = blob.size;
   if (blob.type === "image/webp" && oldSize < 90 * 1024) return null;
 
-  const file = new File([blob], path.split("/").pop() || "image", { type: blob.type || "image/jpeg" });
-  const { blob: compressed, ext, contentType } = await compressImage(file);
+  const mimeType = blob.type || "image/jpeg";
+  const verifiedExt = ALLOWED_IMAGE_TYPES[mimeType];
+  if (!verifiedExt) return null;
+
+  const file = new File([blob], `image.${verifiedExt}`, { type: mimeType });
+  const { blob: compressed, ext, contentType } = await compressImage(file, mimeType, verifiedExt);
 
   if (compressed.size >= oldSize * 0.9) return null;
 
-  const newPath = `${itemId}/${Date.now()}.${ext}`;
+  const safeItemId = sanitizeStorageSegment(itemId);
+  const newPath = `${safeItemId}/${Date.now()}.${ext}`;
   const { error: upError } = await supabase.storage
     .from(INVENTORY_IMAGES_BUCKET)
     .upload(newPath, compressed, { upsert: true, contentType });

@@ -170,6 +170,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;" />
   <title>${escapeHtml(docFileName)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -460,7 +461,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
           </div>
           ${(discountAmount > 0 || discountPercent > 0) ? `
             <div class="summary-row" style="color: #2563EB;">
-              <span>Discount${discountPercent > 0 ? ` (${discountPercent % 1 === 0 ? discountPercent : discountPercent.toFixed(1)}%)` : ""}</span>
+              <span>Discount${Number.isFinite(Number(discountPercent)) && Number(discountPercent) > 0 ? ` (${escapeHtml(Number(discountPercent) % 1 === 0 ? String(Number(discountPercent)) : Number(discountPercent).toFixed(1))}%)` : ""}</span>
               <span style="font-family: monospace;">-${escapeHtml(formatCurrency(discountAmount, currency))}</span>
             </div>
           ` : ""}
@@ -532,6 +533,9 @@ export const printInvoiceDocument = (data: InvoicePrintData): void => {
   try {
     const printWindow = window.open("", "_blank", "width=850,height=900");
     if (printWindow) {
+      try {
+        printWindow.opener = null;
+      } catch {}
       printWindow.document.open();
       printWindow.document.write(html);
       printWindow.document.close();

@@ -18,6 +18,10 @@ export const UserManagementSection = () => {
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signupData.password.length < 8) {
+      toast.error("Password must be at least 8 characters long");
+      return;
+    }
     if (signupData.password !== signupData.confirmPassword) {
       toast.error("Passwords do not match");
       return;

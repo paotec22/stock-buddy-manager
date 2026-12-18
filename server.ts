@@ -137,7 +137,12 @@ app.post("/api/marketing/generate-posts", async (req, res) => {
       .map((it) => ({
         description: String(it.description ?? "").trim().slice(0, 200),
         price: Number.isFinite(Number(it.price)) ? Number(it.price) : 0,
-        quantity: typeof it.quantity === "number" || typeof it.quantity === "string" ? it.quantity : "In Stock",
+        quantity:
+          typeof it.quantity === "number" && Number.isFinite(it.quantity)
+            ? it.quantity
+            : typeof it.quantity === "string"
+              ? it.quantity.trim().slice(0, 40)
+              : "In Stock",
         location: String(it.location ?? "Showroom").trim().slice(0, 60),
         features: Array.isArray(it.features)
           ? it.features.slice(0, 10).map((f) => String(f).trim().slice(0, 100))
@@ -224,8 +229,19 @@ Format your response as valid JSON object mapping each platform name (e.g. "What
     if (generatedText) {
       const cleaned = generatedText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
       try {
-        const posts = JSON.parse(cleaned);
-        return res.json({ posts });
+        const parsed = JSON.parse(cleaned);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          const safePosts: Record<string, string> = {};
+          for (const platform of targetPlatforms) {
+            const value = (parsed as Record<string, unknown>)[platform];
+            if (typeof value === "string" && value.trim().length > 0) {
+              safePosts[platform] = value.trim().slice(0, 5000);
+            }
+          }
+          if (Object.keys(safePosts).length > 0) {
+            return res.json({ posts: safePosts });
+          }
+        }
       } catch (parseErr) {
         console.warn("JSON parsing error on AI output, falling back to structured generator:", parseErr);
       }

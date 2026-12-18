@@ -8,10 +8,18 @@ const supabase = createClient(
 
 const BUCKET = 'inventory-images'
 const SIGN_TTL = 60 * 60 // 1 hour
+const MAX_IDS = 200
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
+  }
+
+  if (req.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 405,
+    })
   }
 
   try {
@@ -20,7 +28,8 @@ Deno.serve(async (req) => {
     const ids = (idsParam ?? '')
       .split(',')
       .map((s) => Number(s.trim()))
-      .filter((n) => Number.isFinite(n) && n > 0)
+      .filter((n) => Number.isInteger(n) && n > 0)
+      .slice(0, MAX_IDS)
 
     let q = supabase
       .from('inventory list')
@@ -34,12 +43,13 @@ Deno.serve(async (req) => {
     if (error) throw error
 
     const filteredData = (data ?? []).filter(
-      (i: any) => i.location?.toLowerCase() === 'ikeja'
+      (i: Record<string, unknown>) =>
+        typeof i.location === 'string' && i.location.toLowerCase() === 'ikeja'
     )
 
     const paths = filteredData
-      .map((i: any) => i.image_url)
-      .filter((p: any): p is string => typeof p === 'string' && p.length > 0 && !/^https?:\/\//.test(p))
+      .map((i: Record<string, unknown>) => i.image_url)
+      .filter((p: unknown): p is string => typeof p === 'string' && p.length > 0 && !/^https?:\/\//.test(p))
 
     const urlMap: Record<string, string> = {}
     if (paths.length > 0) {
@@ -52,23 +62,29 @@ Deno.serve(async (req) => {
       })
     }
 
-    const items = filteredData.map((i: any) => ({
-      id: i.id,
-      description: i['Item Description'],
-      price: i.Price,
-      location: i.location,
-      image: i.image_url
-        ? (/^https?:\/\//.test(i.image_url) ? i.image_url : urlMap[i.image_url] ?? null)
-        : null,
-      features: i.features,
-    }))
+    const items = filteredData.map((i: Record<string, unknown>) => {
+      const img = i.image_url
+      let resolvedImage: string | null = null
+      if (typeof img === 'string' && img.length > 0) {
+        resolvedImage = /^https?:\/\//.test(img) ? img : (urlMap[img] ?? null)
+      }
+      return {
+        id: i.id,
+        description: i['Item Description'],
+        price: i.Price,
+        location: i.location,
+        image: resolvedImage,
+        features: i.features,
+      }
+    })
 
     return new Response(JSON.stringify({ items }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=120' },
       status: 200,
     })
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), {
+    console.error('public-catalogue error:', e)
+    return new Response(JSON.stringify({ error: 'Unable to load catalogue items' }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 500,
     })

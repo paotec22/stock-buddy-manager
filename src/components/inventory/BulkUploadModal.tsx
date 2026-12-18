@@ -78,6 +78,16 @@ export function BulkUploadModal({
     const selected = event.target.files?.[0];
     if (!selected) return;
 
+    if (selected.size > 5 * 1024 * 1024) {
+      setFile(null);
+      setRawText("");
+      setParsedItems([]);
+      setWarnings([]);
+      setParseError("CSV file must be 5MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
     setFile(selected);
     try {
       const text = await selected.text();

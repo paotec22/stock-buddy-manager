@@ -69,6 +69,12 @@ export const DatabaseManagementSection = () => {
       return;
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Backup file must be 10MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
     setIsImporting(true);
     try {
       const fileContent = await file.text();

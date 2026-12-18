@@ -86,8 +86,8 @@ export function ProfileSettingsSection() {
       toast.error("Please enter a new password");
       return;
     }
-    if (newPassword.length < 6) {
-      toast.error("Password must be at least 6 characters");
+    if (newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -313,7 +313,7 @@ export function ProfileSettingsSection() {
                     <Input
                       id="new-password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Minimum 6 characters"
+                      placeholder="Minimum 8 characters"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="pr-9 text-sm h-10"
