@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/components/AuthProvider";
 import { SIManagerLogo } from "@/components/BrandMark";
+import { CelebrationBanner } from "@/components/celebrations/CelebrationBanner";
 import {
   Package,
   Shield,
@@ -84,6 +85,7 @@ const Index = () => {
           {/* Compact Mobile & Tablet Brand Intro */}
           <div className="lg:hidden text-center space-y-2 max-w-md mx-auto">
             <SIManagerLogo variant="auto" size="md" showSubtitle className="mx-auto text-left" />
+            <CelebrationBanner variant="login" className="mx-auto" />
             <p className="text-xs sm:text-sm text-muted-foreground">
               Inventory tracking, branch sales operations, and invoicing workspace.
             </p>
@@ -95,9 +97,11 @@ const Index = () => {
             <div className="hidden lg:block lg:col-span-7 relative p-10 md:p-12 bg-[#0F172A] rounded-2xl text-white overflow-hidden border border-slate-800 shadow-sm">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.16),transparent_60%)]" />
               <div className="relative z-10 max-w-lg">
-                <div className="mb-8">
+                <div className="mb-6">
                   <SIManagerLogo variant="reversed" size="lg" showSubtitle />
                 </div>
+
+                <CelebrationBanner variant="login-dark" />
 
                 <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-white leading-tight">
                   Intelligent Inventory &amp; Sales Management

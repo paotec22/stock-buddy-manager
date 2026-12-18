@@ -42,6 +42,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { QuickExportHubModal } from "@/components/dashboard/QuickExportHubModal";
+import { CelebrationBanner } from "@/components/celebrations/CelebrationBanner";
 import {
   PageHeader,
   StatCard,
@@ -163,6 +164,9 @@ const Dashboard = () => {
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in pb-4">
+      {/* Seasonal celebration greeting (compact, dismissible) */}
+      <CelebrationBanner variant="dashboard" userName={displayName} />
+
       {/* 1. UNIFIED HEADER */}
       <PageHeader
         title={`${greeting}, ${displayName}`}

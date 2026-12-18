@@ -226,6 +226,234 @@
     --sidebar-border: 217 22% 18%;
     --sidebar-ring: 217 91% 60% / 0.5;
   }
+
+  /* =====================================================================
+   * Seasonal Celebration Subtle Theme Shifts
+   * Only gently tints brand accents, soft fills, and surface atmosphere.
+   * Semantic status colors (success/warning/destructive) remain unchanged.
+   * ===================================================================== */
+
+  /* Christmas & Festive Season (Evergreen pine + soft winter frost) */
+  html[data-celebration="pine-festive"] {
+    --brand-fresh: 152 58% 36%;
+    --brand-deep: 155 62% 24%;
+    --brand-tint: 152 45% 84%;
+    --brand-surface: 150 42% 96.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 150 38% 93%;
+    --accent-foreground: var(--brand-deep);
+    --border: 150 18% 87%;
+    --ring: 152 58% 36% / 0.45;
+  }
+  html.dark[data-celebration="pine-festive"] {
+    --brand-fresh: 152 55% 44%;
+    --brand-deep: 152 60% 62%;
+    --brand-tint: 152 38% 22%;
+    --brand-surface: 162 28% 7.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 158 26% 16%;
+    --accent-foreground: 150 45% 92%;
+    --border: 158 18% 20%;
+    --ring: 152 55% 44% / 0.45;
+  }
+
+  /* New Year (Royal indigo + subtle warm gold surface hint) */
+  html[data-celebration="indigo-gold"] {
+    --brand-fresh: 234 72% 55%;
+    --brand-deep: 236 66% 38%;
+    --brand-tint: 234 75% 84%;
+    --brand-surface: 232 65% 97%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 43 75% 94%;
+    --accent-foreground: var(--brand-deep);
+    --border: 232 22% 88%;
+    --ring: 234 72% 55% / 0.45;
+  }
+  html.dark[data-celebration="indigo-gold"] {
+    --brand-fresh: 234 76% 64%;
+    --brand-deep: 230 85% 74%;
+    --brand-tint: 234 45% 26%;
+    --brand-surface: 232 38% 8%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 234 30% 18%;
+    --accent-foreground: 230 60% 94%;
+    --border: 232 20% 21%;
+    --ring: 234 76% 64% / 0.45;
+  }
+
+  /* Valentine's Day (Refined soft rose) */
+  html[data-celebration="rose"] {
+    --brand-fresh: 346 70% 52%;
+    --brand-deep: 346 72% 37%;
+    --brand-tint: 346 72% 86%;
+    --brand-surface: 346 55% 97.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 346 58% 94%;
+    --accent-foreground: var(--brand-deep);
+    --border: 346 22% 89%;
+    --ring: 346 70% 52% / 0.4;
+  }
+  html.dark[data-celebration="rose"] {
+    --brand-fresh: 346 72% 58%;
+    --brand-deep: 346 78% 72%;
+    --brand-tint: 346 40% 24%;
+    --brand-surface: 342 28% 8%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 344 28% 17%;
+    --accent-foreground: 346 65% 94%;
+    --border: 344 18% 20%;
+    --ring: 346 72% 58% / 0.45;
+  }
+
+  /* International Women's Day (Soft royal violet) */
+  html[data-celebration="violet"] {
+    --brand-fresh: 262 66% 56%;
+    --brand-deep: 263 64% 40%;
+    --brand-tint: 262 72% 86%;
+    --brand-surface: 262 55% 97.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 262 55% 94%;
+    --accent-foreground: var(--brand-deep);
+    --border: 262 22% 89%;
+    --ring: 262 66% 56% / 0.45;
+  }
+  html.dark[data-celebration="violet"] {
+    --brand-fresh: 262 72% 65%;
+    --brand-deep: 262 82% 76%;
+    --brand-tint: 262 42% 26%;
+    --brand-surface: 260 32% 8%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 262 30% 18%;
+    --accent-foreground: 262 65% 94%;
+    --border: 262 20% 21%;
+    --ring: 262 72% 65% / 0.45;
+  }
+
+  /* Nigerian Independence / Democracy Day / Eid (Fresh emerald) */
+  html[data-celebration="emerald"] {
+    --brand-fresh: 146 64% 35%;
+    --brand-deep: 148 68% 24%;
+    --brand-tint: 146 48% 82%;
+    --brand-surface: 146 45% 96.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 146 42% 92.5%;
+    --accent-foreground: var(--brand-deep);
+    --border: 146 20% 87%;
+    --ring: 146 64% 35% / 0.45;
+  }
+  html.dark[data-celebration="emerald"] {
+    --brand-fresh: 146 58% 44%;
+    --brand-deep: 146 62% 62%;
+    --brand-tint: 146 38% 22%;
+    --brand-surface: 152 28% 7.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 150 28% 16%;
+    --accent-foreground: 146 55% 92%;
+    --border: 150 18% 20%;
+    --ring: 146 58% 44% / 0.45;
+  }
+
+  /* Easter (Calm spring teal) */
+  html[data-celebration="teal"] {
+    --brand-fresh: 174 68% 36%;
+    --brand-deep: 176 72% 25%;
+    --brand-tint: 174 52% 82%;
+    --brand-surface: 176 48% 96.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 174 44% 93%;
+    --accent-foreground: var(--brand-deep);
+    --border: 176 20% 87%;
+    --ring: 174 68% 36% / 0.45;
+  }
+  html.dark[data-celebration="teal"] {
+    --brand-fresh: 174 62% 45%;
+    --brand-deep: 174 68% 64%;
+    --brand-tint: 174 40% 22%;
+    --brand-surface: 182 30% 7.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 180 28% 16%;
+    --accent-foreground: 174 55% 92%;
+    --border: 180 18% 20%;
+    --ring: 174 62% 45% / 0.45;
+  }
+
+  /* Workers' Day (Strong crisp cobalt) */
+  html[data-celebration="cobalt"] {
+    --brand-fresh: 221 83% 53%;
+    --brand-deep: 224 76% 38%;
+    --brand-tint: 221 82% 82%;
+    --brand-surface: 220 70% 97%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 220 60% 93.5%;
+    --accent-foreground: var(--brand-deep);
+    --border: 220 24% 88%;
+    --ring: 221 83% 53% / 0.45;
+  }
+
+  /* Children's Day (Bright sky cyan) */
+  html[data-celebration="sky"] {
+    --brand-fresh: 199 84% 44%;
+    --brand-deep: 201 86% 31%;
+    --brand-tint: 199 78% 82%;
+    --brand-surface: 199 75% 96.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 199 68% 93%;
+    --accent-foreground: var(--brand-deep);
+    --border: 199 24% 87%;
+    --ring: 199 84% 44% / 0.45;
+  }
+  html.dark[data-celebration="sky"] {
+    --brand-fresh: 199 82% 54%;
+    --brand-deep: 199 88% 68%;
+    --brand-tint: 199 45% 24%;
+    --brand-surface: 204 38% 7.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 202 32% 17%;
+    --accent-foreground: 199 75% 93%;
+    --border: 202 22% 20%;
+    --ring: 199 82% 54% / 0.45;
+  }
+
+  /* Black Friday / New Year's Eve (Refined midnight slate-indigo) */
+  html[data-celebration="midnight"] {
+    --brand-fresh: 229 66% 52%;
+    --brand-deep: 230 62% 34%;
+    --brand-tint: 229 62% 84%;
+    --brand-surface: 225 45% 96.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 226 42% 93%;
+    --accent-foreground: var(--brand-deep);
+    --border: 225 20% 87%;
+    --ring: 229 66% 52% / 0.45;
+  }
+  html.dark[data-celebration="midnight"] {
+    --brand-fresh: 229 74% 64%;
+    --brand-deep: 228 84% 75%;
+    --brand-tint: 229 42% 25%;
+    --brand-surface: 228 40% 6.5%;
+    --background: var(--brand-surface);
+    --primary: var(--brand-fresh);
+    --accent: 228 32% 17%;
+    --accent-foreground: 228 70% 94%;
+    --border: 228 22% 20%;
+    --ring: 229 74% 64% / 0.45;
+  }
 }
 
 @layer base {

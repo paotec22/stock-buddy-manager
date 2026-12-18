@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { useTheme } from "@/components/ThemeProvider";
+import { getNextCelebration } from "@/utils/celebrations";
 import { toast } from "sonner";
 import { getRoleLabel } from "@/utils/roles";
 import {
@@ -26,6 +29,12 @@ import {
 
 export function ProfileSettingsSection() {
   const { session } = useAuth();
+  const {
+    seasonalThemesEnabled,
+    setSeasonalThemesEnabled,
+    activeCelebration,
+  } = useTheme();
+  const nextCelebration = getNextCelebration();
   const { profile, displayName, initials, isLoading, updateProfile, isUpdating } = useUserProfile();
 
   const [fullName, setFullName] = useState("");
@@ -373,6 +382,50 @@ export function ProfileSettingsSection() {
               <p className="text-[11px] text-muted-foreground/80">
                 To request permissions adjustments or additional module access, please contact your System Administrator.
               </p>
+            </CardContent>
+          </Card>
+
+          {/* Seasonal Celebrations Toggle Card */}
+          <Card className="border-border/60 bg-card">
+            <CardHeader className="pb-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <CardTitle className="text-sm font-semibold flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span>Seasonal Themes</span>
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    Greet your team and gently tint app colors during annual celebrations.
+                  </CardDescription>
+                </div>
+                <Switch
+                  checked={seasonalThemesEnabled}
+                  onCheckedChange={(checked) => {
+                    setSeasonalThemesEnabled(checked);
+                    toast.success(
+                      checked
+                        ? "Seasonal greetings & themes enabled"
+                        : "Switched back to the default brand theme"
+                    );
+                  }}
+                  aria-label="Toggle seasonal themes and greetings"
+                />
+              </div>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground pt-1">
+              {activeCelebration ? (
+                <p>
+                  Currently celebrating{" "}
+                  <strong className="text-foreground">{activeCelebration.name}</strong> (
+                  {activeCelebration.dateLabel}).
+                </p>
+              ) : nextCelebration ? (
+                <p>
+                  Next celebration:{" "}
+                  <strong className="text-foreground">{nextCelebration.name}</strong> (
+                  {nextCelebration.dateLabel}).
+                </p>
+              ) : null}
             </CardContent>
           </Card>
         </div>
