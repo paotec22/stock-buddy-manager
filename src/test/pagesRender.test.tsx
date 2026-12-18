@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import { render, act } from "@testing-library/react";
+import { render, act, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,14 +11,19 @@ vi.mock("pdfjs-dist", () => ({
   version: "4.2.67",
 }));
 
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
+
+const mockAuthValue = {
+  session: {
+    user: { id: "test-user-id", email: "paotec22@gmail.com" },
+  },
+  loading: false,
+  signOut: vi.fn(),
+};
+
 vi.mock("@/components/AuthProvider", () => ({
   AuthProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  useAuth: () => ({
-    session: {
-      user: { id: "test-user-id", email: "paotec22@gmail.com" },
-    },
-    loading: false,
-  }),
+  useAuth: () => mockAuthValue,
 }));
 
 vi.mock("@/hooks/useUserRole", () => ({
@@ -45,6 +50,7 @@ vi.mock("@/lib/supabase", () => {
       delete: () => builder,
       eq: () => builder,
       neq: () => builder,
+      not: () => builder,
       gt: () => builder,
       gte: () => builder,
       lt: () => builder,
@@ -64,10 +70,27 @@ vi.mock("@/lib/supabase", () => {
     return builder;
   };
 
+  const makeChannel = () => {
+    const channel: Record<string, any> = {
+      on: () => channel,
+      subscribe: (cb?: (status: string) => void) => {
+        cb?.("SUBSCRIBED");
+        return channel;
+      },
+      send: () => Promise.resolve("ok"),
+      unsubscribe: () => Promise.resolve("ok"),
+    };
+    return channel;
+  };
+
   return {
+    SUPABASE_URL: "https://placeholder.supabase.co",
+    SUPABASE_ANON_KEY: "placeholder-anon-key",
     supabase: {
       from: () => makeBuilder(),
       rpc: () => Promise.resolve(emptyResult),
+      channel: () => makeChannel(),
+      removeChannel: () => Promise.resolve("ok"),
       auth: {
         getSession: () => Promise.resolve({ data: { session: null }, error: null }),
         onAuthStateChange: () => ({
@@ -156,6 +179,7 @@ describe("All route pages mount cleanly without runtime render errors", () => {
       });
 
       expect(container).toBeTruthy();
+      cleanup();
       qc.clear();
     });
   }

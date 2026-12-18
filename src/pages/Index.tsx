@@ -36,11 +36,12 @@ const Index = () => {
   const navigate = useNavigate();
   const { session } = useAuth();
 
+  const userId = session?.user?.id;
   useEffect(() => {
-    if (session?.user) {
-      navigate("/");
+    if (userId) {
+      navigate("/", { replace: true });
     }
-  }, [session, navigate]);
+  }, [userId, navigate]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

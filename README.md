@@ -1,6 +1,6 @@
 # SI Manager
 
-> A modern, comprehensive, secure, and responsive business management platform for multi-branch inventory control, point-of-sale recording, customer relationship management, professional PDF invoicing & Excel exports, interactive product catalogue sharing, financial analytics, bank reconciliation, stock procurement, and AI-powered marketing campaigns.
+> A modern, comprehensive, secure, and responsive business management platform for multi-branch inventory control, real-time multi-user autosync, point-of-sale recording, customer relationship management, professional PDF invoicing & Excel exports, interactive product catalogue sharing, financial analytics, bank reconciliation, stock procurement, seasonal celebration themes, and AI-powered marketing campaigns.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
@@ -13,7 +13,7 @@
 
 ## 🌟 Overview
 
-**SI Manager** is an enterprise-ready business operations hub engineered for retail showrooms, wholesale distributors, installation engineers, and multi-location commercial businesses. It seamlessly connects real-time stock control, point-of-sale recording, customer relationship management, digital interactive product showrooms, multi-currency quotation engines, accounts receivable, bank reconciliation, stock purchases, and net profit analytics into one cohesive, ultra-fast interface on both desktop and mobile devices.
+**SI Manager** is an enterprise-ready business operations hub engineered for retail showrooms, wholesale distributors, installation engineers, and multi-location commercial businesses. It seamlessly connects real-time stock control with live multi-user autosync, point-of-sale recording, customer relationship management, digital interactive product showrooms, multi-currency quotation engines, accounts receivable, bank reconciliation, stock purchases, net profit analytics, and seasonal celebration greetings into one cohesive, compact, ultra-fast interface on both desktop and mobile devices.
 
 ---
 
@@ -93,10 +93,10 @@
 - **Dynamic Invoice Builder**: Add and remove line items, select products from inventory with auto-filled prices, or type custom descriptions.
 - **Flexible Pricing Controls**: Apply percentage or fixed discounts, toggle VAT/tax computation, and input upfront customer deposits (`Amount Paid`).
 - **Multi-Currency Support**: Switch between multiple currencies (**NGN ₦**, **USD $**, **EUR €**, **GBP £**, etc.) with automatic symbol and thousand-separator formatting.
-- **Smart Print Layouts**: High-definition print engine supporting thermal receipts, standard A4 invoices, and PDF export. Blank customer fields are automatically omitted for clean, professional presentation.
+- **Smart Print Layouts & Direct Print Access**: High-definition print engine supporting thermal receipts, standard A4 invoices, and PDF export, with a prominent **Print** button directly in the invoice header toolbar and mobile bottom dock (not hidden inside overflow menus). Blank customer fields are automatically omitted for clean, professional presentation.
 - **Receipt vs. Invoice Intelligence**: Automatically updates header terminology and styling to **"Official Receipt"** when paid in full, or **"Commercial Invoice"** when a balance remains.
 - **Saved Invoices Drawer**: Access, reload, reprint, or delete previously generated invoices and receipts.
-- **Mobile Quick-Action Dock**: Dedicated floating toolbar on mobile devices for 1-tap PDF imports, saved invoice lookup, PDF downloads, printing, and saving.
+- **Mobile Quick-Action Dock**: Dedicated floating toolbar on mobile devices for 1-tap PDF imports, saved invoice lookup, PDF downloads, direct printing, and saving.
 
 ---
 
@@ -176,17 +176,41 @@
 ---
 
 ### 🔐 16. Role-Based Access Control (RBAC) & Enterprise Security
-- **Multi-Role Permissions**: Super Admin, Admin, Inventory Manager, and Staff roles.
-- **Supabase Authentication**: Secure email/password login with JWT session persistence.
-- **Security Hardened**: Zero npm audit vulnerabilities (`0 vulnerabilities` across 782 audited packages), with strict HTML entity escaping for printable documents and secure client-side spreadsheet generation via `write-excel-file`.
+- **Multi-Role Permissions**: Super Admin, Admin, Inventory Manager, Uploader, and Staff roles enforced across routes, command shortcuts, and database rules.
+- **Supabase Authentication**: Secure email/password login with JWT session persistence, PKCE flow, and minimum 8-character password validation on account creation and updates.
+- **Hardened File & Image Uploads**: Blocks executable SVG uploads, restricts inventory images to safe raster formats (`JPEG`, `PNG`, `WebP`, `GIF`, `AVIF`), sanitizes storage paths, and enforces client-side size caps (10 MB for JSON backups, 5 MB for CSV imports).
+- **Hardened Server & Edge Functions**: Authenticated Express and Supabase Edge Functions enforce origin allowlists (`ALLOWED_ORIGINS` supported for custom domains), column allowlists and prototype-pollution key rejection, rollback snapshots on failed backup imports, `GET`-only and ID-capped public catalogue queries, and validated AI marketing responses.
+- **Print, Chart & Header Protections**: Strict script-blocking Content Security Policy and complete HTML escaping on printable invoices (with cleared `opener`), sanitized dynamic chart CSS values, formula-safe CSV exports, `Strict-Transport-Security` (HSTS) in `vercel.json`/`netlify.toml`, and **0 npm audit vulnerabilities** across 781 audited packages.
+- **Audit Documentation**: Detailed findings and verification traces are maintained in [`walkthrough.md`](walkthrough.md) and [`SECURITY_AUDIT.md`](SECURITY_AUDIT.md).
 
 ---
 
 ### 🤖 17. AI Marketing Agent & Sales Data Preservation (`/marketing`)
 - **Inventory Item Picker & Campaign Generator**: Hand-pick specific inventory items, set custom promotion goals, and choose target platforms (WhatsApp, Instagram, Twitter/X, LinkedIn, TikTok).
-- **Server-Side Gemini AI Integration**: Powered by `@google/genai` running securely on the Express backend, generating high-converting professional marketing copy, hooks, and CTAs tailored to each platform.
+- **Server-Side Gemini AI Integration**: Powered by `@google/genai` running securely on the Express backend with validated JSON output and automatic template fallback.
 - **1-Click Copy & Direct WhatsApp Dispatch**: Instant clipboard copying and direct WhatsApp sharing links.
 - **Robust Database Integrity (`ON DELETE SET NULL`)**: Foreign key constraints on sales and invoice items ensure that deleting an inventory item preserves historical sales records and financial reports without cascading deletion.
+
+---
+
+### 🔄 18. Real-Time Multi-User Autosync
+- **Instant Cross-Account Updates**: Sales, inventory changes, customer updates, expenses, invoices, installation requests, accessories, and role changes automatically sync across every signed-in user and browser tab without requiring a manual page refresh.
+- **Dual-Layer Sync Engine (`realtimeSync.ts` & `useGlobalRealtimeSync.ts`)**: Combines Supabase Realtime `postgres_changes` subscriptions with low-latency Realtime broadcast events across all operational tables (`sales`, `inventory list`, `customers`, `expenses`, `installations`, `installation_requests`, `invoices`, `invoice_items`, `accessories`, `profiles`, `profile_assignments`, `activity_logs`).
+- **Resilient Reconnect Pull-Sync**: Automatically stabilizes network reconnects with retry backoff and partial-failure tolerance so offline edits and dropped connections recover gracefully without wiping local caches.
+
+---
+
+### 🎉 19. Seasonal Celebrations & Adaptive Themes
+- **Automatic Annual Calendar (`src/utils/celebrations.ts`)**: Detects 13 international and Nigerian celebrations—including New Year, Valentine's Day, International Women's Day, Eid al-Fitr, Easter (Computus calculation), Workers' Day, Children's Day, Eid al-Adha, Democracy Day, Independence Day, Black Friday Week (dynamic), Christmas & Festive Season, and Year-End Countdown.
+- **Welcome Banners**: Displays compact, tailored, dismissible greeting banners on both the **Sign In** screen and **Dashboard**.
+- **Subtle Theme Shifts**: Gently adjusts light and dark mode brand, border, and surface accents for the active celebration while preserving high contrast and keeping printed invoices strictly clean on white paper.
+- **User Toggle**: Switch **Seasonal Themes** on or off anytime under **Settings → My Profile** (shows the active or next upcoming celebration and its date range).
+
+---
+
+### 🧭 20. Compact, High-Density Workspace Layout
+- **Space-Efficient KPI Cards (`StatCard` & `StatCardGrid`)**: Streamlined KPI cards arranged in a compact 2×2 grid on mobile and balanced columns on desktop with readable, appropriately scaled metrics across Dashboard, Sales, Expenses, Purchases, and Settings.
+- **Tighter Card & Table Rhythm**: Reduced vertical padding and spacing across cards, page headers, and data table shells so more actionable business data fits above the fold on every screen size.
 
 ---
 
@@ -213,11 +237,15 @@
 
 ```text
 ├── public/                     # Static assets and PWA icons
+├── supabase/
+│   ├── functions/              # Supabase Edge Functions (chat-agent, database-operations, public-catalogue)
+│   └── migrations/             # SQL schema, RLS hardening & Realtime replication migrations
 ├── src/
 │   ├── components/             # Modular UI and domain components
 │   │   ├── accessories/        # Accessory management dialogs & tables
 │   │   ├── auth/               # Supabase authentication forms
 │   │   ├── catalogue/          # Product catalogue, QR generator & share dialogs
+│   │   ├── celebrations/       # Dismissible seasonal celebration welcome banners
 │   │   ├── customers/          # Customer directory, debt ledgers & detail drawers
 │   │   ├── dashboard/          # Summary KPIs, speed health pulse & export modals
 │   │   ├── expenses/           # Expense tracking forms & tables
@@ -226,20 +254,23 @@
 │   │   ├── profit/             # Profit margin calculators & COGS breakdowns
 │   │   ├── reports/            # Performance analytics & branch metrics
 │   │   ├── sales/              # Order entry, import invoice dialogs & sales cards
+│   │   ├── settings/           # Profile, seasonal themes toggle, user/role & backup controls
 │   │   ├── ui/                 # shadcn/ui and Radix UI base components
 │   │   ├── AppLayout.tsx       # Master responsive layout wrapper
 │   │   ├── CommandPalette.tsx  # Universal Cmd+K shortcut navigation hub
 │   │   ├── MobileBottomNav.tsx # Primary mobile bottom navigation bar
 │   │   ├── MobileFAB.tsx       # Mobile speed-dial floating action button
+│   │   ├── ThemeProvider.tsx   # Light/dark + seasonal celebration theme manager
 │   │   └── TopNavbar.tsx       # Top navigation header & categorized mobile drawer
-│   ├── hooks/                  # Custom React hooks (dashboard data, invoicing, etc.)
+│   ├── hooks/                  # Custom React hooks (autosync, pull-sync, dashboard, invoicing)
 │   ├── integrations/           # Supabase client and query bindings
+│   ├── lib/                    # Supabase config, realtimeSync, image optimization & IndexedDB
 │   ├── pages/                  # Application page routes
 │   │   ├── Accessories.tsx     # Spare parts & hardware management
 │   │   ├── Catalogue.tsx       # Internal visual product catalogue & batch selection
-│   │   ├── CreateInvoice.tsx   # Dynamic invoice builder & PDF importer
+│   │   ├── CreateInvoice.tsx   # Dynamic invoice builder, direct print & PDF importer
 │   │   ├── Customers.tsx       # Customer directory & receivables ledger
-│   │   ├── Dashboard.tsx       # Executive operations dashboard & runway alerts
+│   │   ├── Dashboard.tsx       # Executive operations dashboard, celebration banner & runway alerts
 │   │   ├── Expenses.tsx        # Operational expense ledger
 │   │   ├── Inventory.tsx       # Multi-location stock management
 │   │   ├── MarketingAgent.tsx  # AI Marketing campaign generator
@@ -250,17 +281,22 @@
 │   │   ├── Reports.tsx         # Business summaries & bestsellers
 │   │   ├── Request.tsx         # Branch stock transfers & requisitions
 │   │   ├── Sales.tsx           # Sales operations & invoice import
-│   │   └── Settings.tsx        # System settings & role management
-│   ├── utils/                  # Formatting, PDF extraction & export helpers
+│   │   └── Settings.tsx        # System settings, seasonal theme toggle & role management
+│   ├── utils/                  # Formatting, celebrations calendar, PDF extraction & safe CSV export helpers
+│   │   ├── celebrations.ts     # Annual international & Nigerian celebration resolver
+│   │   ├── csvExport.ts        # Formula-safe CSV & JSON export utilities
 │   │   ├── formatters.ts       # Currency and number formatting
-│   │   ├── invoicePrint.ts     # Print layout and title styling
+│   │   ├── invoicePrint.ts     # CSP-hardened print layout and PDF export
 │   │   ├── pdfInvoiceParser.ts # Client-side PDF invoice extraction engine
 │   │   └── roles.ts            # RBAC role helpers
 │   ├── App.tsx                 # Root application component & router setup
-│   ├── index.css               # Global Tailwind CSS stylesheet
+│   ├── index.css               # Global Tailwind CSS stylesheet & seasonal theme tokens
 │   └── main.tsx                # Application bootstrap entry point
+├── server.ts                   # Express API & Vite dev/prod server
 ├── index.html                  # HTML entry point
 ├── package.json                # Project dependencies, security overrides and npm scripts
+├── SECURITY_AUDIT.md           # Baseline security audit report
+├── walkthrough.md              # Latest security summary & verification trace
 ├── tailwind.config.ts          # Tailwind CSS design system configuration
 └── vite.config.ts              # Vite configuration
 ```
@@ -295,7 +331,12 @@
    GEMINI_API_KEY=your-gemini-api-key
    ```
 
-4. **Start the Development Server**:
+4. **Apply Supabase Database Migrations & Edge Functions** (for live environments):
+   - Run `supabase/migrations/20261218000000_enable_realtime_autosync.sql` in the **Supabase Dashboard SQL Editor** to enable Realtime replication across all operational tables.
+   - Run `supabase/migrations/20261218100000_security_audit_hardening.sql` to harden RLS policies on `accessories`, `customers`, `storage.objects`, and role escalation checks.
+   - Deploy the Edge Functions (`database-operations`, `chat-agent`, and `public-catalogue`). If hosting on a custom domain, add it to the `ALLOWED_ORIGINS` secret in Supabase (comma-separated).
+
+5. **Start the Development Server**:
    ```bash
    npm run dev
    ```
