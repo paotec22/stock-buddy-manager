@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -128,6 +129,16 @@ const Settings = () => {
 
         const { error: custErr } = await supabase.from("customers").delete().neq("id", "00000000-0000-0000-0000-000000000000");
         if (custErr) console.warn("Customers table reset notice:", custErr);
+      }
+
+      if (resetType === "all") {
+        broadcastSync(["sales", "expenses", "invoices", "accessories", "customers", "activity"]);
+      } else if (resetType === "sales") {
+        broadcastSync(["sales", "customers", "activity"]);
+      } else if (resetType === "reports") {
+        broadcastSync(["expenses", "installations", "activity"]);
+      } else if (resetType === "invoices") {
+        broadcastSync(["invoices", "customers", "activity"]);
       }
 
       toast.success(

@@ -9,6 +9,7 @@ import {
   invalidateInventoryImageCache,
   uploadInventoryImage,
 } from "@/lib/inventoryImages";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface Props {
   item: InventoryItem & { image_url?: string | null };
@@ -55,6 +56,7 @@ export function InventoryImageCell({ item, onUpdated }: Props) {
       const newUrl = await getInventoryImageUrl(path);
       if (newUrl) setUrl(newUrl);
       toast.success("Image saved");
+      broadcastSync(["inventory"]);
       onUpdated?.();
     } catch (err) {
       console.error(err);
