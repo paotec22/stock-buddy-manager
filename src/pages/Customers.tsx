@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { broadcastSync } from "@/lib/realtimeSync";
 import {
   Plus,
   Pencil,
@@ -361,7 +362,7 @@ export default function Customers() {
 
       if (importedCount > 0) {
         toast.success(`Successfully synced ${importedCount} client(s) from past invoices.`);
-        queryClient.invalidateQueries({ queryKey: ["customers"] });
+        broadcastSync(["customers", "invoices"], { queryClient });
       } else {
         toast.info("All invoice clients are already synchronized in your directory.");
       }
@@ -408,7 +409,7 @@ export default function Customers() {
       }
 
       toast.success("Added starter client profiles to your directory.");
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      broadcastSync(["customers"], { queryClient });
     } catch (e: any) {
       toast.error(e.message || "Failed to add sample clients");
     } finally {
@@ -523,7 +524,7 @@ export default function Customers() {
         if (error) throw error;
         toast.success("Customer added to directory");
       }
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      broadcastSync(["customers"], { queryClient });
       setFormOpen(false);
     } catch (e: any) {
       toast.error(e.message || "Failed to save customer");
@@ -538,7 +539,7 @@ export default function Customers() {
       const { error } = await supabase.from("customers").delete().eq("id", deleteTarget.id);
       if (error) throw error;
       toast.success("Customer removed from directory");
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      broadcastSync(["customers"], { queryClient });
       if (selected?.id === deleteTarget.id) setSelected(null);
     } catch (e: any) {
       toast.error(e.message || "Failed to delete customer");

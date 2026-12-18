@@ -26,6 +26,7 @@ import { CheckCircle2, Clock, AlertCircle, CreditCard, Sparkles } from "lucide-r
 import { Sale, PaymentStatus } from "./types";
 import { formatCurrency } from "@/utils/formatters";
 import { preserveSaleNotesMetadata } from "@/utils/salesItemResolver";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface UpdatePaymentModalProps {
   open: boolean;
@@ -125,11 +126,8 @@ export function UpdatePaymentModal({
 
       if (error) throw error;
 
-      // Invalidate queries to update UI across sales, customers, and reports
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["profit-analysis"] });
+      // Broadcast and invalidate queries across sales, customers, dashboard, profit, and reports
+      broadcastSync(["sales", "customers", "activity"], { queryClient });
 
       if (finalStatus === "paid") {
         toast.success(`🎉 Sale for "${sale.item_name}" recorded as Fully Paid!`);

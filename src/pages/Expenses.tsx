@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -201,8 +202,7 @@ export default function Expenses() {
       setCategory("");
       setSelectedLocation("");
       setExpenseDate(new Date());
-      queryClient.invalidateQueries({ queryKey: ["expenses-records"] });
-      queryClient.invalidateQueries({ queryKey: ["monthly-expenses"] });
+      broadcastSync(["expenses", "activity"], { queryClient });
     } catch (err) {
       console.error("Error recording expense:", err);
       toast.error("Failed to record expense");
@@ -237,7 +237,7 @@ export default function Expenses() {
       setInstallationDescription("");
       setInstallationAmount("");
       setInstallationDate(new Date());
-      queryClient.invalidateQueries({ queryKey: ["installations-records"] });
+      broadcastSync(["installations", "activity"], { queryClient });
     } catch (err) {
       console.error("Error recording installation:", err);
       toast.error("Failed to record installation");
@@ -252,8 +252,7 @@ export default function Expenses() {
       const { error } = await supabase.from("expenses").delete().eq("id", id);
       if (error) throw error;
       toast.success("Expense removed");
-      queryClient.invalidateQueries({ queryKey: ["expenses-records"] });
-      queryClient.invalidateQueries({ queryKey: ["monthly-expenses"] });
+      broadcastSync(["expenses", "activity"], { queryClient });
     } catch (err) {
       console.error("Error deleting expense:", err);
       toast.error("Failed to delete expense");
@@ -268,7 +267,7 @@ export default function Expenses() {
       const { error } = await supabase.from("installations").delete().eq("id", id);
       if (error) throw error;
       toast.success("Installation record removed");
-      queryClient.invalidateQueries({ queryKey: ["installations-records"] });
+      broadcastSync(["installations", "activity"], { queryClient });
     } catch (err) {
       console.error("Error deleting installation:", err);
       toast.error("Failed to delete installation");

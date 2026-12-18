@@ -10,6 +10,7 @@ import {
 } from "@/lib/accessoriesStorage";
 import { AccessoryItem, NewAccessoryItem } from "@/types/accessories";
 import { toast } from "sonner";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 export function useAccessoriesData(selectedLocation: string = "Ikeja") {
   const queryClient = useQueryClient();
@@ -33,7 +34,7 @@ export function useAccessoriesData(selectedLocation: string = "Ikeja") {
     queryFn: async () => {
       return await fetchAccessories("All Locations");
     },
-    staleTime: 1000 * 60 * 3,
+    staleTime: 1000 * 30,
   });
 
   // Listen to custom cross-tab or local storage update events
@@ -49,7 +50,7 @@ export function useAccessoriesData(selectedLocation: string = "Ikeja") {
     try {
       const added = await addAccessory(item);
       toast.success(`Added "${added.name}" to accessories`);
-      queryClient.invalidateQueries({ queryKey: ["accessories"] });
+      broadcastSync(["accessories", "activity"], { queryClient });
       return added;
     } catch (err: any) {
       toast.error(err.message || "Failed to add accessory");
@@ -61,7 +62,7 @@ export function useAccessoriesData(selectedLocation: string = "Ikeja") {
     try {
       const updated = await updateAccessory(id, updates);
       toast.success(`Updated "${updated.name}"`);
-      queryClient.invalidateQueries({ queryKey: ["accessories"] });
+      broadcastSync(["accessories", "activity"], { queryClient });
       return updated;
     } catch (err: any) {
       toast.error(err.message || "Failed to update accessory");
@@ -73,7 +74,7 @@ export function useAccessoriesData(selectedLocation: string = "Ikeja") {
     try {
       await deleteAccessory(id);
       toast.success(name ? `Deleted "${name}"` : "Deleted accessory item");
-      queryClient.invalidateQueries({ queryKey: ["accessories"] });
+      broadcastSync(["accessories", "activity"], { queryClient });
     } catch (err: any) {
       toast.error(err.message || "Failed to delete accessory");
       throw err;
@@ -83,7 +84,7 @@ export function useAccessoriesData(selectedLocation: string = "Ikeja") {
   const handleAdjustQuantity = async (id: string | number, delta: number) => {
     try {
       const updated = await adjustAccessoryQuantity(id, delta);
-      queryClient.invalidateQueries({ queryKey: ["accessories"] });
+      broadcastSync(["accessories", "activity"], { queryClient });
       return updated;
     } catch (err: any) {
       toast.error(err.message || "Failed to adjust stock");

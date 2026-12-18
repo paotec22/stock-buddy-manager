@@ -20,6 +20,7 @@ import { safeParseDate } from "@/utils/dateParsing";
 import { isSystemSentinelInventoryItem } from "@/utils/salesItemResolver";
 import type { PaymentStatus } from "./types";
 import { ImportInvoiceDialog, type InvoiceRecord, type InvoiceItemRecord } from "./ImportInvoiceDialog";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface AddSaleFormProps {
   open: boolean;
@@ -344,13 +345,7 @@ export function AddSaleForm({ open, onOpenChange, onSuccess, initialInvoiceId }:
         );
       }
 
-      queryClient.invalidateQueries({ queryKey: ['inventory'] });
-      queryClient.invalidateQueries({ queryKey: ['sales'] });
-      queryClient.invalidateQueries({ queryKey: ['customers'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard-metrics'] });
-      queryClient.invalidateQueries({ queryKey: ['salesForProfit'] });
-      queryClient.invalidateQueries({ queryKey: ['salesForReconciliation'] });
-      queryClient.invalidateQueries({ queryKey: ['location-sales'] });
+      broadcastSync(["sales", "inventory", "customers", "activity"], { queryClient });
 
       toast.success(
         prepared.length > 1

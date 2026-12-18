@@ -20,6 +20,7 @@ import { InventoryMobileRow } from "./table/InventoryMobileRow";
 import { InventoryItemEditDialog } from "./table/InventoryItemEditDialog";
 import { InventoryItemSelector } from "./table/InventoryItemSelector";
 import { DataTableShell, DataTableColumnDef, useColumnVisibility } from "@/components/shared";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { cn } from "@/lib/utils";
 import {
   LayoutGrid,
@@ -145,7 +146,7 @@ export function InventoryTable({
       toast.success(`Successfully deleted ${selectedItems.length} items`);
       setSelectedItems([]);
       setShowBulkDeleteConfirm(false);
-      window.location.reload();
+      broadcastSync(["inventory", "activity"]);
     } catch (err) {
       console.error("Error performing bulk delete:", err);
       toast.error("Failed to delete selected items");

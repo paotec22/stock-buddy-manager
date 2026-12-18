@@ -4,6 +4,7 @@ import { InventoryItem } from "@/utils/inventoryUtils";
 import { useOnlineStatus } from "./useOnlineStatus";
 import { useSyncQueue } from "./useSyncQueue";
 import { STORES } from "@/lib/indexedDB";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 export function useOfflineInventoryOperations(refetch: () => void) {
   const { isOnline } = useOnlineStatus();
@@ -28,6 +29,7 @@ export function useOfflineInventoryOperations(refetch: () => void) {
 
         if (error) throw error;
         toast.success("Price updated successfully");
+        broadcastSync(["inventory", "activity"]);
       } else {
         // Offline: Queue the operation
         await queueOperation(STORES.INVENTORY, 'update', updatedItem);
@@ -59,6 +61,7 @@ export function useOfflineInventoryOperations(refetch: () => void) {
 
         if (error) throw error;
         toast.success("Quantity updated successfully");
+        broadcastSync(["inventory", "activity"]);
       } else {
         await queueOperation(STORES.INVENTORY, 'update', updatedItem);
         toast.success("Quantity updated (will sync when online)");
@@ -88,6 +91,7 @@ export function useOfflineInventoryOperations(refetch: () => void) {
 
         if (error) throw error;
         toast.success("Description updated successfully");
+        broadcastSync(["inventory", "activity"]);
       } else {
         await queueOperation(STORES.INVENTORY, 'update', updatedItem);
         toast.success("Description updated (will sync when online)");
@@ -111,6 +115,7 @@ export function useOfflineInventoryOperations(refetch: () => void) {
 
         if (error) throw error;
         toast.success("Item deleted successfully");
+        broadcastSync(["inventory", "activity"]);
       } else {
         await queueOperation(STORES.INVENTORY, 'delete', { id: item.id, location: item.location });
         toast.success("Item deleted (will sync when online)");

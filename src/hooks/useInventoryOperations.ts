@@ -2,6 +2,7 @@
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { InventoryItem } from "@/utils/inventoryUtils";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 export function useInventoryOperations(refetch: () => void) {
   const handlePriceEdit = async (item: InventoryItem, newPrice: number) => {
@@ -28,6 +29,7 @@ export function useInventoryOperations(refetch: () => void) {
       if (error) throw error;
       
       toast.success("Price updated successfully");
+      broadcastSync(["inventory", "activity"]);
       refetch();
     } catch (error) {
       console.error('Error updating price:', error);
@@ -63,6 +65,7 @@ export function useInventoryOperations(refetch: () => void) {
       if (error) throw error;
       
       toast.success("Quantity updated successfully");
+      broadcastSync(["inventory", "activity"]);
       refetch();
     } catch (error) {
       console.error('Error updating quantity:', error);
@@ -91,6 +94,7 @@ export function useInventoryOperations(refetch: () => void) {
       if (error) throw error;
       
       toast.success("Description updated successfully");
+      broadcastSync(["inventory", "activity"]);
       refetch();
     } catch (error) {
       console.error('Error updating description:', error);
@@ -114,6 +118,7 @@ export function useInventoryOperations(refetch: () => void) {
       if (error) throw error;
       
       toast.success("Item deleted successfully");
+      broadcastSync(["inventory", "activity"]);
       refetch();
     } catch (error) {
       console.error('Error deleting item:', error);

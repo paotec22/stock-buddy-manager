@@ -293,13 +293,13 @@ function AppRoutes() {
   );
 }
 
-// Configure React Query with optimal caching, stale times & background revalidation
+// Configure React Query with responsive caching, focus refresh & real-time autosync
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 1000 * 60 * 5, // Data stays fresh for 5 minutes
+      staleTime: 1000 * 30, // Mark data stale after 30s so navigation stays fresh
       gcTime: 1000 * 60 * 30, // Cache persists in memory for 30 minutes
-      refetchOnWindowFocus: false, // Prevent unnecessary refetches on tab switch
+      refetchOnWindowFocus: true, // Refresh active view when returning to tab
       refetchOnReconnect: true, // Auto-sync when internet reconnects
       retry: 1, // Fast failure recovery
     },

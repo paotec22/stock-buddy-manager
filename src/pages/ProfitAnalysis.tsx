@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { toast } from "sonner";
@@ -179,9 +180,7 @@ const ProfitAnalysis = () => {
       toast.success(
         `Purchase cost updated to ${formatCurrency(newCost)} for ${product.itemName} (${count} sales updated)`
       );
-      queryClient.invalidateQueries({ queryKey: ["salesForProfit"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard-metrics"] });
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      broadcastSync(["sales", "activity"], { queryClient });
     },
     onError: (err) => {
       console.error("Error updating cost:", err);

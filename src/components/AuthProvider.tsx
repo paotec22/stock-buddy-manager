@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { Session } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import { useCustomersRealtime } from "@/hooks/useCustomersRealtime";
+import { useGlobalRealtimeSync } from "@/hooks/useGlobalRealtimeSync";
 
 interface AuthContextType {
   session: Session | null;
@@ -41,8 +41,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   pathnameRef.current = location.pathname;
   navigateRef.current = navigate;
 
-  // Keep customer directory synced in real time only once authenticated
-  useCustomersRealtime(Boolean(session));
+  // Keep all operational data synced in real time across connected users once authenticated
+  useGlobalRealtimeSync(Boolean(session));
 
   const signOut = useCallback(async () => {
     const { error } = await supabase.auth.signOut();

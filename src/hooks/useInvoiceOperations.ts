@@ -7,6 +7,7 @@ import { format, addDays } from "date-fns";
 import type { Database } from "@/integrations/supabase/types";
 import type { Currency } from "@/components/invoice/CurrencyChanger";
 import { printInvoiceDocument, exportInvoiceToPdf } from "@/utils/invoicePrint";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 type Invoice = Database['public']['Tables']['invoices']['Row'];
 type InvoiceItemRow = Database['public']['Tables']['invoice_items']['Row'];
@@ -213,6 +214,7 @@ export const useInvoiceOperations = (
 
       const docType = totals.isPaidInFull ? "Receipt" : "Invoice";
       toast.success(`${docType} ${totals.invoice_number} saved successfully!`);
+      broadcastSync(["invoices", "customers", "activity"], { queryClient });
       fetchSavedInvoices();
     } catch (error: any) {
       console.error('Error creating invoice:', error);
@@ -301,6 +303,7 @@ export const useInvoiceOperations = (
       if (error) throw error;
 
       setSavedInvoices(prev => prev.filter(i => i.id !== invoiceId));
+      broadcastSync(["invoices", "customers", "activity"], { queryClient });
       toast.success("Invoice deleted");
     } catch (error: any) {
       console.error("Error deleting invoice:", error);

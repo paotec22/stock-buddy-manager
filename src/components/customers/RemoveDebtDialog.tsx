@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { broadcastSync } from "@/lib/realtimeSync";
 import {
   Dialog,
   DialogContent,
@@ -269,14 +270,9 @@ export function RemoveDebtDialog({
         })
         .eq("id", customer.id);
 
-      // Invalidate relevant queries to update stats everywhere immediately
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["customers", "sales-aggregates"] });
-      queryClient.invalidateQueries({ queryKey: ["customers", "history"] });
+      // Broadcast and invalidate relevant queries to update stats everywhere immediately
+      broadcastSync(["sales", "customers", "activity"], { queryClient });
       queryClient.invalidateQueries({ queryKey: ["customers", "unpaid-sales", customer.id] });
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["profit-analysis"] });
 
       if (settlementMode === "full" || newRemainingDebt === 0) {
         toast.success(`🎉 Full debt of ${formatCurrency(totalOutstanding)} cleared for ${customer.name}! Customer is now fully settled.`);

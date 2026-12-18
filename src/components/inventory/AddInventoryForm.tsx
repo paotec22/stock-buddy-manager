@@ -10,6 +10,7 @@ import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface AddInventoryFormProps {
   open: boolean;
@@ -91,6 +92,7 @@ export function AddInventoryForm({ open, onOpenChange }: AddInventoryFormProps) 
       }
 
       toast.success("Item added to inventory");
+      broadcastSync(["inventory", "activity"]);
       form.reset();
       setImageFile(null);
       setImagePreview(null);

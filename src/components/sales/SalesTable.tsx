@@ -27,6 +27,7 @@ import {
   useColumnVisibility,
   type DataTableColumnDef,
 } from "@/components/shared";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface SalesTableProps {
   sales: Sale[];
@@ -140,7 +141,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
 
       if (error) throw error;
       toast.success("Sale date updated successfully");
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      broadcastSync(["sales", "customers", "activity"], { queryClient });
     } catch (error) {
       console.error("Error updating sale date:", error);
       toast.error("Failed to update sale date");
@@ -164,7 +165,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
 
       if (error) throw error;
       toast.success("Sale price updated successfully");
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      broadcastSync(["sales", "customers", "activity"], { queryClient });
     } catch (error) {
       console.error("Error updating sale price:", error);
       toast.error("Failed to update sale price");
@@ -183,7 +184,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
       if (error) throw error;
 
       toast.success("Sale deleted successfully");
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
+      broadcastSync(["sales", "inventory", "customers", "activity"], { queryClient });
     } catch (error) {
       console.error("Error deleting sale:", error);
       toast.error("Failed to delete sale");
@@ -203,10 +204,7 @@ export function SalesTable({ sales, hasFilters = false, onClearFilters }: SalesT
       if (error) throw error;
 
       toast.success(`Recorded payment as Fully Paid for "${sale.item_name}"`);
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-      queryClient.invalidateQueries({ queryKey: ["customers"] });
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-      queryClient.invalidateQueries({ queryKey: ["profit-analysis"] });
+      broadcastSync(["sales", "customers", "activity"], { queryClient });
     } catch (err: any) {
       console.error("Error marking sale as paid:", err);
       toast.error(err.message || "Failed to record payment");

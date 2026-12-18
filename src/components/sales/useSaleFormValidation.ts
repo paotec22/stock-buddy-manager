@@ -6,6 +6,7 @@ import {
   formatCustomSaleNotes,
 } from "@/utils/salesItemResolver";
 import { toSafeSaleDateISO } from "@/utils/dateParsing";
+import { broadcastSync } from "@/lib/realtimeSync";
 
 interface ValidationParams {
   itemId?: string;
@@ -227,6 +228,7 @@ export const recordSale = async (
         .insert([{ ...sale, item_id: sentinelId } as any]);
 
       if (!fallbackError) {
+        broadcastSync(["sales", "inventory", "customers", "activity"]);
         return;
       }
 
@@ -237,6 +239,8 @@ export const recordSale = async (
     console.error('Error recording sale:', saleError);
     throw new Error(saleError.message || "Failed to record sale");
   }
+
+  broadcastSync(["sales", "inventory", "customers", "activity"]);
 };
 
 

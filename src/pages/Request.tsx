@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { useAuth } from "@/components/AuthProvider";
 import { RoleProtectedRoute } from "@/components/RoleProtectedRoute";
 import { PageTransition } from "@/components/PageTransition";
@@ -167,7 +168,7 @@ function RequestContent() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["installation-requests"] });
+      broadcastSync(["requests"], { queryClient });
       toast.success("Installation request added");
       setFormData(initialFormData);
       setIsAddOpen(false);
@@ -220,9 +221,7 @@ function RequestContent() {
       if (updateError) throw updateError;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["installation-requests"] });
-      queryClient.invalidateQueries({ queryKey: ["sales"] });
-      queryClient.invalidateQueries({ queryKey: ["installations"] });
+      broadcastSync(["requests", "sales", "installations", "activity"], { queryClient });
       toast.success("Marked as installed and recorded in sales");
       setConfirmInstall(null);
     },
@@ -243,7 +242,7 @@ function RequestContent() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["installation-requests"] });
+      broadcastSync(["requests"], { queryClient });
       toast.success("Request deleted");
       setConfirmDelete(null);
     },

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { broadcastSync } from "@/lib/realtimeSync";
 import { useUserRole } from "@/hooks/useUserRole";
 import { isSuperAdminUser } from "@/utils/roles";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -59,7 +60,7 @@ export const RoleManagementSection = () => {
       if (error) throw error;
 
       toast.success("Role updated successfully");
-      queryClient.invalidateQueries({ queryKey: ['all-profiles'] });
+      broadcastSync(["profiles"], { queryClient });
     } catch (error) {
       console.error('Error updating role:', error);
       toast.error("Failed to update role");
@@ -101,7 +102,7 @@ export const RoleManagementSection = () => {
       }
 
       toast.success(`User ${userToDelete.email} has been permanently deleted`);
-      queryClient.invalidateQueries({ queryKey: ['all-profiles'] });
+      broadcastSync(["profiles"], { queryClient });
       setUserToDelete(null);
     } catch (error) {
       console.error('Error deleting user:', error);

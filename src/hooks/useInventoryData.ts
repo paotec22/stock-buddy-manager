@@ -78,8 +78,8 @@ export function useInventoryData(selectedLocation: string) {
         throw error;
       }
     },
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
+    staleTime: 1000 * 30,
+    refetchOnWindowFocus: true,
     retry: isOnline ? 3 : 0, // Don't retry when offline
   });
 
