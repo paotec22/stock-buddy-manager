@@ -3,9 +3,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { InventoryItem } from "@/utils/inventoryUtils";
 import { formatCurrency } from "@/utils/formatters";
 import { getStockStatus, ViewMode } from "./CatalogueTypes";
-import { Eye, ImageOff, Copy, Check, Share2 } from "lucide-react";
+import { Eye, ImageOff, Copy, Check, Share2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import {
+  buildCatalogueItemShareText,
+  copyTextToClipboard,
+} from "@/utils/shareCatalogueItem";
 
 // ─── Progressive Thumbnail Renderer (Shimmer -> Smooth Fade-in, Zero False "No image" Flash) ─
 function ProductThumbnail({
@@ -124,6 +128,7 @@ export function GridCard({
   isSelected,
   onToggleSelect,
   onQuickShare,
+  isSharing = false,
   priority = false,
 }: {
   item: InventoryItem;
@@ -133,17 +138,21 @@ export function GridCard({
   isSelected?: boolean;
   onToggleSelect?: (e: React.MouseEvent) => void;
   onQuickShare?: (e: React.MouseEvent) => void;
+  isSharing?: boolean;
   priority?: boolean;
 }) {
   const stock = getStockStatus(item.Quantity ?? 0);
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const text = `${item["Item Description"]} — ${formatCurrency(item.Price || 0)} (SKU #${item.id})`;
-    navigator.clipboard.writeText(text);
+    const ok = await copyTextToClipboard(buildCatalogueItemShareText(item));
+    if (!ok) {
+      toast.error("Could not copy product details");
+      return;
+    }
     setCopied(true);
-    toast.success("Product info copied for sharing");
+    toast.success("Product details, features & price copied");
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -208,35 +217,51 @@ export function GridCard({
             </div>
           )}
 
-          {/* Quick Copy / Share Buttons (Top Right) */}
-          <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            {onQuickShare && (
+          {/* Quick Share / Copy Buttons (Top Right) */}
+          {!isSelectMode && (
+            <div
+              className={cn(
+                "absolute top-2.5 right-2.5 z-10 flex items-center gap-1 transition-opacity",
+                isSharing
+                  ? "opacity-100"
+                  : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100"
+              )}
+            >
+              {onQuickShare && (
+                <button
+                  type="button"
+                  disabled={isSharing}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onQuickShare(e);
+                  }}
+                  title="Share photo, features & price"
+                  aria-label="Share photo, features and price"
+                  className="h-7 w-7 rounded-full bg-background/90 text-muted-foreground hover:text-primary hover:bg-background shadow-xs flex items-center justify-center active:scale-95 disabled:opacity-70"
+                >
+                  {isSharing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              )}
+
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onQuickShare(e);
-                }}
-                title="Create share link for this item"
+                onClick={handleCopy}
+                title="Copy details, features & price"
+                aria-label="Copy details, features and price"
                 className="h-7 w-7 rounded-full bg-background/90 text-muted-foreground hover:text-foreground hover:bg-background shadow-xs flex items-center justify-center active:scale-95"
               >
-                <Share2 className="h-3.5 w-3.5" />
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              title="Copy details to clipboard"
-              className="h-7 w-7 rounded-full bg-background/90 text-muted-foreground hover:text-foreground hover:bg-background shadow-xs flex items-center justify-center active:scale-95"
-            >
-              {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-              ) : (
-                <Copy className="h-3.5 w-3.5" />
-              )}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Content */}
@@ -276,6 +301,8 @@ export function CompactCard({
   isSelectMode,
   isSelected,
   onToggleSelect,
+  onQuickShare,
+  isSharing = false,
   priority = false,
 }: {
   item: InventoryItem;
@@ -284,6 +311,8 @@ export function CompactCard({
   isSelectMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: (e: React.MouseEvent) => void;
+  onQuickShare?: (e: React.MouseEvent) => void;
+  isSharing?: boolean;
   priority?: boolean;
 }) {
   const stock = getStockStatus(item.Quantity ?? 0);
@@ -320,12 +349,38 @@ export function CompactCard({
             />
           </div>
         ) : (
-          <div className="absolute top-2 left-2 z-10">
-            <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border ${stock.badgeColor}`}>
-              <span className={`h-1 w-1 rounded-full ${stock.dotColor}`} />
-              {item.Quantity ?? 0} left
-            </span>
-          </div>
+          <>
+            <div className="absolute top-2 left-2 z-10">
+              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold border ${stock.badgeColor}`}>
+                <span className={`h-1 w-1 rounded-full ${stock.dotColor}`} />
+                {item.Quantity ?? 0} left
+              </span>
+            </div>
+            {onQuickShare && (
+              <button
+                type="button"
+                disabled={isSharing}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onQuickShare(e);
+                }}
+                title="Share photo, features & price"
+                aria-label="Share photo, features and price"
+                className={cn(
+                  "absolute top-2 right-2 z-10 h-6 w-6 rounded-full bg-background/90 text-muted-foreground hover:text-primary hover:bg-background shadow-xs flex items-center justify-center transition-opacity active:scale-95 disabled:opacity-70",
+                  isSharing
+                    ? "opacity-100"
+                    : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                )}
+              >
+                {isSharing ? (
+                  <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                ) : (
+                  <Share2 className="h-3 w-3" />
+                )}
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -353,6 +408,7 @@ export function ListRow({
   isSelected,
   onToggleSelect,
   onQuickShare,
+  isSharing = false,
   priority = false,
 }: {
   item: InventoryItem;
@@ -362,17 +418,21 @@ export function ListRow({
   isSelected?: boolean;
   onToggleSelect?: (e: React.MouseEvent) => void;
   onQuickShare?: (e: React.MouseEvent) => void;
+  isSharing?: boolean;
   priority?: boolean;
 }) {
   const stock = getStockStatus(item.Quantity ?? 0);
   const [copied, setCopied] = useState(false);
 
-  const handleCopy = (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.MouseEvent) => {
     e.stopPropagation();
-    const text = `${item["Item Description"]} — ${formatCurrency(item.Price || 0)} (SKU #${item.id})`;
-    navigator.clipboard.writeText(text);
+    const ok = await copyTextToClipboard(buildCatalogueItemShareText(item));
+    if (!ok) {
+      toast.error("Could not copy product details");
+      return;
+    }
     setCopied(true);
-    toast.success("Product info copied");
+    toast.success("Product details, features & price copied");
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -450,21 +510,28 @@ export function ListRow({
         {onQuickShare && (
           <button
             type="button"
+            disabled={isSharing}
             onClick={(e) => {
               e.stopPropagation();
               onQuickShare(e);
             }}
-            title="Share this product"
-            className="h-8 w-8 rounded-xl border border-border/60 bg-background/50 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors active:scale-95"
+            title="Share photo, features & price"
+            aria-label="Share photo, features and price"
+            className="h-8 w-8 rounded-xl border border-border/60 bg-background/50 hover:bg-muted text-muted-foreground hover:text-primary flex items-center justify-center transition-colors active:scale-95 disabled:opacity-70"
           >
-            <Share2 className="h-3.5 w-3.5" />
+            {isSharing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+            ) : (
+              <Share2 className="h-3.5 w-3.5" />
+            )}
           </button>
         )}
 
         <button
           type="button"
           onClick={handleCopy}
-          title="Copy details"
+          title="Copy details, features & price"
+          aria-label="Copy details, features and price"
           className="h-8 w-8 rounded-xl border border-border/60 bg-background/50 hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors active:scale-95"
         >
           {copied ? (

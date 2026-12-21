@@ -21,8 +21,16 @@ import {
   Minus,
   Calculator,
   ShieldCheck,
+  Loader2,
+  Link2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  buildCatalogueItemShareText,
+  buildCatalogueItemWhatsAppUrl,
+  copyTextToClipboard,
+  shareCatalogueItemWithToast,
+} from "@/utils/shareCatalogueItem";
 
 interface CatalogueQuickViewProps {
   item: InventoryItem | null;
@@ -40,6 +48,7 @@ export function CatalogueQuickView({
   const [copiedQuote, setCopiedQuote] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSku, setCopiedSku] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [errorUrl, setErrorUrl] = useState<string | null>(null);
 
@@ -61,60 +70,54 @@ export function CatalogueQuickView({
 
   const publicItemLink = `${window.location.origin}/share/catalogue?ids=${item.id}`;
 
-  const handleCopyQuote = () => {
-    let text = `*PUIDO SMART SOLUTIONS — PRODUCT QUOTATION*\n`;
-    text += `📦 *Product:* ${item["Item Description"]}\n`;
-    text += `🏷️ *SKU:* #${item.id}\n`;
-    text += `📍 *Location:* ${item.location} Showroom\n`;
-    text += `💰 *Unit Price:* ${formatCurrency(unitPrice)}\n`;
-    if (calcQty > 1) {
-      text += `🔢 *Quantity:* ${calcQty} units\n`;
-      text += `💵 *Subtotal:* ${formatCurrency(itemsSubtotal)}\n`;
+  const handleCopyQuote = async () => {
+    const text = buildCatalogueItemShareText(item, {
+      quantity: calcQty,
+      includeInstallation,
+      installationFeePerUnit,
+    });
+    const ok = await copyTextToClipboard(text);
+    if (!ok) {
+      toast.error("Could not copy product details");
+      return;
     }
-    if (includeInstallation) {
-      text += `🔧 *Professional Installation:* ${formatCurrency(installationTotal)} (${formatCurrency(installationFeePerUnit)}/unit)\n`;
-      text += `⭐ *Grand Total:* ${formatCurrency(grandTotal)}\n`;
-    }
-    text += `📊 *Status:* ${stock.label}\n\n`;
-
-    if (item.features && item.features.length > 0) {
-      text += `*Key Features:*\n`;
-      item.features.slice(0, 4).forEach((f) => {
-        text += `• ${f}\n`;
-      });
-      text += `\n`;
-    }
-
-    text += `🔗 *View in Showroom:* ${publicItemLink}\n\n`;
-    text += `_Contact us to confirm order or schedule delivery & installation!_`;
-
-    navigator.clipboard.writeText(text);
     setCopiedQuote(true);
-    toast.success("Detailed customer quotation copied to clipboard");
+    toast.success("Product details, features & price copied");
     setTimeout(() => setCopiedQuote(false), 2000);
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(publicItemLink);
+  const handleCopyLink = async () => {
+    const ok = await copyTextToClipboard(publicItemLink);
+    if (!ok) {
+      toast.error("Could not copy product link");
+      return;
+    }
     setCopiedLink(true);
     toast.success("Public product link copied to clipboard");
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const handleWhatsAppSend = () => {
-    let text = `*PUIDO SMART SOLUTIONS — PRODUCT ENQUIRY*\n`;
-    text += `📦 *Product:* ${item["Item Description"]}\n`;
-    text += `💰 *Unit Price:* ${formatCurrency(unitPrice)}\n`;
-    if (calcQty > 1) {
-      text += `🔢 *Qty:* ${calcQty} units = ${formatCurrency(itemsSubtotal)}\n`;
+  const handleOneClickShare = async () => {
+    if (isSharing) return;
+    setIsSharing(true);
+    try {
+      await shareCatalogueItemWithToast(item, imageUrl, {
+        quantity: calcQty,
+        includeInstallation,
+        installationFeePerUnit,
+      });
+    } finally {
+      setIsSharing(false);
     }
-    if (includeInstallation) {
-      text += `🔧 *With Installation:* ${formatCurrency(grandTotal)}\n`;
-    }
-    text += `🔗 ${publicItemLink}\n\n`;
-    text += `Hello, I'd like to share this verified product with you.`;
+  };
 
-    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const handleWhatsAppSend = () => {
+    const text = buildCatalogueItemShareText(item, {
+      quantity: calcQty,
+      includeInstallation,
+      installationFeePerUnit,
+    });
+    const url = buildCatalogueItemWhatsAppUrl(text);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
@@ -306,6 +309,21 @@ export function CatalogueQuickView({
 
             {/* Quick Actions Footer */}
             <div className="space-y-2 pt-3 border-t border-border/40 mt-auto">
+              <Button
+                className="w-full h-10 rounded-xl text-xs font-bold gap-2 shadow-xs"
+                disabled={isSharing}
+                onClick={handleOneClickShare}
+              >
+                {isSharing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Share2 className="h-4 w-4" />
+                )}
+                <span>
+                  {isSharing ? "Preparing Photo & Details..." : "Share Photo, Features & Price"}
+                </span>
+              </Button>
+
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   variant="outline"
@@ -318,7 +336,7 @@ export function CatalogueQuickView({
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
-                  <span>{copiedQuote ? "Quote Copied" : "Copy WhatsApp Quote"}</span>
+                  <span>{copiedQuote ? "Details Copied" : "Copy Details"}</span>
                 </Button>
 
                 <Button
@@ -330,7 +348,7 @@ export function CatalogueQuickView({
                   {copiedLink ? (
                     <Check className="h-3.5 w-3.5 text-emerald-600" />
                   ) : (
-                    <Share2 className="h-3.5 w-3.5" />
+                    <Link2 className="h-3.5 w-3.5" />
                   )}
                   <span>{copiedLink ? "Link Copied" : "Copy Item Link"}</span>
                 </Button>
@@ -342,8 +360,18 @@ export function CatalogueQuickView({
                   onClick={handleWhatsAppSend}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Send Product via WhatsApp</span>
+                  <span>WhatsApp</span>
                 </Button>
+
+                {onShareItem && (
+                  <Button
+                    variant="outline"
+                    className="h-9.5 px-3 rounded-xl text-xs font-semibold border-border/70"
+                    onClick={() => onShareItem(item.id)}
+                  >
+                    Link & QR
+                  </Button>
+                )}
 
                 <Button
                   variant="secondary"

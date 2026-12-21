@@ -18,7 +18,8 @@ interface CatalogueCategorySectionProps {
   isSelectMode?: boolean;
   selectedIds?: Set<number>;
   onToggleSelect?: (id: number) => void;
-  onQuickShareItem?: (id: number) => void;
+  onQuickShareItem?: (item: InventoryItem) => void;
+  sharingItemId?: number | null;
 }
 
 export function CatalogueCategorySection({
@@ -34,6 +35,7 @@ export function CatalogueCategorySection({
   selectedIds,
   onToggleSelect,
   onQuickShareItem,
+  sharingItemId = null,
 }: CatalogueCategorySectionProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const Icon = category.icon || Layers;
@@ -124,7 +126,8 @@ export function CatalogueCategorySection({
                   isSelectMode={isSelectMode}
                   isSelected={selectedIds?.has(item.id)}
                   onToggleSelect={() => onToggleSelect?.(item.id)}
-                  onQuickShare={() => onQuickShareItem?.(item.id)}
+                  onQuickShare={onQuickShareItem ? () => onQuickShareItem(item) : undefined}
+                  isSharing={sharingItemId === item.id}
                   priority={isFirstSection && idx < 12}
                 />
               ))}
@@ -142,6 +145,8 @@ export function CatalogueCategorySection({
                   isSelectMode={isSelectMode}
                   isSelected={selectedIds?.has(item.id)}
                   onToggleSelect={() => onToggleSelect?.(item.id)}
+                  onQuickShare={onQuickShareItem ? () => onQuickShareItem(item) : undefined}
+                  isSharing={sharingItemId === item.id}
                   priority={isFirstSection && idx < 16}
                 />
               ))}
@@ -159,7 +164,8 @@ export function CatalogueCategorySection({
                   isSelectMode={isSelectMode}
                   isSelected={selectedIds?.has(item.id)}
                   onToggleSelect={() => onToggleSelect?.(item.id)}
-                  onQuickShare={() => onQuickShareItem?.(item.id)}
+                  onQuickShare={onQuickShareItem ? () => onQuickShareItem(item) : undefined}
+                  isSharing={sharingItemId === item.id}
                   priority={isFirstSection && idx < 8}
                 />
               ))}

@@ -54,6 +54,7 @@ import { CatalogueFilters } from "@/components/catalogue/CatalogueFilters";
 import { CatalogueQuickView } from "@/components/catalogue/CatalogueQuickView";
 import { CatalogueShareDialog } from "@/components/catalogue/CatalogueShareDialog";
 import { CataloguePrintView } from "@/components/catalogue/CataloguePrintView";
+import { shareCatalogueItemWithToast } from "@/utils/shareCatalogueItem";
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 const PAGE_SIZE = 24;
@@ -116,6 +117,29 @@ export default function Catalogue() {
     setSelectedItemIds(new Set([id]));
     setShareOpen(true);
   };
+
+  // Track active one-click item share so buttons show inline progress
+  const [sharingItemId, setSharingItemId] = useState<number | null>(null);
+  const sharingLockRef = useRef<number | null>(null);
+
+  const handleOneClickShareItem = useCallback(async (item: InventoryItem) => {
+    if (sharingLockRef.current !== null) return;
+    sharingLockRef.current = item.id;
+    setSharingItemId(item.id);
+    try {
+      const imageUrl = item.image_url
+        ? signedRef.current[item.image_url] ??
+          getCachedInventoryImageUrl(item.image_url) ??
+          null
+        : null;
+      await shareCatalogueItemWithToast(item, imageUrl);
+    } finally {
+      sharingLockRef.current = null;
+      if (isMountedRef.current) {
+        setSharingItemId(null);
+      }
+    }
+  }, []);
 
   const handleSendSelectedWhatsApp = () => {
     const selectedList = items.filter((i) => selectedItemIds.has(i.id));
@@ -732,7 +756,8 @@ export default function Catalogue() {
               isSelectMode={isSelectMode}
               selectedIds={selectedItemIds}
               onToggleSelect={toggleSelectItem}
-              onQuickShareItem={handleQuickShareSingleItem}
+              onQuickShareItem={handleOneClickShareItem}
+              sharingItemId={sharingItemId}
             />
           ))}
         </div>
@@ -751,7 +776,8 @@ export default function Catalogue() {
                   isSelectMode={isSelectMode}
                   isSelected={selectedItemIds.has(item.id)}
                   onToggleSelect={() => toggleSelectItem(item.id)}
-                  onQuickShare={() => handleQuickShareSingleItem(item.id)}
+                  onQuickShare={() => handleOneClickShareItem(item)}
+                  isSharing={sharingItemId === item.id}
                 />
               ))}
             </div>
@@ -769,6 +795,8 @@ export default function Catalogue() {
                   isSelectMode={isSelectMode}
                   isSelected={selectedItemIds.has(item.id)}
                   onToggleSelect={() => toggleSelectItem(item.id)}
+                  onQuickShare={() => handleOneClickShareItem(item)}
+                  isSharing={sharingItemId === item.id}
                 />
               ))}
             </div>
@@ -786,7 +814,8 @@ export default function Catalogue() {
                   isSelectMode={isSelectMode}
                   isSelected={selectedItemIds.has(item.id)}
                   onToggleSelect={() => toggleSelectItem(item.id)}
-                  onQuickShare={() => handleQuickShareSingleItem(item.id)}
+                  onQuickShare={() => handleOneClickShareItem(item)}
+                  isSharing={sharingItemId === item.id}
                 />
               ))}
             </div>
