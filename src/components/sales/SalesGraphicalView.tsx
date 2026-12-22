@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChartContainer } from "@/components/ui/chart";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { Card } from "@/components/ui/card";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell, Legend } from 'recharts';
 import { format, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, endOfYear } from 'date-fns';
 import { SalesChartFilters, ChartFilters } from "./SalesChartFilters";
 import { formatCurrency } from "@/utils/formatters";
@@ -28,6 +27,9 @@ export function SalesGraphicalView({ sales, filters, onFiltersChange }: SalesGra
   const isMobile = useIsMobile();
   // Get unique locations
   const availableLocations = Array.from(new Set(sales.map(sale => sale.location))).filter(Boolean);
+  const displayedLocations = filters.location === 'all'
+    ? availableLocations
+    : availableLocations.filter(loc => loc === filters.location);
 
   // Filter sales based on time period and location
   const filteredSales = sales.filter(sale => {
@@ -108,125 +110,154 @@ export function SalesGraphicalView({ sales, filters, onFiltersChange }: SalesGra
   const averageSale = filteredSales.length > 0 ? totalSales / filteredSales.length : 0;
   const totalQuantity = filteredSales.reduce((sum, sale) => sum + sale.quantity, 0);
 
-  // Chart colors using semantic tokens
+  // High-contrast, distinct chart series colors (light & dark mode aware)
   const chartColors = [
-    'hsl(var(--primary))',
-    'hsl(var(--secondary))',
-    'hsl(var(--accent))',
-    'hsl(var(--success))',
-    'hsl(var(--warning))',
-    'hsl(217 91% 60%)',
+    'hsl(var(--chart-1))',
+    'hsl(var(--chart-2))',
+    'hsl(var(--chart-3))',
+    'hsl(var(--chart-4))',
+    'hsl(var(--chart-5))',
+    'hsl(var(--chart-6))',
   ];
 
-  const chartConfig = {
-    sales: {
-      label: "Sales",
-      color: "hsl(var(--primary))"
-    }
+  const getLocationColor = (location: string, fallbackIndex: number) => {
+    const idx = availableLocations.indexOf(location);
+    return chartColors[(idx >= 0 ? idx : fallbackIndex) % chartColors.length];
   };
 
-  const chartHeight = isMobile ? 280 : 380;
+  const tooltipContentStyle = {
+    backgroundColor: 'hsl(var(--card))',
+    border: '1px solid hsl(var(--border))',
+    borderRadius: '8px',
+    color: 'hsl(var(--foreground))',
+    fontSize: '12px',
+    boxShadow: '0 4px 14px rgb(0 0 0 / 0.14)',
+  };
 
   const renderChart = () => {
     if (filters.chartType === 'pie') {
       return (
-        <ResponsiveContainer width="100%" height={chartHeight}>
+        <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={chartData}
               cx="50%"
-              cy="50%"
-              labelLine={false}
+              cy="47%"
+              labelLine={!isMobile}
               label={isMobile ? undefined : ({ name, value }) => `${name}: ${formatCurrency(value as number)}`}
-              outerRadius={isMobile ? 85 : 120}
-              fill="hsl(var(--primary))"
+              outerRadius={isMobile ? 82 : 118}
+              fill="hsl(var(--chart-1))"
               dataKey="value"
+              stroke="hsl(var(--card))"
+              strokeWidth={2}
             >
               {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={chartColors[index % chartColors.length]} />
+                <Cell
+                  key={`cell-${index}`}
+                  fill={getLocationColor(entry.name, index)}
+                  stroke="hsl(var(--card))"
+                  strokeWidth={2}
+                />
               ))}
             </Pie>
-            <Tooltip 
+            <Tooltip
               formatter={(value) => [formatCurrency(value as number), 'Sales']}
-              contentStyle={{
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '6px',
-              }}
+              contentStyle={tooltipContentStyle}
+              itemStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600 }}
+              labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 2 }}
+            />
+            <Legend
+              wrapperStyle={{ fontSize: isMobile ? '11px' : '12px', paddingTop: '8px' }}
+              iconType="circle"
             />
           </PieChart>
         </ResponsiveContainer>
       );
     } else if (filters.chartType === 'line') {
       return (
-        <ResponsiveContainer width="100%" height={chartHeight}>
-          <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis 
-              dataKey="month" 
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={chartData} margin={{ top: 10, right: 16, left: isMobile ? 0 : 8, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis
+              dataKey="month"
               stroke="hsl(var(--muted-foreground))"
-              fontSize={11}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+              tickLine={false}
             />
-            <YAxis 
+            <YAxis
               tickFormatter={(value) => formatCurrency(value)}
               stroke="hsl(var(--muted-foreground))"
-              fontSize={11}
-              width={isMobile ? 65 : 80}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              width={isMobile ? 68 : 88}
             />
-            <Tooltip 
+            <Tooltip
               formatter={(value, name) => [formatCurrency(value as number), name]}
               labelFormatter={(label) => `Month: ${label}`}
-              contentStyle={{
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '6px',
-              }}
+              contentStyle={tooltipContentStyle}
+              itemStyle={{ fontWeight: 600 }}
+              labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600, marginBottom: 4 }}
             />
-            {availableLocations.map((location, index) => (
-              <Line
-                key={location}
-                type="monotone"
-                dataKey={location}
-                stroke={chartColors[index % chartColors.length]}
-                strokeWidth={3}
-                dot={{ fill: chartColors[index % chartColors.length], strokeWidth: 2, r: 4 }}
-                activeDot={{ r: 6 }}
-              />
-            ))}
+            <Legend
+              wrapperStyle={{ fontSize: isMobile ? '11px' : '12px', paddingTop: '8px' }}
+              iconType="circle"
+            />
+            {displayedLocations.map((location, index) => {
+              const color = getLocationColor(location, index);
+              return (
+                <Line
+                  key={location}
+                  type="monotone"
+                  dataKey={location}
+                  stroke={color}
+                  strokeWidth={3}
+                  dot={{ fill: color, stroke: 'hsl(var(--card))', strokeWidth: 2, r: 4.5 }}
+                  activeDot={{ r: 6.5, fill: color, stroke: 'hsl(var(--card))', strokeWidth: 2 }}
+                />
+              );
+            })}
           </LineChart>
         </ResponsiveContainer>
       );
     } else {
       return (
-        <ResponsiveContainer width="100%" height={chartHeight}>
-          <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis 
-              dataKey="month" 
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={chartData} margin={{ top: 10, right: 16, left: isMobile ? 0 : 8, bottom: 4 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis
+              dataKey="month"
               stroke="hsl(var(--muted-foreground))"
-              fontSize={11}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+              tickLine={false}
             />
-            <YAxis 
+            <YAxis
               tickFormatter={(value) => formatCurrency(value)}
               stroke="hsl(var(--muted-foreground))"
-              fontSize={11}
-              width={isMobile ? 65 : 80}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              width={isMobile ? 68 : 88}
             />
-            <Tooltip 
+            <Tooltip
               formatter={(value, name) => [formatCurrency(value as number), name]}
               labelFormatter={(label) => `Month: ${label}`}
-              contentStyle={{
-                backgroundColor: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: '6px',
-              }}
+              contentStyle={tooltipContentStyle}
+              itemStyle={{ fontWeight: 600 }}
+              labelStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600, marginBottom: 4 }}
+              cursor={{ fill: 'hsl(var(--muted) / 0.45)' }}
             />
-            {availableLocations.map((location, index) => (
+            <Legend
+              wrapperStyle={{ fontSize: isMobile ? '11px' : '12px', paddingTop: '8px' }}
+              iconType="circle"
+            />
+            {displayedLocations.map((location, index) => (
               <Bar
                 key={location}
                 dataKey={location}
-                fill={chartColors[index % chartColors.length]}
+                fill={getLocationColor(location, index)}
                 radius={[6, 6, 0, 0]}
+                maxBarSize={48}
               />
             ))}
           </BarChart>
@@ -302,15 +333,15 @@ export function SalesGraphicalView({ sales, filters, onFiltersChange }: SalesGra
             </span>
           </h3>
         </div>
-        <ChartContainer config={chartConfig}>
-          {chartData.length > 0 ? (
-            renderChart()
-          ) : (
-            <div className="flex items-center justify-center h-48 sm:h-64 text-xs sm:text-sm text-muted-foreground">
-              No data available for the selected filters
-            </div>
-          )}
-        </ChartContainer>
+        {chartData.length > 0 ? (
+          <div className="w-full h-[290px] sm:h-[390px] [&_.recharts-pie-label-text]:fill-foreground">
+            {renderChart()}
+          </div>
+        ) : (
+          <div className="flex items-center justify-center h-48 sm:h-64 text-xs sm:text-sm text-muted-foreground">
+            No data available for the selected filters
+          </div>
+        )}
       </Card>
     </div>
   );

@@ -114,23 +114,23 @@ export function ExpenseTrendChart({ dateFrom, dateTo }: ExpenseTrendChartProps) 
             >
               <defs>
                 <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(var(--destructive))" stopOpacity={0.4}/>
-                  <stop offset="50%" stopColor="hsl(var(--destructive))" stopOpacity={0.1}/>
-                  <stop offset="95%" stopColor="hsl(var(--destructive))" stopOpacity={0}/>
+                  <stop offset="5%" stopColor="hsl(var(--chart-5))" stopOpacity={0.5}/>
+                  <stop offset="55%" stopColor="hsl(var(--chart-5))" stopOpacity={0.18}/>
+                  <stop offset="95%" stopColor="hsl(var(--chart-5))" stopOpacity={0.02}/>
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} opacity={0.6} />
-              <XAxis 
-                dataKey="date" 
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} opacity={0.8} />
+              <XAxis
+                dataKey="date"
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={11}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 interval={isMobile ? "preserveStartEnd" : 0}
               />
-              <YAxis 
+              <YAxis
                 stroke="hsl(var(--muted-foreground))"
-                fontSize={11}
+                tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => `₦${(value / 1000).toFixed(0)}k`}
@@ -141,18 +141,21 @@ export function ExpenseTrendChart({ dateFrom, dateTo }: ExpenseTrendChartProps) 
                   border: '1px solid hsl(var(--border))',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                  color: 'hsl(var(--foreground))',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.14)'
                 }}
+                itemStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600 }}
+                labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 2 }}
                 formatter={(value: number) => [formatCurrency(value), 'Expenses']}
               />
               <Area
                 type="monotone"
                 dataKey="amount"
-                stroke="hsl(var(--destructive))"
-                strokeWidth={2.5}
+                stroke="hsl(var(--chart-5))"
+                strokeWidth={3}
                 fillOpacity={1}
                 fill="url(#colorAmount)"
-                activeDot={{ r: 5, fill: "hsl(var(--destructive))", stroke: "hsl(var(--background))", strokeWidth: 2 }}
+                activeDot={{ r: 5.5, fill: "hsl(var(--chart-5))", stroke: "hsl(var(--card))", strokeWidth: 2 }}
               />
             </AreaChart>
           </ResponsiveContainer>

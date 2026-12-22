@@ -388,7 +388,7 @@ const Dashboard = () => {
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-12 items-start">
         {/* Main Chart (8 columns) */}
         <Card className="lg:col-span-8">
-          <CardHeader className="p-3.5 sm:p-4 pb-2.5 flex flex-row items-center justify-between gap-2 space-y-0">
+          <CardHeader className="p-3.5 sm:p-4 pb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 space-y-0">
             <div>
               <CardTitle className="text-base font-semibold">
                 Revenue &amp; Cost Trajectory
@@ -396,6 +396,18 @@ const Dashboard = () => {
               <CardDescription className="text-xs mt-0.5">
                 Sales revenue compared against operating expenditures ({RANGE_LABELS[timeRange]})
               </CardDescription>
+            </div>
+            <div className="flex items-center gap-3 shrink-0 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--chart-1))]" />
+                Revenue
+              </span>
+              {!isInventoryManager && (
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--chart-3))]" />
+                  Expenses
+                </span>
+              )}
             </div>
           </CardHeader>
           <CardContent className="p-3.5 sm:p-4 pt-2">
@@ -415,12 +427,12 @@ const Dashboard = () => {
                   >
                     <defs>
                       <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.42} />
+                        <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0.04} />
                       </linearGradient>
                       <linearGradient id="expenseGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#F5A623" stopOpacity={0.22} />
-                        <stop offset="95%" stopColor="#F5A623" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.34} />
+                        <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0.03} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -431,14 +443,14 @@ const Dashboard = () => {
                     <XAxis
                       dataKey="date"
                       stroke="hsl(var(--muted-foreground))"
-                      fontSize={11}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                       minTickGap={24}
                     />
                     <YAxis
                       stroke="hsl(var(--muted-foreground))"
-                      fontSize={11}
+                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(value) => {
@@ -453,8 +465,11 @@ const Dashboard = () => {
                         borderRadius: "8px",
                         border: "1px solid hsl(var(--border))",
                         fontSize: "12px",
+                        color: "hsl(var(--foreground))",
+                        boxShadow: "0 4px 12px rgb(0 0 0 / 0.14)",
                       }}
-                      itemStyle={{ color: "hsl(var(--foreground))" }}
+                      labelStyle={{ color: "hsl(var(--foreground))", fontWeight: 600, marginBottom: 4 }}
+                      itemStyle={{ fontWeight: 600 }}
                       formatter={(val: number, name: string) => [
                         formatCurrency(val, currencies[0]),
                         name === "revenue"
@@ -468,21 +483,23 @@ const Dashboard = () => {
                       type="monotone"
                       dataKey="revenue"
                       name="revenue"
-                      stroke="hsl(var(--primary))"
-                      strokeWidth={2}
+                      stroke="hsl(var(--chart-1))"
+                      strokeWidth={2.75}
                       fillOpacity={1}
                       fill="url(#revenueGradient)"
+                      activeDot={{ r: 5, fill: "hsl(var(--chart-1))", stroke: "hsl(var(--card))", strokeWidth: 2 }}
                     />
                     {!isInventoryManager && (
                       <Area
                         type="monotone"
                         dataKey="expenses"
                         name="expenses"
-                        stroke="#F5A623"
-                        strokeWidth={1.75}
-                        strokeDasharray="4 4"
+                        stroke="hsl(var(--chart-3))"
+                        strokeWidth={2.25}
+                        strokeDasharray="5 4"
                         fillOpacity={1}
                         fill="url(#expenseGradient)"
+                        activeDot={{ r: 5, fill: "hsl(var(--chart-3))", stroke: "hsl(var(--card))", strokeWidth: 2 }}
                       />
                     )}
                   </AreaChart>

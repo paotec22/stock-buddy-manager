@@ -1,5 +1,4 @@
 import { Card } from "@/components/ui/card";
-import { ChartContainer } from "@/components/ui/chart";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format, parseISO } from 'date-fns';
 
@@ -29,50 +28,51 @@ export function SalesChart({ sales }: SalesChartProps) {
     amount: amount
   }));
 
-  const chartConfig = {
-    sales: {
-      label: "Daily Sales",
-      color: "hsl(var(--primary))"
-    }
-  };
-
   return (
     <Card className="p-4">
       <h3 className="text-lg font-semibold mb-4">Daily Sales Overview</h3>
-      <ChartContainer config={chartConfig}>
-        <ResponsiveContainer width="100%" height={300}>
+      <div className="w-full h-[300px]">
+        <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData}>
             <defs>
               <linearGradient id="colorBar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.9}/>
-                <stop offset="95%" stopColor="hsl(var(--secondary))" stopOpacity={0.7}/>
+                <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={1}/>
+                <stop offset="95%" stopColor="hsl(var(--chart-6))" stopOpacity={0.85}/>
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis 
-              dataKey="date" 
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+            <XAxis
+              dataKey="date"
               stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+              tickLine={false}
             />
-            <YAxis 
+            <YAxis
               stroke="hsl(var(--muted-foreground))"
-              fontSize={12}
+              tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
             />
             <Tooltip
               contentStyle={{
                 backgroundColor: 'hsl(var(--card))',
                 border: '1px solid hsl(var(--border))',
-                borderRadius: '6px',
+                borderRadius: '8px',
+                color: 'hsl(var(--foreground))',
               }}
+              itemStyle={{ color: 'hsl(var(--foreground))', fontWeight: 600 }}
+              labelStyle={{ color: 'hsl(var(--muted-foreground))', marginBottom: 2 }}
+              cursor={{ fill: 'hsl(var(--muted) / 0.45)' }}
             />
-            <Bar 
-              dataKey="amount" 
-              fill="url(#colorBar)" 
+            <Bar
+              dataKey="amount"
+              fill="url(#colorBar)"
               radius={[8, 8, 0, 0]}
+              maxBarSize={48}
             />
           </BarChart>
         </ResponsiveContainer>
-      </ChartContainer>
+      </div>
     </Card>
   );
 }

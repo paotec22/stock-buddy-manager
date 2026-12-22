@@ -134,6 +134,14 @@
     --info: var(--brand-deep);
     --info-light: 217 92% 93%;
 
+    /* High-contrast chart series palette (independent of surface/seasonal tokens) */
+    --chart-1: 221 83% 53%;             /* Royal Blue #2563EB */
+    --chart-2: 158 76% 36%;             /* Vivid Emerald #16A269 */
+    --chart-3: 32 95% 48%;              /* Vivid Amber #F08005 */
+    --chart-4: 262 83% 58%;             /* Rich Violet #7C3AED */
+    --chart-5: 346 77% 50%;             /* Crisp Rose #E11D48 */
+    --chart-6: 192 91% 36%;             /* Deep Cyan #0891B2 */
+
     /* Calm 1px hairline borders & #3B82F680 focus ring */
     --border: 216 24% 88%;
     --input: 216 24% 84%;
@@ -204,6 +212,14 @@
     --warning-light: 38 75% 22%;
     --info: 213 94% 68%;
     --info-light: 217 50% 20%;
+
+    /* High-contrast dark-mode chart series palette */
+    --chart-1: 217 91% 65%;             /* Bright Sky Blue */
+    --chart-2: 158 64% 52%;             /* Vivid Mint/Emerald */
+    --chart-3: 38 96% 58%;              /* Warm Bright Amber */
+    --chart-4: 263 85% 70%;             /* Luminous Violet */
+    --chart-5: 349 89% 64%;             /* Vibrant Coral-Rose */
+    --chart-6: 190 85% 55%;             /* Bright Cyan */
 
     --border: 217 22% 20%;
     --input: 217 22% 23%;
