@@ -36,6 +36,12 @@ const ALLOWED_PLATFORMS = new Set(["WhatsApp", "Instagram", "Twitter", "LinkedIn
 const MAX_MARKETING_ITEMS = 30;
 const MAX_CUSTOM_PROMPT_LENGTH = 500;
 
+// Server-side organization identity (env-overridable for future multi-org deployment)
+const ORG_NAME = process.env.ORG_NAME || "Puido Smart Solutions";
+const ORG_PRIMARY_BRANCH = process.env.ORG_PRIMARY_BRANCH || "Ikeja";
+const ORG_WHATSAPP = process.env.ORG_WHATSAPP || "08131927116";
+const ORG_HASHTAG = `#${ORG_NAME.replace(/[^a-zA-Z0-9]/g, "")}`;
+
 async function verifySupabaseBearerToken(authHeader?: string): Promise<boolean> {
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return false;
@@ -97,17 +103,17 @@ function generateFallbackMarketingPosts(
 
   for (const platform of targetPlatforms) {
     if (platform === "WhatsApp") {
-      result["WhatsApp"] = `🔥 *EXCLUSIVE SHOWROOM OFFER - LIMITED STOCK!* 🔥\n\nUpgrade your smart living space today with top-rated solutions from *Puido Smart Solutions*! ⚡\n\n📦 *Featured Items Available Now:*\n${itemsList}\n${promoLine}\n✅ 100% Genuine & Tested\n✅ Nationwide Delivery & Same-Day Dispatch\n✅ Professional Installation Available\n\n📲 *Reply to this message or WhatsApp 08131927116 to order yours today!*`;
+      result["WhatsApp"] = `🔥 *EXCLUSIVE SHOWROOM OFFER - LIMITED STOCK!* 🔥\n\nUpgrade your smart living space today with top-rated solutions from *${ORG_NAME}*! ⚡\n\n📦 *Featured Items Available Now:*\n${itemsList}\n${promoLine}\n✅ 100% Genuine & Tested\n✅ Nationwide Delivery & Same-Day Dispatch\n✅ Professional Installation Available\n\n📲 *Reply to this message or WhatsApp ${ORG_WHATSAPP} to order yours today!*`;
     } else if (platform === "Instagram") {
-      result["Instagram"] = `✨ Transform your space with effortless smart technology! ✨\n\nExperience luxury, convenience, and superior control with our certified product collection:\n\n${itemsList}\n${promoLine}\n🏢 Visit our Ikeja showroom or enjoy fast delivery across Nigeria.\n\n💬 Send us a DM or click the link in bio to order via WhatsApp: 08131927116 📲\n\n#SmartHomeNigeria #LagosLiving #PuidoSmart #SmartSecurity #HomeAutomationNigeria #Ikeja #InteriorDesignLagos`;
+      result["Instagram"] = `✨ Transform your space with effortless smart technology! ✨\n\nExperience luxury, convenience, and superior control with our certified product collection:\n\n${itemsList}\n${promoLine}\n🏢 Visit our ${ORG_PRIMARY_BRANCH} showroom or enjoy fast delivery across Nigeria.\n\n💬 Send us a DM or click the link in bio to order via WhatsApp: ${ORG_WHATSAPP} 📲\n\n#SmartHomeNigeria #LagosLiving ${ORG_HASHTAG} #SmartSecurity #HomeAutomationNigeria #${ORG_PRIMARY_BRANCH} #InteriorDesignLagos`;
     } else if (platform === "Twitter") {
-      result["Twitter"] = `Modernize your setup with genuine smart tech from Puido Smart Solutions! 🚀\n\n${itemsList}\n${promoLine}\n📦 Ready for same-day pickup in Ikeja & nationwide delivery.\n\n👉 WhatsApp 08131927116 to order now!\n\n#SmartTech #Lagos #PuidoSmartSolutions`;
+      result["Twitter"] = `Modernize your setup with genuine smart tech from ${ORG_NAME}! 🚀\n\n${itemsList}\n${promoLine}\n📦 Ready for same-day pickup in ${ORG_PRIMARY_BRANCH} & nationwide delivery.\n\n👉 WhatsApp ${ORG_WHATSAPP} to order now!\n\n#SmartTech #Lagos ${ORG_HASHTAG}`;
     } else if (platform === "LinkedIn") {
-      result["LinkedIn"] = `🏢 Enterprise & Residential Smart Infrastructure Solutions\n\nAt Puido Smart Solutions, we equip modern residential homes, hotels, and corporate offices with high-performance automation hardware.\n\nFeatured inventory:\n${itemsList}\n${promoLine}\nFor project procurement, bulk contractor rates, and installation consultations, reach out via WhatsApp at 08131927116 or connect with our technical sales team.\n\n#BuildingAutomation #SmartOffices #NigerianContractors #PuidoSmart`;
+      result["LinkedIn"] = `🏢 Enterprise & Residential Smart Infrastructure Solutions\n\nAt ${ORG_NAME}, we equip modern residential homes, hotels, and corporate offices with high-performance automation hardware.\n\nFeatured inventory:\n${itemsList}\n${promoLine}\nFor project procurement, bulk contractor rates, and installation consultations, reach out via WhatsApp at ${ORG_WHATSAPP} or connect with our technical sales team.\n\n#BuildingAutomation #SmartOffices #NigerianContractors ${ORG_HASHTAG}`;
     } else if (platform === "TikTok") {
-      result["TikTok"] = `🔥 Wait till you see what this smart upgrade does! \n\nCheck these out before they sell out:\n${itemsList}\n${promoLine}\nTap the link in bio or WhatsApp 08131927116 to get yours delivered today! 🚀\n\n#SmartHomeHacks #TechTok #NigeriaTech #LagosShopping`;
+      result["TikTok"] = `🔥 Wait till you see what this smart upgrade does! \n\nCheck these out before they sell out:\n${itemsList}\n${promoLine}\nTap the link in bio or WhatsApp ${ORG_WHATSAPP} to get yours delivered today! 🚀\n\n#SmartHomeHacks #TechTok #NigeriaTech #LagosShopping`;
     } else {
-      result[platform] = `✨ Special Showcase from Puido Smart Solutions:\n\n${itemsList}\n${promoLine}\nContact 08131927116 via WhatsApp for orders and fast delivery!`;
+      result[platform] = `✨ Special Showcase from ${ORG_NAME}:\n\n${itemsList}\n${promoLine}\nContact ${ORG_WHATSAPP} via WhatsApp for orders and fast delivery!`;
     }
   }
 
@@ -172,7 +178,7 @@ app.post("/api/marketing/generate-posts", async (req, res) => {
       )
       .join("\n");
 
-    const prompt = `You are an expert Social Media Growth Marketer and Copywriter for an enterprise showroom and smart solutions distributor ("Puido Smart Solutions").
+    const prompt = `You are an expert Social Media Growth Marketer and Copywriter for an enterprise showroom and smart solutions distributor ("${ORG_NAME}").
 Generate high-converting, professional, and engaging marketing social media posts for the following selected inventory items.
 
 Selected Inventory Items:
@@ -185,7 +191,7 @@ ${safeCustomPrompt ? `Additional User Instructions / Promo: ${safeCustomPrompt}`
 For EACH requested platform (${targetPlatforms.join(", ")}), provide:
 1. A catchy hook / headline with relevant emojis.
 2. The main body copy highlighting the value proposition, specifications, and urgency/benefits.
-3. A clear Call to Action (CTA) pointing customers to order via WhatsApp (08131927116) or visit our showroom.
+3. A clear Call to Action (CTA) pointing customers to order via WhatsApp (${ORG_WHATSAPP}) or visit our showroom.
 4. Relevant hashtags (where applicable).
 
 Format your response as valid JSON object mapping each platform name (e.g. "WhatsApp", "Instagram", "Twitter", "LinkedIn", "TikTok") to its generated post content (string). Make the copy sound professional, human, persuasive, and tailored specifically to each platform's best practices.`;
@@ -262,7 +268,7 @@ async function startServer() {
   if (isDev) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: "spa",
     });
     app.use(vite.middlewares);

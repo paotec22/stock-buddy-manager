@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/AuthProvider";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -8,7 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, Download, Upload, Lock, Crown, Loader2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { AlertTriangle, Download, Upload, Lock, Crown, Loader2, ShieldCheck } from "lucide-react";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase";
 
 export const DatabaseManagementSection = () => {
@@ -16,6 +26,57 @@ export const DatabaseManagementSection = () => {
   const { isSuperAdmin } = useUserRole();
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
+  const [importMode, setImportMode] = useState<"merge" | "replace">("merge");
+  const [pendingReplaceData, setPendingReplaceData] = useState<unknown | null>(null);
+  const [replaceDialogOpen, setReplaceDialogOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const executeImport = async (importData: unknown, mode: "merge" | "replace") => {
+    if (!session?.access_token) return;
+    setIsImporting(true);
+    try {
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/database-operations`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          apikey: SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "import",
+          mode,
+          ...(mode === "replace" ? { confirmReplace: true } : {}),
+          data: importData,
+        }),
+      });
+
+      const payload = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(payload?.error || "Import failed");
+      }
+
+      const countsText = payload?.counts
+        ? Object.entries(payload.counts as Record<string, number>)
+            .map(([table, count]) => `${table}: ${count}`)
+            .join(", ")
+        : "";
+
+      toast.success(
+        mode === "merge"
+          ? `Backup merged safely${countsText ? ` (${countsText})` : ""}.`
+          : `Database replaced successfully${countsText ? ` (${countsText})` : ""}.`
+      );
+    } catch (error) {
+      console.error("Import error:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to import database");
+    } finally {
+      setIsImporting(false);
+      setPendingReplaceData(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
 
   const handleExport = async () => {
     if (!session?.access_token) {
@@ -64,7 +125,7 @@ export const DatabaseManagementSection = () => {
     if (!file) return;
 
     if (!isSuperAdmin || !session?.access_token) {
-      toast.error("Permission denied: Only the Super Admin (paotec22) can replace database data");
+      toast.error("Permission denied: Only a Super Admin can import database backups");
       event.target.value = "";
       return;
     }
@@ -75,35 +136,20 @@ export const DatabaseManagementSection = () => {
       return;
     }
 
-    setIsImporting(true);
     try {
       const fileContent = await file.text();
       const importData = JSON.parse(fileContent);
 
-      const response = await fetch(`${SUPABASE_URL}/functions/v1/database-operations`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-          apikey: SUPABASE_ANON_KEY,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "import",
-          data: importData,
-        }),
-      });
-
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(payload?.error || "Import failed");
+      if (importMode === "replace") {
+        setPendingReplaceData(importData);
+        setReplaceDialogOpen(true);
+        return;
       }
 
-      toast.success("Database restored and imported successfully!");
+      await executeImport(importData, "merge");
     } catch (error) {
-      console.error("Import error:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to import database");
-    } finally {
-      setIsImporting(false);
+      console.error("Import parse error:", error);
+      toast.error(error instanceof Error ? error.message : "Could not read backup JSON file");
       event.target.value = "";
     }
   };
@@ -118,7 +164,7 @@ export const DatabaseManagementSection = () => {
             <span>Export Database Backup</span>
           </CardTitle>
           <CardDescription>
-            Download a full JSON snapshot of your current inventory list, sales records, and business expenses.
+            Download a full JSON snapshot of inventory, sales, expenses, purchases, and reconciliation records.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -142,13 +188,13 @@ export const DatabaseManagementSection = () => {
         </CardContent>
       </Card>
 
-      {/* Import / Overwrite Section - Super Admin Only */}
+      {/* Import / Restore Section - Super Admin Only */}
       <Card className={!isSuperAdmin ? "opacity-90 border-muted" : ""}>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle className="text-base flex items-center gap-2">
               <Upload className="h-4 w-4 text-primary" />
-              <span>Import &amp; Replace Database</span>
+              <span>Import / Restore Backup</span>
             </CardTitle>
             {isSuperAdmin ? (
               <Badge className="bg-[#F5A623] text-[#0F172A] border border-[#F5A623] gap-1 text-[10px] font-semibold">
@@ -163,26 +209,68 @@ export const DatabaseManagementSection = () => {
             )}
           </div>
           <CardDescription>
-            Restore system records from a JSON file. This operation permanently replaces existing database records.
+            Safely merge records by ID (recommended default) or explicitly perform a full table replace.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-warning/50 bg-warning/15 text-foreground">
-            <AlertTriangle className="h-4 w-4 text-foreground" />
-            <AlertTitle className="text-xs font-bold uppercase tracking-wider text-foreground">
-              Destructive Database Operation
-            </AlertTitle>
-            <AlertDescription className="text-xs text-muted-foreground">
-              Importing data will replace all existing sales, inventory, and expense records.
-              {!isSuperAdmin && " Only the designated Super Admin (paotec22) can perform this action."}
-            </AlertDescription>
-          </Alert>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              disabled={!isSuperAdmin || isImporting}
+              onClick={() => setImportMode("merge")}
+              className={`rounded-lg border p-3 text-left transition-colors ${
+                importMode === "merge"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/40"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                <span>Safe Merge (Recommended)</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Upserts matching IDs and adds new rows without deleting existing data.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={!isSuperAdmin || isImporting}
+              onClick={() => setImportMode("replace")}
+              className={`rounded-lg border p-3 text-left transition-colors ${
+                importMode === "replace"
+                  ? "border-destructive bg-destructive/5"
+                  : "border-border hover:border-destructive/40"
+              }`}
+            >
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
+                <span>Full Replace (Destructive)</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground mt-1">
+                Replaces captured rows in tables present in the JSON file after confirmation.
+              </p>
+            </button>
+          </div>
+
+          {importMode === "replace" && (
+            <Alert className="border-warning/50 bg-warning/15 text-foreground">
+              <AlertTriangle className="h-4 w-4 text-foreground" />
+              <AlertTitle className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Destructive Replace Mode Selected
+              </AlertTitle>
+              <AlertDescription className="text-xs text-muted-foreground">
+                You will be asked to confirm before replacing existing records included in the uploaded backup file.
+              </AlertDescription>
+            </Alert>
+          )}
 
           <div>
             <Label htmlFor="import-file" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Choose Backup JSON File
             </Label>
             <Input
+              ref={fileInputRef}
               id="import-file"
               type="file"
               accept=".json"
@@ -193,18 +281,55 @@ export const DatabaseManagementSection = () => {
             {!isSuperAdmin && (
               <p className="text-xs text-muted-foreground mt-1.5 flex items-center gap-1">
                 <Lock className="h-3 w-3" />
-                <span>Locked: Only the Super Admin (paotec22) can replace or overwrite database tables.</span>
+                <span>Locked: Only a Super Admin can import or restore database backups.</span>
               </p>
             )}
             {isImporting && (
               <p className="text-xs text-primary mt-2 flex items-center gap-1.5">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                <span>Importing data into database... Please wait.</span>
+                <span>
+                  {importMode === "merge" ? "Merging backup safely..." : "Replacing database tables..."}
+                </span>
               </p>
             )}
           </div>
         </CardContent>
       </Card>
+
+      <AlertDialog
+        open={replaceDialogOpen}
+        onOpenChange={(open) => {
+          setReplaceDialogOpen(open);
+          if (!open && !isImporting) {
+            setPendingReplaceData(null);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm Full Database Replace</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will replace existing records for every table included in your backup file.
+              A snapshot is captured for rollback if validation fails, or you can cancel and switch to Safe Merge.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setReplaceDialogOpen(false);
+                if (pendingReplaceData) {
+                  void executeImport(pendingReplaceData, "replace");
+                }
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Replace Existing Records
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

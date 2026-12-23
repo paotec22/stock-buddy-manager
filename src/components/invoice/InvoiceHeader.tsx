@@ -8,6 +8,7 @@ import { CalendarIcon, Hash, FileCheck, RefreshCw, CheckCircle2 } from "lucide-r
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { INVOICE_LOGO_PATH, INVOICE_LOGO_DATA_URI } from "@/utils/companyLogo";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 interface InvoiceHeaderProps {
   onPrint: () => void;
@@ -52,7 +53,7 @@ export const InvoiceHeader = ({
           <div className="flex flex-col gap-1.5 items-start">
             <img
               src={INVOICE_LOGO_DATA_URI || INVOICE_LOGO_PATH}
-              alt="Puido Smart Solutions Ltd"
+              alt={DEFAULT_ORGANIZATION.legalName}
               className="h-12 w-auto max-w-[220px] object-contain"
             />
             <div className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
@@ -79,7 +80,7 @@ export const InvoiceHeader = ({
         {/* Top Banner & Actions Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-border/60">
           <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-            <Link to="/" className="shrink-0 group" title="Puido Smart Solutions Ltd - Dashboard">
+            <Link to="/" className="shrink-0 group" title={`${DEFAULT_ORGANIZATION.legalName} - Dashboard`}>
               <div className="h-11 w-auto px-3 py-1 rounded-lg border border-border/70 bg-white flex items-center justify-center transition-all group-hover:border-primary/50 shadow-xs">
                 <img
                   src={INVOICE_LOGO_PATH}
@@ -89,7 +90,7 @@ export const InvoiceHeader = ({
                       img.src = INVOICE_LOGO_DATA_URI;
                     }
                   }}
-                  alt="Puido Smart Solutions Ltd"
+                  alt={DEFAULT_ORGANIZATION.legalName}
                   className="h-7 sm:h-8 w-auto object-contain"
                 />
               </div>

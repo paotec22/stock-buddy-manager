@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -42,9 +43,11 @@ import {
   FileSpreadsheet,
   Boxes,
   Truck,
+  Database,
+  Loader2,
+  Trash2,
 } from "lucide-react";
 import { formatCurrency } from "@/utils/formatters";
-import { getSecureItem, setSecureItem } from "@/utils/secureStorage";
 import { MobileFAB } from "@/components/MobileFAB";
 import {
   PageHeader,
@@ -56,72 +59,25 @@ import {
   useColumnVisibility,
   type DataTableColumnDef,
 } from "@/components/shared";
+import {
+  DEFAULT_ORGANIZATION,
+  getOrganizationBranchNames,
+} from "@/config/organization";
+import {
+  FINANCE_MIGRATION_FILE,
+  fetchCompanyAccounts,
+  fetchStockPurchases,
+  getFriendlyFinanceError,
+  insertStockPurchase,
+  deleteStockPurchase,
+  type StockPurchaseRecord,
+} from "@/services/financeTables";
+import { broadcastSync } from "@/lib/realtimeSync";
+import { useUserRole } from "@/hooks/useUserRole";
 
-export interface StockPurchaseRecord {
-  id: string;
-  vendor_name: string;
-  item_name: string;
-  inventory_id?: number | null;
-  unit_cost_price: number;
-  quantity: number;
-  total_cost: number;
-  retail_price: number;
-  payment_account: string;
-  invoice_ref: string;
-  location: string;
-  purchase_date: string;
-  created_at: string;
-}
+export type { StockPurchaseRecord };
 
-const STORAGE_KEY_PURCHASES = "si_manager_stock_purchases";
-
-const DEFAULT_PURCHASES: StockPurchaseRecord[] = [
-  {
-    id: "pur_1",
-    vendor_name: "Lagos Solar Wholesalers Ltd",
-    item_name: "5KVA Lithium Battery Inverter",
-    inventory_id: 1,
-    unit_cost_price: 320000,
-    quantity: 10,
-    total_cost: 3200000,
-    retail_price: 450000,
-    payment_account: "FirstBank Main Business",
-    invoice_ref: "LSW-2026-091",
-    location: "Ikeja",
-    purchase_date: format(new Date(), "yyyy-MM-dd"),
-    created_at: new Date().toISOString(),
-  },
-  {
-    id: "pur_2",
-    vendor_name: "Apex Electronics Imports",
-    item_name: "Smart 55-inch OLED TV",
-    inventory_id: 2,
-    unit_cost_price: 210000,
-    quantity: 5,
-    total_cost: 1050000,
-    retail_price: 290000,
-    payment_account: "GTBank Sales & POS",
-    invoice_ref: "APX-8812",
-    location: "Cement",
-    purchase_date: format(new Date(Date.now() - 86400000 * 3), "yyyy-MM-dd"),
-    created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
-  },
-  {
-    id: "pur_3",
-    vendor_name: "Lagos Solar Wholesalers Ltd",
-    item_name: "300W Monocrystalline Solar Panels",
-    inventory_id: 3,
-    unit_cost_price: 45000,
-    quantity: 30,
-    total_cost: 1350000,
-    retail_price: 65000,
-    payment_account: "FirstBank Main Business",
-    invoice_ref: "LSW-2026-044",
-    location: "Ikeja",
-    purchase_date: format(new Date(Date.now() - 86400000 * 7), "yyyy-MM-dd"),
-    created_at: new Date(Date.now() - 86400000 * 7).toISOString(),
-  },
-];
+const BRANCH_NAMES = getOrganizationBranchNames();
 
 const PURCHASE_COLUMNS: DataTableColumnDef[] = [
   { id: "date", label: "Date", locked: true },
@@ -138,6 +94,7 @@ const PURCHASE_COLUMNS: DataTableColumnDef[] = [
 
 export default function Purchases() {
   const queryClient = useQueryClient();
+  const { isAdmin } = useUserRole();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
@@ -151,15 +108,16 @@ export default function Purchases() {
 
   // New Purchase Modal state
   const [isPurchaseModalOpen, setIsPurchaseModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [vendorName, setVendorName] = useState("");
   const [itemName, setItemName] = useState("");
   const [selectedInventoryId, setSelectedInventoryId] = useState<string>("");
   const [unitCost, setUnitCost] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [retailPrice, setRetailPrice] = useState("");
-  const [paymentAccount, setPaymentAccount] = useState("FirstBank Main Business");
+  const [paymentAccount, setPaymentAccount] = useState("");
   const [invoiceRef, setInvoiceRef] = useState("");
-  const [location, setLocation] = useState("Ikeja");
+  const [location, setLocation] = useState(DEFAULT_ORGANIZATION.defaultBranch);
   const [purchaseDate, setPurchaseDate] = useState(format(new Date(), "yyyy-MM-dd"));
 
   // 1. Fetch Inventory for item picker
@@ -179,19 +137,32 @@ export default function Purchases() {
     },
   });
 
-  // 2. Fetch Purchases
-  const { data: purchases = DEFAULT_PURCHASES } = useQuery<StockPurchaseRecord[]>({
-    queryKey: ["stockPurchases"],
-    queryFn: async () => {
-      return getSecureItem<StockPurchaseRecord[]>(STORAGE_KEY_PURCHASES, DEFAULT_PURCHASES);
-    },
+  // 2. Fetch live Company Accounts for payment dropdown
+  const { data: accountsResult } = useQuery({
+    queryKey: ["companyAccounts"],
+    queryFn: fetchCompanyAccounts,
   });
+  const companyAccounts = accountsResult?.rows ?? [];
+
+  // 3. Fetch live Stock Purchases from Supabase
+  const {
+    data: purchasesResult,
+    isLoading: isLoadingPurchases,
+    isError: isPurchasesError,
+    error: purchasesError,
+  } = useQuery({
+    queryKey: ["stockPurchases"],
+    queryFn: fetchStockPurchases,
+  });
+
+  const purchases = useMemo(() => purchasesResult?.rows ?? [], [purchasesResult?.rows]);
+  const migrationRequired = Boolean(purchasesResult?.migrationRequired);
 
   // Unique vendors list
   const vendorsList = useMemo(() => {
     const set = new Set<string>();
     purchases.forEach((p) => set.add(p.vendor_name));
-    return Array.from(set);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [purchases]);
 
   // Aggregate Metrics
@@ -235,11 +206,12 @@ export default function Purchases() {
   // Filtered Purchases
   const filteredPurchases = useMemo(() => {
     return purchases.filter((p) => {
+      const q = searchQuery.toLowerCase();
       const matchesSearch =
         !searchQuery ||
-        p.vendor_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.item_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        p.invoice_ref.toLowerCase().includes(searchQuery.toLowerCase());
+        p.vendor_name.toLowerCase().includes(q) ||
+        p.item_name.toLowerCase().includes(q) ||
+        p.invoice_ref.toLowerCase().includes(q);
       const matchesLocation = selectedLocation === "all" || p.location === selectedLocation;
       const matchesVendor = selectedVendorFilter === "all" || p.vendor_name === selectedVendorFilter;
       return matchesSearch && matchesLocation && matchesVendor;
@@ -252,63 +224,76 @@ export default function Purchases() {
     if (item) {
       setItemName(item["Item Description"]);
       if (item.Price) setRetailPrice(item.Price.toString());
+      if (item.location) setLocation(item.location);
     }
   };
 
   const handleAddPurchase = async () => {
-    if (!vendorName || !itemName || !unitCost || !quantity) {
-      toast.error("Please fill in supplier name, item description, cost price and quantity.");
+    const trimmedVendor = vendorName.trim();
+    const trimmedItem = itemName.trim();
+    const unitCostNum = parseFloat(unitCost);
+    const qtyNum = parseInt(quantity, 10);
+
+    if (!trimmedVendor || !trimmedItem || !Number.isFinite(unitCostNum) || unitCostNum < 0 || !Number.isFinite(qtyNum) || qtyNum <= 0) {
+      toast.error("Please enter a valid vendor, item description, unit cost, and positive quantity.");
       return;
     }
 
-    const unitCostNum = parseFloat(unitCost);
-    const qtyNum = parseInt(quantity, 10);
     const totalCostNum = unitCostNum * qtyNum;
-    const retailPriceNum = parseFloat(retailPrice) || 0;
+    const retailPriceNum = Math.max(0, parseFloat(retailPrice) || 0);
 
-    const newPurchase: StockPurchaseRecord = {
-      id: `pur_${Date.now()}`,
-      vendor_name: vendorName,
-      item_name: itemName,
-      inventory_id: selectedInventoryId ? parseInt(selectedInventoryId, 10) : null,
-      unit_cost_price: unitCostNum,
-      quantity: qtyNum,
-      total_cost: totalCostNum,
-      retail_price: retailPriceNum,
-      payment_account: paymentAccount,
-      invoice_ref: invoiceRef || `INV-SUP-${Date.now().toString().slice(-5)}`,
-      location: location,
-      purchase_date: purchaseDate,
-      created_at: new Date().toISOString(),
-    };
+    setIsSaving(true);
+    try {
+      await insertStockPurchase({
+        vendor_name: trimmedVendor,
+        item_name: trimmedItem,
+        inventory_id: selectedInventoryId ? parseInt(selectedInventoryId, 10) : null,
+        unit_cost_price: unitCostNum,
+        quantity: qtyNum,
+        total_cost: totalCostNum,
+        retail_price: retailPriceNum,
+        payment_account: paymentAccount.trim() || "Bank Transfer",
+        invoice_ref: invoiceRef.trim() || `INV-SUP-${Date.now().toString().slice(-5)}`,
+        location,
+        purchase_date: purchaseDate,
+      });
 
-    const updated = [newPurchase, ...purchases];
-    setSecureItem(STORAGE_KEY_PURCHASES, updated);
-    queryClient.setQueryData(["stockPurchases"], updated);
+      await queryClient.invalidateQueries({ queryKey: ["stockPurchases"] });
+      broadcastSync(["purchases"], { queryClient });
 
-    if (selectedInventoryId) {
-      try {
-        await supabase
-          .from("inventory list")
-          .update({})
-          .eq("id", parseInt(selectedInventoryId, 10));
-      } catch (err) {
-        console.error("Error updating stock item:", err);
-      }
+      toast.success("Stock purchase saved to database.");
+      setIsPurchaseModalOpen(false);
+      setVendorName("");
+      setItemName("");
+      setSelectedInventoryId("");
+      setUnitCost("");
+      setQuantity("1");
+      setRetailPrice("");
+      setInvoiceRef("");
+      setPaymentAccount("");
+    } catch (err) {
+      toast.error(getFriendlyFinanceError(err, "Could not save stock purchase."));
+    } finally {
+      setIsSaving(false);
     }
+  };
 
-    toast.success("Stock purchase recorded successfully!");
-    setIsPurchaseModalOpen(false);
-    setVendorName("");
-    setItemName("");
-    setSelectedInventoryId("");
-    setUnitCost("");
-    setQuantity("1");
-    setRetailPrice("");
-    setInvoiceRef("");
+  const handleDeletePurchase = async (purchaseId: string) => {
+    try {
+      await deleteStockPurchase(purchaseId);
+      await queryClient.invalidateQueries({ queryKey: ["stockPurchases"] });
+      broadcastSync(["purchases"], { queryClient });
+      toast.success("Purchase record deleted.");
+    } catch (err) {
+      toast.error(getFriendlyFinanceError(err, "Could not delete purchase record."));
+    }
   };
 
   const handleExportCSV = () => {
+    if (filteredPurchases.length === 0) {
+      toast.info("No purchase rows to export.");
+      return;
+    }
     const headers = [
       "Date",
       "Vendor / Supplier",
@@ -366,6 +351,31 @@ export default function Purchases() {
           ]}
         />
 
+        {migrationRequired && (
+          <Alert className="border-warning/60 bg-warning/10 text-foreground">
+            <Database className="h-4 w-4 text-foreground" />
+            <AlertTitle className="text-xs font-bold uppercase tracking-wider">
+              Database Migration Required
+            </AlertTitle>
+            <AlertDescription className="text-xs text-muted-foreground mt-1">
+              The <code>purchases</code> table is not created yet. Run{" "}
+              <code>{FINANCE_MIGRATION_FILE}</code> in your Supabase Dashboard SQL Editor to
+              enable live purchase tracking across all devices.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {isPurchasesError && (
+          <Alert variant="destructive">
+            <AlertTitle className="text-xs font-bold uppercase tracking-wider">
+              Unable to load purchases
+            </AlertTitle>
+            <AlertDescription className="text-xs">
+              {getFriendlyFinanceError(purchasesError, "Please check your connection and try again.")}
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* KPI Cards */}
         <StatCardGrid columns={4}>
           <StatCard
@@ -421,8 +431,11 @@ export default function Purchases() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Locations</SelectItem>
-                      <SelectItem value="Ikeja">Ikeja</SelectItem>
-                      <SelectItem value="Cement">Cement</SelectItem>
+                      {BRANCH_NAMES.map((branch) => (
+                        <SelectItem key={branch} value={branch}>
+                          {branch}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -468,8 +481,11 @@ export default function Purchases() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Locations</SelectItem>
-                        <SelectItem value="Ikeja">Ikeja</SelectItem>
-                        <SelectItem value="Cement">Cement</SelectItem>
+                        {BRANCH_NAMES.map((branch) => (
+                          <SelectItem key={branch} value={branch}>
+                            {branch}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -477,11 +493,20 @@ export default function Purchases() {
               }
             />
 
-            {filteredPurchases.length === 0 ? (
+            {isLoadingPurchases ? (
+              <div className="flex items-center justify-center py-12 text-muted-foreground gap-2 text-sm">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Loading purchase records...</span>
+              </div>
+            ) : filteredPurchases.length === 0 ? (
               <EmptyState
                 icon={<ShoppingBag className="h-5 w-5" />}
-                title="No purchases found"
-                description="Try clearing your search or filters, or record a new vendor bill."
+                title={purchases.length === 0 ? "No purchases recorded yet" : "No matching purchases"}
+                description={
+                  purchases.length === 0
+                    ? "Record your first supplier invoice to start tracking procurement spend and margins."
+                    : "Try clearing your search or filters, or record a new vendor bill."
+                }
                 actionLabel="Record Purchase"
                 onAction={() => setIsPurchaseModalOpen(true)}
               />
@@ -532,6 +557,11 @@ export default function Purchases() {
                       {visibleColumns.ref_account && (
                         <TableHead className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                           Ref &amp; Account
+                        </TableHead>
+                      )}
+                      {isAdmin && (
+                        <TableHead className="w-10 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          <span className="sr-only">Actions</span>
                         </TableHead>
                       )}
                     </TableRow>
@@ -596,6 +626,20 @@ export default function Purchases() {
                               <div className="text-[11px]">{purchase.payment_account}</div>
                             </TableCell>
                           )}
+                          {isAdmin && (
+                            <TableCell className="py-3 text-right">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                aria-label="Delete purchase"
+                                onClick={() => handleDeletePurchase(purchase.id)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </Button>
+                            </TableCell>
+                          )}
                         </TableRow>
                       );
                     })}
@@ -616,34 +660,44 @@ export default function Purchases() {
                   Procurement volume and total spend ranked by supplier.
                 </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {vendorSpendLeaderboard.map((v, i) => (
-                  <div
-                    key={v.name}
-                    className="p-3.5 border border-border rounded-xl bg-card space-y-1.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Rank #{i + 1}
-                        </span>
-                        <h3 className="font-semibold text-foreground text-sm mt-0.5">{v.name}</h3>
+              {vendorSpendLeaderboard.length === 0 ? (
+                <EmptyState
+                  icon={<Truck className="h-5 w-5" />}
+                  title="No supplier stats yet"
+                  description="Record stock purchases to see vendor spend rankings here."
+                  actionLabel="Record Purchase"
+                  onAction={() => setIsPurchaseModalOpen(true)}
+                />
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {vendorSpendLeaderboard.map((v, i) => (
+                    <div
+                      key={v.name}
+                      className="p-3.5 border border-border rounded-xl bg-card space-y-1.5"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            Rank #{i + 1}
+                          </span>
+                          <h3 className="font-semibold text-foreground text-sm mt-0.5">{v.name}</h3>
+                        </div>
+                        <Badge variant="outline" className="text-xs font-mono">
+                          {v.count} {v.count === 1 ? "order" : "orders"}
+                        </Badge>
                       </div>
-                      <Badge variant="outline" className="text-xs font-mono">
-                        {v.count} {v.count === 1 ? "order" : "orders"}
-                      </Badge>
+                      <div className="pt-2 border-t border-border/60 flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">
+                          {v.itemsCount.toLocaleString()} units
+                        </span>
+                        <span className="font-bold font-mono text-sm text-brand-deep dark:text-primary tabular-nums">
+                          {formatCurrency(v.totalSpend)}
+                        </span>
+                      </div>
                     </div>
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">
-                        {v.itemsCount.toLocaleString()} units
-                      </span>
-                      <span className="font-bold font-mono text-sm text-brand-deep dark:text-primary tabular-nums">
-                        {formatCurrency(v.totalSpend)}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </Card>
           </TabsContent>
         </Tabs>
@@ -704,10 +758,11 @@ export default function Purchases() {
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <Label className="text-xs font-medium text-muted-foreground">
-                    Unit Cost (₦)
+                    Unit Cost ({DEFAULT_ORGANIZATION.defaultCurrency.symbol})
                   </Label>
                   <Input
                     type="number"
+                    min="0"
                     placeholder="320000"
                     value={unitCost}
                     onChange={(e) => setUnitCost(e.target.value)}
@@ -718,6 +773,7 @@ export default function Purchases() {
                   <Label className="text-xs font-medium text-muted-foreground">Qty</Label>
                   <Input
                     type="number"
+                    min="1"
                     placeholder="10"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
@@ -726,10 +782,11 @@ export default function Purchases() {
                 </div>
                 <div>
                   <Label className="text-xs font-medium text-muted-foreground">
-                    Retail Price (₦)
+                    Retail Price ({DEFAULT_ORGANIZATION.defaultCurrency.symbol})
                   </Label>
                   <Input
                     type="number"
+                    min="0"
                     placeholder="450000"
                     value={retailPrice}
                     onChange={(e) => setRetailPrice(e.target.value)}
@@ -750,18 +807,29 @@ export default function Purchases() {
                   <Label className="text-xs font-medium text-muted-foreground">
                     Payment Account
                   </Label>
-                  <Select value={paymentAccount} onValueChange={setPaymentAccount}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="FirstBank Main Business">
-                        FirstBank Main Business
-                      </SelectItem>
-                      <SelectItem value="GTBank Sales & POS">GTBank Sales &amp; POS</SelectItem>
-                      <SelectItem value="Showroom Cash Till">Showroom Cash Till</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  {companyAccounts.length > 0 ? (
+                    <Select value={paymentAccount} onValueChange={setPaymentAccount}>
+                      <SelectTrigger className="mt-1">
+                        <SelectValue placeholder="Choose account" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {companyAccounts.map((acc) => (
+                          <SelectItem key={acc.id} value={acc.name}>
+                            {acc.name}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="Cash">Cash</SelectItem>
+                        <SelectItem value="Bank Transfer">Bank Transfer</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Input
+                      placeholder="e.g. Bank Transfer, Cash"
+                      value={paymentAccount}
+                      onChange={(e) => setPaymentAccount(e.target.value)}
+                      className="mt-1"
+                    />
+                  )}
                 </div>
                 <div>
                   <Label className="text-xs font-medium text-muted-foreground">Location</Label>
@@ -770,8 +838,11 @@ export default function Purchases() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Ikeja">Ikeja</SelectItem>
-                      <SelectItem value="Cement">Cement</SelectItem>
+                      {BRANCH_NAMES.map((branch) => (
+                        <SelectItem key={branch} value={branch}>
+                          {branch}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -804,10 +875,13 @@ export default function Purchases() {
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsPurchaseModalOpen(false)}>
+              <Button variant="outline" onClick={() => setIsPurchaseModalOpen(false)} disabled={isSaving}>
                 Cancel
               </Button>
-              <Button onClick={handleAddPurchase}>Save Stock Purchase</Button>
+              <Button onClick={handleAddPurchase} disabled={isSaving || migrationRequired}>
+                {isSaving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+                Save Stock Purchase
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

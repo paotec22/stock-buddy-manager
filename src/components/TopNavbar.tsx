@@ -47,6 +47,7 @@ import { getRoleLabel } from "@/utils/roles";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useUserRole } from "@/hooks/useUserRole";
 import { NotificationCenter } from "./notifications/NotificationCenter";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 const BarcodeScannerModal = lazy(() =>
   import("./inventory/BarcodeScannerModal").then((m) => ({
@@ -493,6 +494,7 @@ export function TopNavbar() {
                   </span>
                 </div>
               </DropdownMenuItem>
+              <PWAInstallButton variant="menu-item" />
               <DropdownMenuSeparator />
               <GroupDropdownItem
                 to="/settings"
@@ -819,6 +821,7 @@ export function TopNavbar() {
                       <Zap className="h-4 w-4 shrink-0" />
                       <span>Speed &amp; System Pulse</span>
                     </button>
+                    <PWAInstallButton variant="mobile-row" onAction={closeMobile} />
                     <MobileNavItem
                       to="/settings"
                       icon={User}

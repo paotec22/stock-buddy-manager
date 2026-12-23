@@ -26,6 +26,17 @@ import { toast } from "sonner";
 import { MobileFAB } from "@/components/MobileFAB";
 import { Share2 as ShareIcon } from "lucide-react";
 import { PageHeader, EmptyState } from "@/components/shared";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 // Modular catalogue components
 import {
@@ -58,11 +69,12 @@ import { shareCatalogueItemWithToast } from "@/utils/shareCatalogueItem";
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 const PAGE_SIZE = 24;
-const VIEW_KEY = "puido_catalogue_view_mode";
-const GROUP_BY_CAT_KEY = "puido_catalogue_group_by_cat";
+const VIEW_KEY = `${DEFAULT_ORGANIZATION.storagePrefix}_catalogue_view_mode`;
+const GROUP_BY_CAT_KEY = `${DEFAULT_ORGANIZATION.storagePrefix}_catalogue_group_by_cat`;
 
 export default function Catalogue() {
-  const location = "Ikeja";
+  const location = DEFAULT_ORGANIZATION.defaultBranch;
+  const [optimizeDialogOpen, setOptimizeDialogOpen] = useState(false);
 
   // Filter & sort state
   const [search, setSearch] = useState("");
@@ -509,7 +521,7 @@ export default function Catalogue() {
 
     const originalTitle = document.title;
     try {
-      document.title = `Puido_Catalogue_${location}_${new Date().toISOString().slice(0, 10)}`;
+      document.title = `${DEFAULT_ORGANIZATION.filePrefix}_Catalogue_${location}_${new Date().toISOString().slice(0, 10)}`;
     } catch {}
     window.print();
     setTimeout(() => {
@@ -520,21 +532,23 @@ export default function Catalogue() {
   }, [filtered, location]);
 
   // ── Batch Image Optimizer ─────────────────────────────────────────────────
-  const handleOptimizeImages = useCallback(async () => {
-    const targets = items.filter((i) => i.image_url) as (InventoryItem & {
-      image_url: string;
-    })[];
-    if (targets.length === 0) {
+  const optimizableTargets = useMemo(
+    () => items.filter((i) => i.image_url) as (InventoryItem & { image_url: string })[],
+    [items]
+  );
+
+  const handleOptimizeImages = useCallback(() => {
+    if (optimizableTargets.length === 0) {
       toast.info("No images to optimize");
       return;
     }
-    if (
-      !window.confirm(
-        `Optimize ${targets.length} existing image(s) to modern WebP format? This improves catalogue speed.`
-      )
-    ) {
-      return;
-    }
+    setOptimizeDialogOpen(true);
+  }, [optimizableTargets.length]);
+
+  const executeOptimizeImages = useCallback(async () => {
+    const targets = optimizableTargets;
+    if (targets.length === 0) return;
+    setOptimizeDialogOpen(false);
 
     setOptimizing(true);
     setOptimizeProgress({ done: 0, total: targets.length });
@@ -574,7 +588,7 @@ export default function Catalogue() {
     const kb = Math.round(saved / 1024);
     toast.success(`Optimized ${optimized} image(s). Saved ~${kb} KB.`);
     refetch();
-  }, [items, refetch]);
+  }, [optimizableTargets, refetch]);
 
   return (
     <RoleProtectedRoute allowedRoles={["admin", "uploader", "inventory_manager", "user"]}>
@@ -919,6 +933,25 @@ export default function Catalogue() {
         items={items}
         initialSelectedIds={Array.from(selectedItemIds)}
       />
+
+      {/* ── OPTIMIZE IMAGES CONFIRMATION DIALOG ──────────────────────────── */}
+      <AlertDialog open={optimizeDialogOpen} onOpenChange={setOptimizeDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Optimize Catalogue Images</AlertDialogTitle>
+            <AlertDialogDescription>
+              Convert {optimizableTargets.length} existing image
+              {optimizableTargets.length === 1 ? "" : "s"} to modern WebP format to improve catalogue load speed?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void executeOptimizeImages()}>
+              Optimize Images
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* ── MOBILE QUICK ACTION FAB ──────────────────────────────────────── */}
       <MobileFAB

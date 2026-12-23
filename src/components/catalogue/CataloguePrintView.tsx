@@ -4,6 +4,7 @@ import { formatCurrency } from "@/utils/formatters";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { ImageOff } from "lucide-react";
 import { groupItemsByCategory } from "@/utils/catalogueCategories";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 interface CataloguePrintViewProps {
   items: InventoryItem[];
@@ -39,7 +40,7 @@ export function CataloguePrintView({
               Official Product Catalogue
             </h1>
             <p className="text-xs text-slate-600 font-medium mt-1">
-              Puido Smart Solutions Ltd. • Smart Technology &amp; Automation Systems
+              {DEFAULT_ORGANIZATION.legalName} • {DEFAULT_ORGANIZATION.tagline}
             </p>
           </div>
         </div>
@@ -141,8 +142,8 @@ export function CataloguePrintView({
 
       {/* ── Print Document Footer ── */}
       <div className="pt-6 mt-6 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-600 font-medium">
-        <span>Puido Smart Solutions Ltd. • Lagos, Nigeria</span>
-        <span>Catalogue powered by SI Manager</span>
+        <span>{DEFAULT_ORGANIZATION.legalName} • {DEFAULT_ORGANIZATION.city}, {DEFAULT_ORGANIZATION.country}</span>
+        <span>Catalogue powered by {DEFAULT_ORGANIZATION.appName}</span>
       </div>
     </div>
   );

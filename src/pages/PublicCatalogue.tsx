@@ -54,13 +54,14 @@ import {
 } from "@/utils/catalogueCategories";
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase";
 import { getInventoryImageUrls, preloadImageUrls } from "@/lib/inventoryImages";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 const PAGE_SIZE = 24;
 const VIEW_KEY = "pub_catalogue_view_mode";
 
-// Business contact constants
-const BUSINESS_PHONE = "08131927116";
-const WHATSAPP_NUMBER = "2348131927116";
+// Business contact constants (sourced from centralized organization config)
+const BUSINESS_PHONE = DEFAULT_ORGANIZATION.primaryPhone;
+const WHATSAPP_NUMBER = DEFAULT_ORGANIZATION.whatsappNumber;
 
 // Supported Currencies with live conversion multipliers from NGN
 type CurrencyCode = "NGN" | "USD" | "EUR" | "GBP";
@@ -506,7 +507,7 @@ export default function PublicCatalogue() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-sm sm:text-base md:text-lg font-bold tracking-tight text-foreground truncate">
-                  Puido Store Showroom
+                  {DEFAULT_ORGANIZATION.name} Showroom
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-success">
                   <ShieldCheck className="h-3.5 w-3.5" /> Verified Inventory
@@ -611,7 +612,7 @@ export default function PublicCatalogue() {
                   Curated Client Proposal
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>Puido Smart Solutions</span>
+                <span>{DEFAULT_ORGANIZATION.name}</span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                 {proposalTitle}
@@ -919,7 +920,7 @@ export default function PublicCatalogue() {
                     Product Order &amp; Quotation Enquiry
                   </SheetTitle>
                   <SheetDescription className="text-xs text-muted-foreground">
-                    Review your items and send directly to Puido sales team via WhatsApp
+                    Review your items and send directly to {DEFAULT_ORGANIZATION.name} sales team via WhatsApp
                   </SheetDescription>
                 </div>
               </div>

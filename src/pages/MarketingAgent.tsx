@@ -19,6 +19,7 @@ import {
 import { formatCurrency } from "@/utils/formatters";
 import { getProductCategory, PRODUCT_CATEGORIES, CategoryId } from "@/utils/catalogueCategories";
 import { PageHeader, EmptyState } from "@/components/shared";
+import { formatWhatsAppUrl } from "@/config/organization";
 import {
   Sparkles,
   Share2,
@@ -204,7 +205,7 @@ export default function MarketingAgent() {
   };
 
   const handleWhatsAppShare = (text: string) => {
-    const url = `https://wa.me/2348131927116?text=${encodeURIComponent(text)}`;
+    const url = formatWhatsAppUrl(text);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 

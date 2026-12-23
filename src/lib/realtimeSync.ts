@@ -11,7 +11,9 @@ export type SyncScope =
   | "invoices"
   | "accessories"
   | "profiles"
-  | "activity";
+  | "activity"
+  | "purchases"
+  | "reconciliation";
 
 export const ALL_LIVE_SCOPES: readonly SyncScope[] = [
   "sales",
@@ -22,6 +24,8 @@ export const ALL_LIVE_SCOPES: readonly SyncScope[] = [
   "requests",
   "invoices",
   "accessories",
+  "purchases",
+  "reconciliation",
   "activity",
 ];
 
@@ -38,6 +42,9 @@ export const REALTIME_TABLES = [
   "profiles",
   "profile_assignments",
   "activity_logs",
+  "purchases",
+  "company_accounts",
+  "bank_transactions",
 ] as const;
 
 export const TABLE_TO_SCOPES: Record<string, SyncScope[]> = {
@@ -53,6 +60,9 @@ export const TABLE_TO_SCOPES: Record<string, SyncScope[]> = {
   profiles: ["profiles"],
   profile_assignments: ["profiles"],
   activity_logs: ["activity"],
+  purchases: ["purchases", "inventory", "activity"],
+  company_accounts: ["reconciliation"],
+  bank_transactions: ["reconciliation", "sales"],
 };
 
 export const SCOPE_QUERY_KEYS: Record<SyncScope, readonly (readonly unknown[])[]> = {
@@ -131,6 +141,16 @@ export const SCOPE_QUERY_KEYS: Record<SyncScope, readonly (readonly unknown[])[]
   ],
   activity: [
     ["activity-logs"],
+  ],
+  purchases: [
+    ["stockPurchases"],
+    ["inventoryForPurchases"],
+    ["dashboard-metrics"],
+  ],
+  reconciliation: [
+    ["companyAccounts"],
+    ["bankTransactions"],
+    ["salesForReconciliation"],
   ],
 };
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { broadcastSync } from "@/lib/realtimeSync";
+import { DEFAULT_ORGANIZATION, formatWhatsAppUrl } from "@/config/organization";
 import {
   Plus,
   Pencil,
@@ -578,7 +579,7 @@ export default function Customers() {
     });
 
     downloadCsvFile(
-      `Puido_Customers_${new Date().toISOString().slice(0, 10)}.csv`,
+      `${DEFAULT_ORGANIZATION.filePrefix}_Customers_${new Date().toISOString().slice(0, 10)}.csv`,
       rows,
       headers
     );
@@ -587,11 +588,10 @@ export default function Customers() {
 
   const formatWhatsAppLink = (phone: string | null, name: string) => {
     if (!phone) return null;
-    const cleanPhone = phone.replace(/[^0-9]/g, "");
-    const intlPhone = cleanPhone.startsWith("0") ? `234${cleanPhone.slice(1)}` : cleanPhone;
-    return `https://wa.me/${intlPhone}?text=${encodeURIComponent(
-      `Hello ${name}, reaching out from Puido Smart Solutions regarding your inquiry/orders.`
-    )}`;
+    return formatWhatsAppUrl(
+      `Hello ${name}, reaching out from ${DEFAULT_ORGANIZATION.name} regarding your inquiry/orders.`,
+      phone
+    );
   };
 
   return (

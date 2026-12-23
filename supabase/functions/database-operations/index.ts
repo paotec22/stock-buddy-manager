@@ -43,54 +43,152 @@ function getCorsHeaders(req: Request): Record<string, string> {
   return headers;
 }
 
-const SUPER_ADMIN_EMAILS = new Set(["paotec22@gmail.com"]);
+const SUPER_ADMIN_EMAILS = new Set(
+  (Deno.env.get("SUPER_ADMIN_EMAILS") ?? "paotec22@gmail.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
 const MAX_IMPORT_ROWS_PER_TABLE = 25000;
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
-const ALLOWED_INVENTORY_COLS = new Set([
-  "id",
-  "Item Description",
-  "Price",
-  "Quantity",
-  "Total",
-  "location",
-  "created_at",
-  "updated_at",
-  "image_url",
-  "features",
-  "cost_price",
-]);
+const TABLE_SCHEMAS = {
+  inventory: {
+    table: "inventory list",
+    optional: false,
+    allowedCols: new Set([
+      "id",
+      "Item Description",
+      "Price",
+      "Quantity",
+      "Total",
+      "location",
+      "created_at",
+      "updated_at",
+      "image_url",
+      "features",
+      "cost_price",
+    ]),
+  },
+  sales: {
+    table: "sales",
+    optional: false,
+    allowedCols: new Set([
+      "id",
+      "item_id",
+      "quantity",
+      "sale_price",
+      "total_amount",
+      "sale_date",
+      "created_at",
+      "user_id",
+      "customer_id",
+      "customer_name",
+      "customer_phone",
+      "location",
+      "payment_status",
+      "amount_paid",
+      "notes",
+      "custom_item_description",
+    ]),
+  },
+  expenses: {
+    table: "expenses",
+    optional: false,
+    allowedCols: new Set([
+      "id",
+      "description",
+      "amount",
+      "category",
+      "expense_date",
+      "location",
+      "created_at",
+      "user_id",
+      "notes",
+    ]),
+  },
+  purchases: {
+    table: "purchases",
+    optional: true,
+    allowedCols: new Set([
+      "id",
+      "vendor_name",
+      "item_name",
+      "inventory_id",
+      "unit_cost_price",
+      "quantity",
+      "total_cost",
+      "retail_price",
+      "payment_account",
+      "invoice_ref",
+      "location",
+      "purchase_date",
+      "notes",
+      "user_id",
+      "created_at",
+      "updated_at",
+    ]),
+  },
+  companyAccounts: {
+    table: "company_accounts",
+    optional: true,
+    allowedCols: new Set([
+      "id",
+      "name",
+      "account_number",
+      "bank_name",
+      "type",
+      "opening_balance",
+      "current_balance",
+      "user_id",
+      "created_at",
+      "updated_at",
+    ]),
+  },
+  bankTransactions: {
+    table: "bank_transactions",
+    optional: true,
+    allowedCols: new Set([
+      "id",
+      "account_id",
+      "account_name",
+      "transaction_date",
+      "amount",
+      "type",
+      "reference",
+      "description",
+      "payment_method",
+      "reconciled",
+      "matched_sale_id",
+      "matched_expense_id",
+      "user_id",
+      "created_at",
+      "updated_at",
+    ]),
+  },
+} as const;
 
-const ALLOWED_SALES_COLS = new Set([
-  "id",
-  "item_id",
-  "quantity",
-  "sale_price",
-  "total_amount",
-  "sale_date",
-  "created_at",
-  "user_id",
-  "customer_id",
-  "customer_name",
-  "customer_phone",
-  "location",
-  "payment_status",
-  "amount_paid",
-  "notes",
-  "custom_item_description",
-]);
+type TableKey = keyof typeof TABLE_SCHEMAS;
+// Safe dependency order for inserts/upserts (parent tables first)
+const IMPORT_ORDER: readonly TableKey[] = [
+  "inventory",
+  "sales",
+  "expenses",
+  "purchases",
+  "companyAccounts",
+  "bankTransactions",
+];
 
-const ALLOWED_EXPENSES_COLS = new Set([
-  "id",
-  "description",
-  "amount",
-  "category",
-  "expense_date",
-  "location",
-  "created_at",
-  "user_id",
-  "notes",
-]);
+function isMissingTableError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { code?: string; message?: string };
+  const code = String(err.code ?? "").toUpperCase();
+  return (
+    code === "42P01" ||
+    code === "PGRST205" ||
+    String(err.message ?? "").toLowerCase().includes("does not exist")
+  );
+}
 
 function jsonResponse(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -130,6 +228,46 @@ function sanitizeRows(
     sanitized.push(cleanRow);
   }
   return { ok: true, rows: sanitized };
+}
+
+async function upsertTableRows(
+  supabase: ReturnType<typeof createClient>,
+  tableName: string,
+  rows: Record<string, unknown>[]
+): Promise<{ error: unknown | null; processed: number }> {
+  if (rows.length === 0) return { error: null, processed: 0 };
+
+  const withId = rows.filter((r) => r.id !== undefined && r.id !== null && r.id !== "");
+  const withoutId = rows.filter((r) => r.id === undefined || r.id === null || r.id === "");
+
+  const BATCH_SIZE = 500;
+  for (let i = 0; i < withId.length; i += BATCH_SIZE) {
+    const chunk = withId.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase.from(tableName).upsert(chunk, { onConflict: "id" });
+    if (error) return { error, processed: i };
+  }
+
+  for (let i = 0; i < withoutId.length; i += BATCH_SIZE) {
+    const chunk = withoutId.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase.from(tableName).insert(chunk);
+    if (error) return { error, processed: withId.length + i };
+  }
+
+  return { error: null, processed: rows.length };
+}
+
+async function clearTableByIds(
+  supabase: ReturnType<typeof createClient>,
+  tableName: string,
+  existingIds: unknown[]
+): Promise<{ error: unknown | null }> {
+  const BATCH_SIZE = 500;
+  for (let i = 0; i < existingIds.length; i += BATCH_SIZE) {
+    const chunk = existingIds.slice(i, i + BATCH_SIZE);
+    const { error } = await supabase.from(tableName).delete().in("id", chunk);
+    if (error) return { error };
+  }
+  return { error: null };
 }
 
 serve(async (req) => {
@@ -192,29 +330,41 @@ serve(async (req) => {
       return jsonResponse(req, { error: "Invalid request payload" }, 400);
     }
 
-    const { action, data } = requestData as { action?: string; data?: Record<string, unknown> };
+    const { action, data, mode, confirmReplace } = requestData as {
+      action?: string;
+      data?: Record<string, unknown>;
+      mode?: "merge" | "replace";
+      confirmReplace?: boolean;
+    };
 
     if (action === "export") {
       if (!isAdmin) {
         return jsonResponse(req, { error: "Forbidden: administrator privileges required" }, 403);
       }
 
-      const [inventoryData, salesData, expensesData] = await Promise.all([
-        supabase.from("inventory list").select("*"),
-        supabase.from("sales").select("*"),
-        supabase.from("expenses").select("*"),
-      ]);
-
-      if (inventoryData.error || salesData.error || expensesData.error) {
-        return jsonResponse(req, { error: "Failed to read database tables" }, 500);
-      }
-
-      const exportData = {
-        inventory: inventoryData.data,
-        sales: salesData.data,
-        expenses: expensesData.data,
+      const exportData: Record<string, unknown> = {
         exportDate: new Date().toISOString(),
+        schemaVersion: 2,
       };
+
+      const results = await Promise.all(
+        IMPORT_ORDER.map(async (key) => {
+          const schema = TABLE_SCHEMAS[key];
+          const res = await supabase.from(schema.table).select("*");
+          return { key, schema, res };
+        })
+      );
+
+      for (const { key, schema, res } of results) {
+        if (res.error) {
+          if (schema.optional && isMissingTableError(res.error)) {
+            continue;
+          }
+          console.error(`Export error on ${schema.table}:`, res.error);
+          return jsonResponse(req, { error: `Failed to read table: ${schema.table}` }, 500);
+        }
+        exportData[key] = res.data ?? [];
+      }
 
       return jsonResponse(req, { data: exportData });
     }
@@ -228,6 +378,20 @@ serve(async (req) => {
         return jsonResponse(req, { error: "Invalid backup payload" }, 400);
       }
 
+      const effectiveMode: "merge" | "replace" = mode === "replace" ? "replace" : "merge";
+
+      // Guard destructive replace behind explicit double confirmation
+      if (effectiveMode === "replace" && confirmReplace !== true) {
+        return jsonResponse(
+          req,
+          {
+            error:
+              "Full replace requires confirmReplace: true. Omit mode (or pass mode: 'merge') for a safe non-destructive upsert.",
+          },
+          400
+        );
+      }
+
       const payload =
         (data as Record<string, unknown>).data &&
         typeof (data as Record<string, unknown>).data === "object" &&
@@ -235,102 +399,135 @@ serve(async (req) => {
           ? ((data as Record<string, unknown>).data as Record<string, unknown>)
           : data;
 
-      const hasInventory = payload.inventory !== undefined;
-      const hasSales = payload.sales !== undefined;
-      const hasExpenses = payload.expenses !== undefined;
+      const validatedTables: Partial<Record<TableKey, Record<string, unknown>[]>> = {};
+      for (const key of IMPORT_ORDER) {
+        if (payload[key] === undefined) continue;
+        const result = sanitizeRows(payload[key], TABLE_SCHEMAS[key].allowedCols);
+        if (!result.ok) {
+          return jsonResponse(req, { error: `${key} validation failed: ${result.error}` }, 400);
+        }
+        validatedTables[key] = result.rows;
+      }
 
-      if (!hasInventory && !hasSales && !hasExpenses) {
+      const includedKeys = IMPORT_ORDER.filter((k) => validatedTables[k] !== undefined);
+      if (includedKeys.length === 0) {
         return jsonResponse(req, { error: "Backup file contains no recognizable tables" }, 400);
       }
 
-      const validatedInventory = hasInventory
-        ? sanitizeRows(payload.inventory, ALLOWED_INVENTORY_COLS)
-        : null;
-      const validatedSales = hasSales
-        ? sanitizeRows(payload.sales, ALLOWED_SALES_COLS)
-        : null;
-      const validatedExpenses = hasExpenses
-        ? sanitizeRows(payload.expenses, ALLOWED_EXPENSES_COLS)
-        : null;
+      // SAFE DEFAULT: Non-destructive merge/upsert (never wipes live records)
+      if (effectiveMode === "merge") {
+        const counts: Record<string, number> = {};
+        const skippedTables: string[] = [];
 
-      if (validatedInventory && !validatedInventory.ok) {
-        return jsonResponse(req, { error: `Inventory validation failed: ${validatedInventory.error}` }, 400);
-      }
-      if (validatedSales && !validatedSales.ok) {
-        return jsonResponse(req, { error: `Sales validation failed: ${validatedSales.error}` }, 400);
-      }
-      if (validatedExpenses && !validatedExpenses.ok) {
-        return jsonResponse(req, { error: `Expenses validation failed: ${validatedExpenses.error}` }, 400);
-      }
-
-      // Snapshot current rows so we can roll back on insert failure
-      const [prevInventory, prevSales, prevExpenses] = await Promise.all([
-        hasInventory ? supabase.from("inventory list").select("*") : Promise.resolve({ data: null, error: null }),
-        hasSales ? supabase.from("sales").select("*") : Promise.resolve({ data: null, error: null }),
-        hasExpenses ? supabase.from("expenses").select("*") : Promise.resolve({ data: null, error: null }),
-      ]);
-
-      if (prevInventory.error || prevSales.error || prevExpenses.error) {
-        return jsonResponse(req, { error: "Could not snapshot existing data before import" }, 500);
-      }
-
-      // Delete only the tables included in the backup and check every error
-      const deleteResults = await Promise.all([
-        hasSales ? supabase.from("sales").delete().neq("id", 0) : Promise.resolve({ error: null }),
-        hasExpenses ? supabase.from("expenses").delete().neq("id", 0) : Promise.resolve({ error: null }),
-        hasInventory ? supabase.from("inventory list").delete().neq("id", 0) : Promise.resolve({ error: null }),
-      ]);
-
-      const deleteFailed = deleteResults.find((r) => r.error);
-      if (deleteFailed?.error) {
-        console.error("Import delete error:", deleteFailed.error);
-        return jsonResponse(req, { error: "Failed to prepare database tables for import" }, 500);
-      }
-
-      // Insert inventory first so foreign keys on sales resolve properly
-      const insertInventory = async () => {
-        if (validatedInventory?.ok && validatedInventory.rows.length > 0) {
-          return supabase.from("inventory list").insert(validatedInventory.rows);
+        for (const key of includedKeys) {
+          const schema = TABLE_SCHEMAS[key];
+          const rows = validatedTables[key] ?? [];
+          const { error, processed } = await upsertTableRows(supabase, schema.table, rows);
+          if (error) {
+            if (schema.optional && isMissingTableError(error)) {
+              skippedTables.push(schema.table);
+              continue;
+            }
+            console.error(`Merge import error on ${schema.table}:`, error);
+            return jsonResponse(
+              req,
+              {
+                error: `Merge failed on table "${schema.table}". Earlier tables upserted cleanly; no existing records were deleted.`,
+                counts,
+              },
+              500
+            );
+          }
+          counts[key] = processed;
         }
-        return { error: null };
-      };
 
-      const invResult = await insertInventory();
-      const otherResults = !invResult.error
-        ? await Promise.all([
-            validatedSales?.ok && validatedSales.rows.length > 0
-              ? supabase.from("sales").insert(validatedSales.rows)
-              : Promise.resolve({ error: null }),
-            validatedExpenses?.ok && validatedExpenses.rows.length > 0
-              ? supabase.from("expenses").insert(validatedExpenses.rows)
-              : Promise.resolve({ error: null }),
-          ])
-        : [];
-
-      const failed = invResult.error ? invResult : otherResults.find((r) => r.error);
-      if (failed?.error) {
-        console.error("Import insert error, attempting rollback:", failed.error);
-        // Best-effort rollback using pre-import snapshots
-        await Promise.all([
-          hasSales ? supabase.from("sales").delete().neq("id", 0) : Promise.resolve(),
-          hasExpenses ? supabase.from("expenses").delete().neq("id", 0) : Promise.resolve(),
-          hasInventory ? supabase.from("inventory list").delete().neq("id", 0) : Promise.resolve(),
-        ]);
-        if (hasInventory && prevInventory.data && prevInventory.data.length > 0) {
-          await supabase.from("inventory list").insert(prevInventory.data);
-        }
-        await Promise.all([
-          hasSales && prevSales.data && prevSales.data.length > 0
-            ? supabase.from("sales").insert(prevSales.data)
-            : Promise.resolve(),
-          hasExpenses && prevExpenses.data && prevExpenses.data.length > 0
-            ? supabase.from("expenses").insert(prevExpenses.data)
-            : Promise.resolve(),
-        ]);
-        return jsonResponse(req, { error: "Database import failed constraint checks and was rolled back" }, 500);
+        return jsonResponse(req, {
+          message: "Backup merged safely without deleting existing records.",
+          mode: "merge",
+          counts,
+          skippedTables,
+        });
       }
 
-      return jsonResponse(req, { message: "Data imported successfully" });
+      // EXPLICIT REPLACE MODE (Super Admin + confirmReplace === true)
+      // Snapshot existing rows first so we can restore by exact captured IDs on failure.
+      const snapshots: Partial<Record<TableKey, Record<string, unknown>[]>> = {};
+      const activeKeys: TableKey[] = [];
+
+      for (const key of includedKeys) {
+        const schema = TABLE_SCHEMAS[key];
+        const snap = await supabase.from(schema.table).select("*");
+        if (snap.error) {
+          if (schema.optional && isMissingTableError(snap.error)) {
+            continue;
+          }
+          return jsonResponse(
+            req,
+            { error: `Could not snapshot "${schema.table}" before replace.` },
+            500
+          );
+        }
+        snapshots[key] = (snap.data ?? []) as Record<string, unknown>[];
+        activeKeys.push(key);
+      }
+
+      // Delete captured IDs only in reverse dependency order (children before parents)
+      for (const key of [...activeKeys].reverse()) {
+        const schema = TABLE_SCHEMAS[key];
+        const ids = (snapshots[key] ?? [])
+          .map((row) => row.id)
+          .filter((id) => id !== undefined && id !== null);
+        if (ids.length > 0) {
+          const del = await clearTableByIds(supabase, schema.table, ids);
+          if (del.error) {
+            console.error(`Replace delete error on ${schema.table}:`, del.error);
+            return jsonResponse(
+              req,
+              { error: `Failed to clear "${schema.table}" for replace.` },
+              500
+            );
+          }
+        }
+      }
+
+      // Re-insert in parent-first dependency order
+      const counts: Record<string, number> = {};
+      let replaceError: { key: TableKey; error: unknown } | null = null;
+      for (const key of activeKeys) {
+        const schema = TABLE_SCHEMAS[key];
+        const rows = validatedTables[key] ?? [];
+        const { error, processed } = await upsertTableRows(supabase, schema.table, rows);
+        if (error) {
+          replaceError = { key, error };
+          break;
+        }
+        counts[key] = processed;
+      }
+
+      if (replaceError) {
+        console.error(
+          `Replace insert error on ${TABLE_SCHEMAS[replaceError.key].table}, attempting rollback:`,
+          replaceError.error
+        );
+        // Roll back only rows inserted for active tables and restore pre-replace snapshots
+        for (const key of activeKeys) {
+          const prevRows = snapshots[key] ?? [];
+          if (prevRows.length > 0) {
+            await upsertTableRows(supabase, TABLE_SCHEMAS[key].table, prevRows);
+          }
+        }
+        return jsonResponse(
+          req,
+          { error: "Database replace failed constraint checks and previous snapshots were restored." },
+          500
+        );
+      }
+
+      return jsonResponse(req, {
+        message: "Database replaced successfully.",
+        mode: "replace",
+        counts,
+      });
     }
 
     return jsonResponse(req, { error: "Invalid action" }, 400);

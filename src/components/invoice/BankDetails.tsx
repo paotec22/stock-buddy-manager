@@ -3,15 +3,12 @@ import { Building2, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 export const BankDetails = () => {
   const [copied, setCopied] = useState(false);
 
-  const bankInfo = {
-    bankName: "Globus Bank",
-    accountNumber: "1000145362",
-    accountName: "Puido Smart Solution Ltd."
-  };
+  const bankInfo = DEFAULT_ORGANIZATION.bankDetails;
 
   const handleCopy = () => {
     const text = `Bank: ${bankInfo.bankName}\nAccount No: ${bankInfo.accountNumber}\nAccount Name: ${bankInfo.accountName}`;

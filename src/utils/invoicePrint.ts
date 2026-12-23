@@ -3,6 +3,7 @@ import { formatCurrency } from "./formatters";
 import type { Currency } from "@/components/invoice/CurrencyChanger";
 import { toast } from "sonner";
 import { INVOICE_LOGO_DATA_URI, COMPANY_LOGO_DATA_URI } from "./companyLogo";
+import { DEFAULT_ORGANIZATION, getFormattedPhones } from "@/config/organization";
 
 export interface InvoicePrintItem {
   description: string;
@@ -382,7 +383,7 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
         <div class="brand-group">
           <img 
             src="${INVOICE_LOGO_DATA_URI || COMPANY_LOGO_DATA_URI}" 
-            alt="Puido Smart Solutions Ltd" 
+            alt="${escapeHtml(DEFAULT_ORGANIZATION.legalName)}" 
             class="company-logo" 
           />
           <div class="doc-type-badge">
@@ -443,9 +444,9 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
               Official Payment Instructions (Bank Transfer)
             </p>
             <div style="font-size: 12.5px; line-height: 1.6;">
-              <p style="margin: 3px 0;">Bank Name: <strong style="color: #0F172A;">Globus Bank</strong></p>
-              <p style="margin: 3px 0;">Account Number: <strong style="color: #0F172A; font-family: monospace; font-size: 14px; letter-spacing: 0.5px;">1000145362</strong></p>
-              <p style="margin: 3px 0;">Account Name: <strong style="color: #0F172A;">Puido Smart Solution Ltd.</strong></p>
+              <p style="margin: 3px 0;">Bank Name: <strong style="color: #0F172A;">${escapeHtml(DEFAULT_ORGANIZATION.bankDetails.bankName)}</strong></p>
+              <p style="margin: 3px 0;">Account Number: <strong style="color: #0F172A; font-family: monospace; font-size: 14px; letter-spacing: 0.5px;">${escapeHtml(DEFAULT_ORGANIZATION.bankDetails.accountNumber)}</strong></p>
+              <p style="margin: 3px 0;">Account Name: <strong style="color: #0F172A;">${escapeHtml(DEFAULT_ORGANIZATION.bankDetails.accountName)}</strong></p>
             </div>
           </div>
           <p style="font-size: 11px; color: #475569; margin: 12px 0 0 0; padding-top: 8px; border-top: 1px solid #e2e8f0;">
@@ -490,8 +491,8 @@ export const generateInvoicePrintHtml = (data: InvoicePrintData): string => {
     <!-- Printable Footer at Bottom -->
     <div class="bottom-section">
       <div class="footer-bar">
-        <span>Phone: 07035339641, 08131927116</span>
-        <span>41, Olowu Street, Ikeja, Lagos</span>
+        <span>Phone: ${escapeHtml(getFormattedPhones())}</span>
+        <span>${escapeHtml(DEFAULT_ORGANIZATION.address)}</span>
       </div>
     </div>
   </div>
@@ -880,21 +881,21 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
     doc.text("Bank Name:", 18, bankBoxY + 13);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(15, 23, 42);
-    doc.text("Globus Bank", 48, bankBoxY + 13);
+    doc.text(DEFAULT_ORGANIZATION.bankDetails.bankName, 48, bankBoxY + 13);
 
     doc.setFont("helvetica", "normal");
     doc.setTextColor(71, 85, 105);
     doc.text("Account Number:", 18, bankBoxY + 19);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(15, 23, 42);
-    doc.text("1000145362", 48, bankBoxY + 19);
+    doc.text(DEFAULT_ORGANIZATION.bankDetails.accountNumber, 48, bankBoxY + 19);
 
     doc.setFont("helvetica", "normal");
     doc.setTextColor(71, 85, 105);
     doc.text("Account Name:", 18, bankBoxY + 25);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(15, 23, 42);
-    doc.text("Puido Smart Solution Ltd.", 48, bankBoxY + 25);
+    doc.text(DEFAULT_ORGANIZATION.bankDetails.accountName, 48, bankBoxY + 25);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(6.8);
@@ -911,8 +912,8 @@ export const exportInvoiceToPdf = async (data: InvoicePrintData): Promise<void> 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(255, 255, 255);
-    doc.text("Phone: 07035339641, 08131927116", 18, footerY + 6);
-    doc.text("41, Olowu Street, Ikeja, Lagos", 192, footerY + 6, { align: "right" });
+    doc.text(`Phone: ${getFormattedPhones()}`, 18, footerY + 6);
+    doc.text(DEFAULT_ORGANIZATION.address, 192, footerY + 6, { align: "right" });
 
     // Save File
     const baseFilename = getInvoiceDocumentBaseName(customerName, invoiceDate, docTitle);

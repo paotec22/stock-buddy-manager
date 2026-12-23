@@ -31,6 +31,7 @@ import {
   copyTextToClipboard,
   shareCatalogueItemWithToast,
 } from "@/utils/shareCatalogueItem";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
 interface CatalogueQuickViewProps {
   item: InventoryItem | null;
@@ -55,7 +56,7 @@ export function CatalogueQuickView({
   // Quick Quotation Calculator State
   const [calcQty, setCalcQty] = useState(1);
   const [includeInstallation, setIncludeInstallation] = useState(false);
-  const installationFeePerUnit = 15000; // Standard professional installation fee
+  const installationFeePerUnit = DEFAULT_ORGANIZATION.defaultInstallationFee; // Standard professional installation fee
 
   if (!item) return null;
 
@@ -178,7 +179,7 @@ export function CatalogueQuickView({
             {/* Verified badge overlay */}
             <div className="absolute bottom-4 left-4 z-10 hidden md:block">
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-foreground bg-background/95 px-2.5 py-1 rounded-lg border border-border shadow-xs">
-                <ShieldCheck className="h-3 w-3 text-emerald-600" /> Genuine Puido Product
+                <ShieldCheck className="h-3 w-3 text-emerald-600" /> Genuine {DEFAULT_ORGANIZATION.name} Product
               </span>
             </div>
           </div>

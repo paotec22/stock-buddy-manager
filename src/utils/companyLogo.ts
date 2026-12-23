@@ -1,8 +1,9 @@
 import { PUIDO_INVOICE_LOGO_DATA_URI } from "@/assets/puidoInvoiceLogo";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 
-/** Official commercial invoice & Puido Smart Solutions logo constants. */
-export const INVOICE_LOGO_PATH = "/puido-smart-solutions-invoice-logo.png";
-export const INVOICE_LOGO_DARK_PATH = "/puido-smart-solutions-invoice-logo.png";
+/** Official commercial invoice & organization logo constants. */
+export const INVOICE_LOGO_PATH = DEFAULT_ORGANIZATION.logo.invoicePath;
+export const INVOICE_LOGO_DARK_PATH = DEFAULT_ORGANIZATION.logo.invoiceDarkPath;
 export const INVOICE_LOGO_DATA_URI = PUIDO_INVOICE_LOGO_DATA_URI;
 export const INVOICE_LOGO_DARK_DATA_URI = PUIDO_INVOICE_LOGO_DATA_URI;
 

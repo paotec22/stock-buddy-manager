@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { DEFAULT_ORGANIZATION } from "@/config/organization";
 import {
   Dialog,
   DialogContent,
@@ -186,7 +187,7 @@ export function CatalogueShareDialog({
 
   const handleNativeShare = async () => {
     try {
-      const shareTitle = proposalTitle.trim() || "Puido Smart Solutions — Product Catalogue";
+      const shareTitle = proposalTitle.trim() || `${DEFAULT_ORGANIZATION.name} — Product Catalogue`;
       if (navigator.share) {
         await navigator.share({
           title: shareTitle,
@@ -210,7 +211,7 @@ export function CatalogueShareDialog({
         ? `(${effectiveIds.length} curated product${effectiveIds.length === 1 ? "" : "s"})`
         : `(${items.length} showroom products)`;
 
-    const msg = `*PUIDO SMART SOLUTIONS — PRODUCT SHOWROOM*\n${titleText}Hello! Here is the official interactive product catalogue ${itemsCountText}:\n\n🔗 ${shareLink}\n\n✨ Browse specifications, high-resolution imagery, and place orders directly with our sales team.`;
+    const msg = `*${DEFAULT_ORGANIZATION.name.toUpperCase()} — PRODUCT SHOWROOM*\n${titleText}Hello! Here is the official interactive product catalogue ${itemsCountText}:\n\n🔗 ${shareLink}\n\n✨ Browse specifications, high-resolution imagery, and place orders directly with our sales team.`;
 
     const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank", "noopener,noreferrer");
@@ -220,7 +221,7 @@ export function CatalogueShareDialog({
     if (!qrDataUrl) return;
     const a = document.createElement("a");
     a.href = qrDataUrl;
-    a.download = `puido-catalogue-qr-${Date.now()}.png`;
+    a.download = `${DEFAULT_ORGANIZATION.storagePrefix}-catalogue-qr-${Date.now()}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
