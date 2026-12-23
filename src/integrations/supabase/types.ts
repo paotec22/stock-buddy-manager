@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -23,6 +23,7 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accessed_at?: string | null
           action_type: string
@@ -53,6 +54,7 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           amount?: number | null
@@ -89,6 +91,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string
@@ -124,6 +127,7 @@ export type Database = {
           location: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -161,6 +165,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expenses?: number
@@ -208,6 +213,7 @@ export type Database = {
           installation_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -237,6 +243,7 @@ export type Database = {
           Quantity: number | null
           Total: number | null
         }
+        ComputedFields: never
         Insert: {
           features?: string[] | null
           id?: number
@@ -270,6 +277,7 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -325,6 +333,7 @@ export type Database = {
           total_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_address?: string | null
@@ -376,6 +385,7 @@ export type Database = {
           id: number
           profile_id: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           created_at?: string
@@ -412,6 +422,7 @@ export type Database = {
           id: string
           role: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -441,6 +452,7 @@ export type Database = {
           total_amount: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actual_purchase_price?: number | null
           amount_paid?: number
@@ -493,6 +505,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -516,7 +529,10 @@ export type Database = {
         Args: { item_ids: number[] }
         Returns: undefined
       }
-      get_current_user_role: { Args: never; Returns: string }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
