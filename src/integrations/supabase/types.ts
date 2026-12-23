@@ -79,6 +79,109 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_transactions: {
+        Row: {
+          account_id: string
+          account_name: string
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          matched_expense_id: string | null
+          matched_sale_id: string | null
+          payment_method: string
+          reconciled: boolean
+          reference: string
+          transaction_date: string
+          type: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          account_name?: string
+          amount: number
+          created_at?: string
+          description?: string
+          id?: string
+          matched_expense_id?: string | null
+          matched_sale_id?: string | null
+          payment_method?: string
+          reconciled?: boolean
+          reference?: string
+          transaction_date?: string
+          type: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          account_name?: string
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          matched_expense_id?: string | null
+          matched_sale_id?: string | null
+          payment_method?: string
+          reconciled?: boolean
+          reference?: string
+          transaction_date?: string
+          type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "company_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      company_accounts: {
+        Row: {
+          account_number: string
+          bank_name: string
+          created_at: string
+          current_balance: number
+          id: string
+          name: string
+          opening_balance: number
+          type: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_number: string
+          bank_name?: string
+          created_at?: string
+          current_balance?: number
+          id?: string
+          name: string
+          opening_balance?: number
+          type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          account_number?: string
+          bank_name?: string
+          created_at?: string
+          current_balance?: number
+          id?: string
+          name?: string
+          opening_balance?: number
+          type?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           address: string | null
@@ -313,6 +416,13 @@ export type Database = {
             referencedRelation: "inventory list"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "invoice_items_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
         ]
       }
       invoices: {
@@ -437,6 +547,79 @@ export type Database = {
         }
         Relationships: []
       }
+      purchases: {
+        Row: {
+          created_at: string
+          id: string
+          inventory_id: number | null
+          invoice_ref: string
+          item_name: string
+          location: string
+          notes: string | null
+          payment_account: string
+          purchase_date: string
+          quantity: number
+          retail_price: number
+          total_cost: number
+          unit_cost_price: number
+          updated_at: string
+          user_id: string | null
+          vendor_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          inventory_id?: number | null
+          invoice_ref?: string
+          item_name: string
+          location?: string
+          notes?: string | null
+          payment_account?: string
+          purchase_date?: string
+          quantity: number
+          retail_price?: number
+          total_cost: number
+          unit_cost_price: number
+          updated_at?: string
+          user_id?: string | null
+          vendor_name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          inventory_id?: number | null
+          invoice_ref?: string
+          item_name?: string
+          location?: string
+          notes?: string | null
+          payment_account?: string
+          purchase_date?: string
+          quantity?: number
+          retail_price?: number
+          total_cost?: number
+          unit_cost_price?: number
+          updated_at?: string
+          user_id?: string | null
+          vendor_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchases_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "inventory list"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchases_inventory_id_fkey"
+            columns: ["inventory_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales: {
         Row: {
           actual_purchase_price: number | null
@@ -496,6 +679,13 @@ export type Database = {
             referencedRelation: "inventory list"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "sales_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "inventory_items"
+            referencedColumns: ["id"]
+          },
         ]
       }
       user_roles: {
@@ -522,7 +712,40 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      inventory_items: {
+        Row: {
+          features: string[] | null
+          id: number | null
+          image_url: string | null
+          "Item Description": string | null
+          location: string | null
+          Price: number | null
+          Quantity: number | null
+          Total: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          features?: string[] | null
+          id?: number | null
+          image_url?: string | null
+          "Item Description"?: string | null
+          location?: string | null
+          Price?: number | null
+          Quantity?: number | null
+          Total?: number | null
+        }
+        Update: {
+          features?: string[] | null
+          id?: number | null
+          image_url?: string | null
+          "Item Description"?: string | null
+          location?: string | null
+          Price?: number | null
+          Quantity?: number | null
+          Total?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       delete_multiple_inventory_items: {
