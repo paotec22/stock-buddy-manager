@@ -756,12 +756,42 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_dashboard_summary: {
+        Args: {
+          p_cost_overrides?: Json
+          p_end_at?: string
+          p_location?: string
+          p_prev_end_at?: string
+          p_prev_start_at?: string
+          p_start_at?: string
+          p_time_range?: string
+          p_timezone?: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      record_stock_purchase: {
+        Args: {
+          p_inventory_id?: number
+          p_invoice_ref?: string
+          p_item_name: string
+          p_location?: string
+          p_notes?: string
+          p_payment_account?: string
+          p_purchase_date?: string
+          p_quantity: number
+          p_retail_price?: number
+          p_unit_cost_price: number
+          p_update_retail_price?: boolean
+          p_vendor_name: string
+        }
+        Returns: Json
       }
       upsert_inventory_item: {
         Args: {
