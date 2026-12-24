@@ -5,6 +5,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { format, subDays } from "date-fns";
 import { AddSaleForm } from "./AddSaleForm";
 
+vi.mock("pdfjs-dist", () => ({
+  GlobalWorkerOptions: { workerSrc: "" },
+  getDocument: vi.fn(),
+  version: "4.2.67",
+}));
+
+vi.mock("pdfjs-dist/build/pdf.worker.min.mjs?url", () => ({ default: "" }));
+
 const mockInsert = vi.fn();
 const mockInventoryInsert = vi.fn();
 const mockSentinelLookup = vi.fn();
