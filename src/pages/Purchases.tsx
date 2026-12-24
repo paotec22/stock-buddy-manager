@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -65,10 +66,11 @@ import {
 } from "@/config/organization";
 import {
   FINANCE_MIGRATION_FILE,
+  RPC_MIGRATION_FILE,
   fetchCompanyAccounts,
   fetchStockPurchases,
   getFriendlyFinanceError,
-  insertStockPurchase,
+  recordStockPurchaseAtomic,
   deleteStockPurchase,
   type StockPurchaseRecord,
 } from "@/services/financeTables";
@@ -94,7 +96,8 @@ const PURCHASE_COLUMNS: DataTableColumnDef[] = [
 
 export default function Purchases() {
   const queryClient = useQueryClient();
-  const { isAdmin } = useUserRole();
+  const { isAdmin, isInventoryManager, isUploader } = useUserRole();
+  const canUpdateRetailPrice = isAdmin || isInventoryManager || isUploader;
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLocation, setSelectedLocation] = useState("all");
@@ -119,6 +122,7 @@ export default function Purchases() {
   const [invoiceRef, setInvoiceRef] = useState("");
   const [location, setLocation] = useState(DEFAULT_ORGANIZATION.defaultBranch);
   const [purchaseDate, setPurchaseDate] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [updateRetailPrice, setUpdateRetailPrice] = useState(false);
 
   // 1. Fetch Inventory for item picker
   const { data: inventoryList = [] } = useQuery({
@@ -126,7 +130,7 @@ export default function Purchases() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("inventory list")
-        .select(`id, "Item Description", Price, location`)
+        .select(`id, "Item Description", Price, Quantity, location`)
         .order("Item Description", { ascending: true });
 
       if (error) {
@@ -218,8 +222,17 @@ export default function Purchases() {
     });
   }, [purchases, searchQuery, selectedLocation, selectedVendorFilter]);
 
+  const selectedInventoryItem = useMemo(
+    () =>
+      selectedInventoryId
+        ? inventoryList.find((i: any) => i.id.toString() === selectedInventoryId) ?? null
+        : null,
+    [inventoryList, selectedInventoryId]
+  );
+
   const handleInventorySelect = (invIdStr: string) => {
     setSelectedInventoryId(invIdStr);
+    setUpdateRetailPrice(false);
     const item = inventoryList.find((i: any) => i.id.toString() === invIdStr);
     if (item) {
       setItemName(item["Item Description"]);
@@ -241,27 +254,63 @@ export default function Purchases() {
 
     const totalCostNum = unitCostNum * qtyNum;
     const retailPriceNum = Math.max(0, parseFloat(retailPrice) || 0);
+    const linkedInventoryId = selectedInventoryId ? parseInt(selectedInventoryId, 10) : null;
 
     setIsSaving(true);
     try {
-      await insertStockPurchase({
-        vendor_name: trimmedVendor,
-        item_name: trimmedItem,
-        inventory_id: selectedInventoryId ? parseInt(selectedInventoryId, 10) : null,
-        unit_cost_price: unitCostNum,
-        quantity: qtyNum,
-        total_cost: totalCostNum,
-        retail_price: retailPriceNum,
-        payment_account: paymentAccount.trim() || "Bank Transfer",
-        invoice_ref: invoiceRef.trim() || `INV-SUP-${Date.now().toString().slice(-5)}`,
-        location,
-        purchase_date: purchaseDate,
+      const result = await recordStockPurchaseAtomic(
+        {
+          vendor_name: trimmedVendor,
+          item_name: trimmedItem,
+          inventory_id: linkedInventoryId,
+          unit_cost_price: unitCostNum,
+          quantity: qtyNum,
+          total_cost: totalCostNum,
+          retail_price: retailPriceNum,
+          payment_account: paymentAccount.trim() || "Bank Transfer",
+          invoice_ref: invoiceRef.trim() || `INV-SUP-${Date.now().toString().slice(-5)}`,
+          location,
+          purchase_date: purchaseDate,
+        },
+        {
+          updateRetailPrice: Boolean(
+            linkedInventoryId && canUpdateRetailPrice && updateRetailPrice && retailPriceNum > 0
+          ),
+        }
+      );
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["stockPurchases"] }),
+        queryClient.invalidateQueries({ queryKey: ["inventoryForPurchases"] }),
+        ...(result.inventoryRestocked
+          ? [
+              queryClient.invalidateQueries({ queryKey: ["inventory"] }),
+              queryClient.invalidateQueries({ queryKey: ["dashboard-metrics"] }),
+            ]
+          : []),
+      ]);
+      broadcastSync(result.inventoryRestocked ? ["purchases", "inventory"] : ["purchases"], {
+        queryClient,
       });
 
-      await queryClient.invalidateQueries({ queryKey: ["stockPurchases"] });
-      broadcastSync(["purchases"], { queryClient });
+      if (result.inventoryRestocked) {
+        const stockNote =
+          result.newQuantity !== null
+            ? `Showroom stock updated to ${result.newQuantity} units`
+            : `Showroom stock increased by +${qtyNum}`;
+        toast.success(
+          result.priceUpdated
+            ? `Purchase saved. ${stockNote} and retail price updated.`
+            : `Purchase saved. ${stockNote}.`
+        );
+      } else if (result.usedFallback && linkedInventoryId) {
+        toast.warning(
+          `Purchase saved, but automatic stock restock requires running ${RPC_MIGRATION_FILE} in Supabase.`
+        );
+      } else {
+        toast.success("Stock purchase saved to database.");
+      }
 
-      toast.success("Stock purchase saved to database.");
       setIsPurchaseModalOpen(false);
       setVendorName("");
       setItemName("");
@@ -271,6 +320,7 @@ export default function Purchases() {
       setRetailPrice("");
       setInvoiceRef("");
       setPaymentAccount("");
+      setUpdateRetailPrice(false);
     } catch (err) {
       toast.error(getFriendlyFinanceError(err, "Could not save stock purchase."));
     } finally {
@@ -741,6 +791,35 @@ export default function Purchases() {
                     ))}
                   </SelectContent>
                 </Select>
+                {selectedInventoryItem && (
+                  <div className="mt-2 rounded-lg border border-border bg-muted/40 p-2.5 space-y-2 text-xs">
+                    <p className="text-muted-foreground">
+                      Stock on hand:{" "}
+                      <span className="font-semibold text-foreground tabular-nums">
+                        {Number(selectedInventoryItem.Quantity || 0)}
+                      </span>
+                      {" → "}
+                      <span className="font-semibold text-success tabular-nums">
+                        {Number(selectedInventoryItem.Quantity || 0) +
+                          Math.max(0, parseInt(quantity, 10) || 0)}{" "}
+                        units
+                      </span>{" "}
+                      after saving.
+                    </p>
+                    {canUpdateRetailPrice && (
+                      <label className="flex items-center gap-2 cursor-pointer select-none">
+                        <Checkbox
+                          checked={updateRetailPrice}
+                          onCheckedChange={(checked) => setUpdateRetailPrice(Boolean(checked))}
+                        />
+                        <span className="text-foreground">
+                          Also update showroom retail price to{" "}
+                          {formatCurrency(Math.max(0, parseFloat(retailPrice) || 0))}
+                        </span>
+                      </label>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div>

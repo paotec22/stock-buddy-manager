@@ -18,6 +18,7 @@ import {
 } from "@/utils/salesItemResolver";
 import { safeParseDate } from "@/utils/dateParsing";
 import { fetchAllPaginatedRows } from "@/utils/supabasePagination";
+import { isMissingRpcError } from "@/utils/supabaseRpc";
 
 export type DashboardTimeRange = 'today' | '7d' | '30d' | 'month' | 'all';
 
@@ -109,6 +110,110 @@ export interface DashboardData {
   queryDurationMs?: number;
 }
 
+export function normalizeDashboardSummaryPayload(
+  raw: Record<string, any>,
+  queryDurationMs: number
+): DashboardData {
+  const lowStockItems: LowStockItem[] = Array.isArray(raw.lowStockItems)
+    ? raw.lowStockItems.map((item: any) => ({
+        id: Number(item.id),
+        description: String(item.description ?? "Unnamed product"),
+        quantity: Number(item.quantity) || 0,
+        price: Number(item.price) || 0,
+        location: String(item.location ?? "Default"),
+        unitsSold30d: item.unitsSold30d !== undefined ? Number(item.unitsSold30d) || 0 : undefined,
+        runwayDays:
+          item.runwayDays === null || item.runwayDays === undefined
+            ? null
+            : Number(item.runwayDays),
+        recommendedReorder:
+          item.recommendedReorder !== undefined
+            ? Number(item.recommendedReorder) || 0
+            : undefined,
+      }))
+    : [];
+
+  const recentInvoices: RecentInvoiceItem[] = Array.isArray(raw.recentInvoices)
+    ? raw.recentInvoices.map((inv: any) => ({
+        id: Number(inv.id),
+        invoiceNumber: String(inv.invoiceNumber ?? `INV-${inv.id}`),
+        customerName: String(inv.customerName ?? "Guest Customer"),
+        totalAmount: Number(inv.totalAmount) || 0,
+        invoiceDate: String(inv.invoiceDate ?? ""),
+        dueDate: inv.dueDate ?? null,
+      }))
+    : [];
+
+  const recentSales: RecentSaleItem[] = Array.isArray(raw.recentSales)
+    ? raw.recentSales.map((s: any) => ({
+        id: Number(s.id),
+        itemName: String(s.itemName ?? "Unspecified item"),
+        quantity: Number(s.quantity) || 1,
+        totalAmount: Number(s.totalAmount) || 0,
+        paymentStatus: String(s.paymentStatus ?? "Paid"),
+        saleDate: String(s.saleDate ?? ""),
+        location: s.location ? String(s.location) : undefined,
+        notes: s.notes ?? null,
+      }))
+    : [];
+
+  const paymentBreakdown: PaymentStatusBreakdown[] = Array.isArray(raw.paymentBreakdown)
+    ? raw.paymentBreakdown.map((p: any) => ({
+        status: String(p.status ?? "Paid"),
+        count: Number(p.count) || 0,
+        amount: Number(p.amount) || 0,
+      }))
+    : [];
+
+  const chartData: ChartDataPoint[] = Array.isArray(raw.chartData)
+    ? raw.chartData.map((pt: any) => ({
+        date: String(pt.date ?? ""),
+        revenue: Number(pt.revenue) || 0,
+        expenses: Number(pt.expenses) || 0,
+        profit: Number(pt.profit) || 0,
+      }))
+    : [];
+
+  const runway = raw.stockRunwaySummary ?? {};
+
+  return {
+    totalRevenue: Number(raw.totalRevenue) || 0,
+    previousRevenue: Number(raw.previousRevenue) || 0,
+    revenueGrowthPct:
+      raw.revenueGrowthPct === null || raw.revenueGrowthPct === undefined
+        ? null
+        : Number(raw.revenueGrowthPct),
+    totalSalesCount: Number(raw.totalSalesCount) || 0,
+    totalUnitsSold: Number(raw.totalUnitsSold) || 0,
+    averageOrderValue: Number(raw.averageOrderValue) || 0,
+    netProfit: Number(raw.netProfit) || 0,
+    grossProfit: Number(raw.grossProfit) || 0,
+    profitMarginPct: Number(raw.profitMarginPct) || 0,
+    totalExpenses: Number(raw.totalExpenses) || 0,
+    inventoryValuation: Number(raw.inventoryValuation) || 0,
+    totalStockUnits: Number(raw.totalStockUnits) || 0,
+    totalSkus: Number(raw.totalSkus) || 0,
+    lowStockItems,
+    outOfStockCount: Number(raw.outOfStockCount) || 0,
+    availableLocations: Array.isArray(raw.availableLocations)
+      ? raw.availableLocations.map((loc: any) => String(loc))
+      : [],
+    totalInvoicesCount: Number(raw.totalInvoicesCount) || 0,
+    totalInvoicedAmount: Number(raw.totalInvoicedAmount) || 0,
+    recentInvoices,
+    recentSales,
+    pendingInstallationsCount: Number(raw.pendingInstallationsCount) || 0,
+    paymentBreakdown,
+    chartData,
+    stockRunwaySummary: {
+      criticalCount: Number(runway.criticalCount) || 0,
+      warningCount: Number(runway.warningCount) || 0,
+      healthyCount: Number(runway.healthyCount) || 0,
+    },
+    queryDurationMs,
+  };
+}
+
 export const useDashboardData = (filters: DashboardMetricsFilter = { timeRange: '30d', location: 'all' }) => {
   const { session } = useAuth();
   const { timeRange, location } = filters;
@@ -150,6 +255,38 @@ export const useDashboardData = (filters: DashboardMetricsFilter = { timeRange: 
       const costCache = getItemCostCache();
       const thirtyDaysAgo = subDays(now, 30);
 
+      // Primary path: single server-side Postgres aggregation RPC (avoids downloading thousands of rows)
+      const browserTimezone =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
+          : "UTC";
+
+      const { data: rpcSummary, error: rpcError } = await (supabase.rpc as any)(
+        "get_dashboard_summary",
+        {
+          p_time_range: timeRange,
+          p_location: location,
+          p_start_at: startDate.toISOString(),
+          p_end_at: endDate.toISOString(),
+          p_prev_start_at: prevStartDate.toISOString(),
+          p_prev_end_at: prevEndDate.toISOString(),
+          p_timezone: browserTimezone,
+          p_cost_overrides: costCache,
+        }
+      );
+
+      if (!rpcError && rpcSummary && typeof rpcSummary === "object") {
+        return normalizeDashboardSummaryPayload(
+          rpcSummary as Record<string, any>,
+          Math.round(performance.now() - startTime)
+        );
+      }
+
+      if (rpcError && !isMissingRpcError(rpcError)) {
+        throw rpcError;
+      }
+
+      // Graceful fallback before supabase/migrations/20261223235000_summary_and_purchase_rpcs.sql is run:
       // Determine minimum date needed on the server when not viewing 'all' time:
       // Covers active range, previous comparison period, AND 30-day stock velocity window.
       const earliestNeededDate =

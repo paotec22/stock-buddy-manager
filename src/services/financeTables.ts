@@ -1,4 +1,7 @@
 import { supabase } from "@/lib/supabase";
+import { isMissingRpcError, RPC_MIGRATION_FILE } from "@/utils/supabaseRpc";
+
+export { RPC_MIGRATION_FILE };
 
 /**
  * Shared types and Supabase query helpers for Stock Purchases and
@@ -175,6 +178,91 @@ export async function insertStockPurchase(
     quantity: Number(data.quantity) || 0,
     total_cost: Number(data.total_cost) || 0,
     retail_price: Number(data.retail_price) || 0,
+  };
+}
+
+export interface AtomicPurchaseResult {
+  purchase: StockPurchaseRecord;
+  inventoryRestocked: boolean;
+  priceUpdated: boolean;
+  newQuantity: number | null;
+  newPrice: number | null;
+  usedFallback: boolean;
+}
+
+function normalizePurchaseRecord(raw: any): StockPurchaseRecord {
+  return {
+    id: String(raw?.id ?? ""),
+    vendor_name: String(raw?.vendor_name ?? ""),
+    item_name: String(raw?.item_name ?? ""),
+    inventory_id: raw?.inventory_id ?? null,
+    unit_cost_price: Number(raw?.unit_cost_price) || 0,
+    quantity: Number(raw?.quantity) || 0,
+    total_cost: Number(raw?.total_cost) || 0,
+    retail_price: Number(raw?.retail_price) || 0,
+    payment_account: String(raw?.payment_account ?? ""),
+    invoice_ref: String(raw?.invoice_ref ?? ""),
+    location: String(raw?.location ?? ""),
+    purchase_date: String(raw?.purchase_date ?? ""),
+    notes: raw?.notes ?? null,
+    created_at: String(raw?.created_at ?? ""),
+  };
+}
+
+/**
+ * Records a stock purchase and atomically increments linked inventory stock
+ * via the Postgres `record_stock_purchase` RPC. Falls back gracefully to a
+ * plain `purchases` insert if the additive SQL migration has not yet been run.
+ */
+export async function recordStockPurchaseAtomic(
+  input: NewStockPurchaseInput,
+  options: { updateRetailPrice?: boolean } = {}
+): Promise<AtomicPurchaseResult> {
+  const { data, error } = await (supabase.rpc as any)("record_stock_purchase", {
+    p_vendor_name: input.vendor_name,
+    p_item_name: input.item_name,
+    p_unit_cost_price: input.unit_cost_price,
+    p_quantity: input.quantity,
+    p_retail_price: input.retail_price,
+    p_payment_account: input.payment_account,
+    p_invoice_ref: input.invoice_ref,
+    p_location: input.location,
+    p_purchase_date: input.purchase_date,
+    p_inventory_id: input.inventory_id ?? null,
+    p_notes: input.notes ?? null,
+    p_update_retail_price: Boolean(options.updateRetailPrice),
+  });
+
+  if (error) {
+    if (isMissingRpcError(error)) {
+      const purchase = await insertStockPurchase(input);
+      return {
+        purchase,
+        inventoryRestocked: false,
+        priceUpdated: false,
+        newQuantity: null,
+        newPrice: null,
+        usedFallback: true,
+      };
+    }
+    throw error;
+  }
+
+  const payload = (data ?? {}) as Record<string, any>;
+  const purchase = normalizePurchaseRecord(payload.purchase ?? payload);
+  return {
+    purchase,
+    inventoryRestocked: Boolean(payload.inventory_restocked),
+    priceUpdated: Boolean(payload.price_updated),
+    newQuantity:
+      payload.new_quantity !== null && payload.new_quantity !== undefined
+        ? Number(payload.new_quantity)
+        : null,
+    newPrice:
+      payload.new_price !== null && payload.new_price !== undefined
+        ? Number(payload.new_price)
+        : null,
+    usedFallback: false,
   };
 }
 

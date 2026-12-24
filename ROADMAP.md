@@ -16,7 +16,7 @@
 ## Part 1 — Immediate Stabilization & Hygiene (Completed Baseline)
 
 - `[x]` Store future roadmap and multi-organization blueprint in `/ROADMAP.md`
-- `[x]` Remove fake seed data (`DEFAULT_PURCHASES`, `DEFAULT_ACCOUNTS`, `initialTxns`) and `localStorage` persistence from **Purchases** and **Reconciliation**, backed by real Supabase tables (`public.purchases`, `public.company_accounts`, `public.bank_transactions`) `[!]` Run SQL migration `supabase/migrations/20261223000000_purchases_reconciliation_tables.sql` in Supabase SQL Editor
+- `[x]` Remove fake seed data (`DEFAULT_PURCHASES`, `DEFAULT_ACCOUNTS`, `initialTxns`) and `localStorage` persistence from **Purchases** and **Reconciliation**, backed by real Supabase tables (`public.purchases`, `public.company_accounts`, `public.bank_transactions`) — applied live via `20261223233247_9e084178-8c0d-43c4-9144-bd395315737b.sql` & `20261223233437_90080b6f-058a-4ca2-8028-545f44cbb5ec.sql`
 - `[x]` Centralize organization branding, branches, contact/WhatsApp numbers, bank instructions, and invoice footer into `src/config/organization.ts` (and matching env-configurable server defaults in `server.ts`)
 - `[x]` Harden `supabase/functions/database-operations/index.ts` so backup imports default to non-destructive **merge/upsert by ID**; destructive full replace requires explicit `mode: "replace"` + `confirmReplace: true` (Super Admin only) `[!]` Redeploy `database-operations` Edge Function in Supabase
 - `[x]` Replace `window.confirm` in `src/pages/Catalogue.tsx` with an in-app shadcn `AlertDialog` for batch WebP optimization
@@ -29,8 +29,9 @@
 ## Part 2 — Recommended Future Product Roadmap
 
 ### Phase 1 — Stabilize Core Data & Modularize Oversized Pages (Near-Term)
-- `[ ]` Run and verify `20261223000000_purchases_reconciliation_tables.sql` and redeploy `database-operations`, `chat-agent`, and `public-catalogue` Edge Functions
-- `[ ]` Link **Stock Purchases** directly to inventory restock via an atomic Postgres RPC (`record_stock_purchase(...)`) that inserts into `purchases` and increments `"inventory list"."Quantity"` + updates `cost_price` inside a single DB transaction
+- `[x]` Apply Purchases & Reconciliation persistence migration live (`20261223233247_...` & `20261223233437_...`); remaining deploy step: redeploy `database-operations`, `chat-agent`, and `public-catalogue` Edge Functions
+- `[x]` Link **Stock Purchases** directly to inventory restock via an atomic Postgres RPC (`public.record_stock_purchase(...)` — updates `"inventory list"."Quantity"` & `"Total"`, and optionally `"Price"` for authorized staff, inside one DB transaction with graceful client fallback) `[!]` Run `supabase/migrations/20261223235000_summary_and_purchase_rpcs.sql` in Supabase SQL Editor
+- `[x]` Push Dashboard KPIs, profit/COGS, runway intelligence, payment breakdown, and chart series into Postgres via `public.get_dashboard_summary(...)` (with supporting indexes and graceful client fallback) `[!]` Included in `supabase/migrations/20261223235000_summary_and_purchase_rpcs.sql`
 - `[ ]` Link **Bank Reconciliation** directly to `sales`, `expenses`, and `purchases` via optional foreign keys (`matched_sale_id`, `matched_expense_id`, `matched_purchase_id`) and atomic auto-reconcile RPC
 - `[ ]` Modularize oversized pages into domain components + hooks (target < 350 lines per page file):
   - `src/pages/Customers.tsx` (~1,525 lines) → `src/components/customers/` + `useCustomersPage.ts`
@@ -131,7 +132,8 @@ Execute **Part 3** below in full sequence.
 | Concern | Key Files |
 | --- | --- |
 | Org branding & branches config | `src/config/organization.ts`, `server.ts` |
-| Finance tables persistence | `supabase/migrations/20261223000000_purchases_reconciliation_tables.sql`, `src/services/financeTables.ts`, `src/pages/Purchases.tsx`, `src/pages/Reconciliation.tsx` |
+| Finance tables persistence | `supabase/migrations/20261223233247_9e084178-8c0d-43c4-9144-bd395315737b.sql`, `src/services/financeTables.ts`, `src/pages/Purchases.tsx`, `src/pages/Reconciliation.tsx` |
+| Server-side RPCs & summary | `supabase/migrations/20261223235000_summary_and_purchase_rpcs.sql`, `src/utils/supabaseRpc.ts`, `src/hooks/useDashboardData.ts` |
 | Realtime autosync | `src/lib/realtimeSync.ts`, `src/hooks/useGlobalRealtimeSync.ts` |
 | Offline sync queue | `src/hooks/useBackgroundSync.ts`, `src/hooks/usePullSync.ts`, `src/hooks/useSyncQueue.ts`, `src/hooks/useOfflineInventoryOperations.ts` |
 | Backup/restore Edge Function | `supabase/functions/database-operations/index.ts`, `src/components/settings/DatabaseManagementSection.tsx` |
