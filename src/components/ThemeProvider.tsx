@@ -40,9 +40,13 @@ export function ThemeProvider({
   storageKey = "vite-ui-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  const [theme, setTheme] = useState<Theme>(() => {
+    try {
+      return (window.localStorage.getItem(storageKey) as Theme) || defaultTheme;
+    } catch {
+      return defaultTheme;
+    }
+  });
   const [seasonalThemesEnabled, setSeasonalThemesEnabledState] = useState<boolean>(() =>
     isSeasonalThemesEnabled()
   );
@@ -100,7 +104,11 @@ export function ThemeProvider({
 
   const handleSetTheme = useCallback(
     (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme);
+      try {
+        window.localStorage.setItem(storageKey, nextTheme);
+      } catch {
+        // ignore storage failures on restricted mobile browsers
+      }
       setTheme(nextTheme);
     },
     [storageKey]
