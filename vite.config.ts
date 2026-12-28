@@ -13,6 +13,21 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      name: "disable-vite-hmr-ws",
+      apply: "serve",
+      transform(code, id) {
+        if (id.replace(/\\/g, "/").endsWith("/vite/dist/client/client.mjs")) {
+          return {
+            code: code.replace(
+              "async connect(handlers) {",
+              "async connect(handlers) { return;"
+            ),
+            map: null,
+          };
+        }
+      },
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: [
@@ -98,7 +113,7 @@ export default defineConfig({
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
     },
-    dedupe: ["react", "react-dom"],
+    dedupe: ["react", "react-dom", "@tanstack/react-query", "react-router-dom"],
   },
   optimizeDeps: {
     include: [
@@ -106,6 +121,14 @@ export default defineConfig({
       "react-dom",
       "react-dom/client",
       "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+      "react-router-dom",
+      "@supabase/supabase-js",
+      "lucide-react",
+      "date-fns",
+      "recharts",
+      "sonner",
       "@radix-ui/react-toast",
       "@radix-ui/react-tooltip",
       "@radix-ui/react-dialog",

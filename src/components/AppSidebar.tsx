@@ -93,7 +93,7 @@ function SidebarContents() {
         .eq('id', session.user.id)
         .maybeSingle();
       
-      return profile?.role;
+      return profile?.role ?? null;
     },
     enabled: !!session?.user?.id
   });
